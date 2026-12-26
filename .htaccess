@@ -1,0 +1,39 @@
+# Zuri Tip — works at domain root AND in a sub-folder (XAMPP htdocs/tipster, cPanel public_html/app)
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# NOTE: no RewriteBase on purpose — per-directory rewriting resolves relative to this folder.
+
+# Never serve internals directly
+RewriteRule ^(config|storage|includes|core|vendor|templates|installer|addons|modules)(/|$) - [F,L]
+RewriteRule ^cron/.*\.php$ - [F,L]
+RewriteRule ^admin/.*\.php$ - [F,L]
+RewriteRule (^|/)\.(?!well-known) - [F,L]
+RewriteRule \.(sql|log|bak|ini|md|lock|env)$ - [F,L]
+
+# Serve real FILES (public assets, admin assets, uploads) as-is; folders go to the router
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Everything else -> front controller
+RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_php.c>
+  php_flag display_errors Off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag display_errors Off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag display_errors Off
+</IfModule>
