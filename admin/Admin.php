@@ -31,6 +31,7 @@ class TipsterAdmin {
         TipsterTwoFactor::enforce($page);
         if (isset(TipsterRoles::PAGES[$page]) && TipsterRoles::PAGES[$page] !== '') TipsterAuth::requirePerm(TipsterRoles::PAGES[$page]);
         switch ($page) {
+            case 'ai-post':      require TIPSTER_ROOT.'/templates/admin/ai-post.php'; break;
             case 'transactions': self::transactions(); break;
             case 'members':      self::members();      break;
             case 'settings':     self::settings();     break;

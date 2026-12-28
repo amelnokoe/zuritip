@@ -68,6 +68,8 @@ class TipsterApp {
         $R::add('GET',  '/ai',                       $tpl('ai/index.php'));
         $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);
         $R::add('POST', '/api/ai/chat',              ['TipsterAiApi','webChat']);
+        $R::add('ANY',  '/mcp',                      ['TipsterMcp','handle']);
+        $R::add('POST', '/api/admin/drafts/{action}', ['TipsterDrafts','admin']);
         $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
         $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);
         $R::add('POST', '/api/app/v1/ai/generate',   ['TipsterAiApi','generate']);

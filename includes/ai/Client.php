@@ -52,7 +52,8 @@ class TipsterAiClient {
     private static function claude(string $system, array $messages, ?array $schema, int $searches): array {
         $model = self::model('claude');
         $body = ['model'=>$model, 'max_tokens'=>16000, 'system'=>$system,
-                 'messages'=>array_map(static fn($m) => ['role'=>$m['role'], 'content'=>$m['text']], $messages),
+                 'messages'=>array_map(static fn($m) => ['role'=>$m['role'], 'content'=>empty($m['image']) ? $m['text']
+                     : [['type'=>'image', 'source'=>['type'=>'base64', 'media_type'=>$m['image']['mime'], 'data'=>$m['image']['data']]], ['type'=>'text', 'text'=>$m['text']]]], $messages),
                  'output_config'=>['effort'=>$schema ? 'medium' : 'low']];
         if ($schema) $body['output_config']['format'] = ['type'=>'json_schema', 'schema'=>$schema];
         // Chat answers must show their sources, which the basic search always returns.
@@ -85,7 +86,7 @@ class TipsterAiClient {
 
     private static function gemini(string $system, array $messages, ?array $schema): array {
         $body = ['systemInstruction'=>['parts'=>[['text'=>$system]]],
-                 'contents'=>array_map(static fn($m) => ['role'=>$m['role'] === 'assistant' ? 'model' : 'user', 'parts'=>[['text'=>$m['text']]]], $messages),
+                 'contents'=>array_map(static fn($m) => ['role'=>$m['role'] === 'assistant' ? 'model' : 'user', 'parts'=>array_merge(empty($m['image']) ? [] : [['inlineData'=>['mimeType'=>$m['image']['mime'], 'data'=>$m['image']['data']]]], [['text'=>$m['text']]])], $messages),
                  'generationConfig'=>['maxOutputTokens'=>16000]];
         if ($schema) $body['generationConfig'] += ['responseMimeType'=>'application/json', 'responseJsonSchema'=>$schema];
         $base = (string)TipsterConfig::get('ai_gemini_url', 'https://generativelanguage.googleapis.com/v1beta/models/');
