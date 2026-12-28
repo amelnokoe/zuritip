@@ -438,3 +438,8 @@ body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transfo
 .ns-card-shot canvas{width:100%;height:auto;aspect-ratio:1200/630;display:block;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .ns-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .ns-card-actions [hidden]{display:none}
+
+/* ── Share buttons with brand marks ── */
+.tp-share-links{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.tp-share-links .tp-share-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:0;padding:0 14px;font-size:12px;line-height:1}
+.tp-share-link svg{flex-shrink:0}

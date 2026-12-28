@@ -338,7 +338,7 @@ if (flash) setTimeout(() => flash.style.opacity = '0', 4000);
 document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-copy-link]') : null; if (!b) return;
   var url = b.getAttribute('data-copy-link');
-  var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1600); };
+  var done = function () { if (b.dataset.busy) return; var t = b.innerHTML; b.dataset.busy = '1'; b.textContent = 'Copied'; setTimeout(function () { b.innerHTML = t; delete b.dataset.busy; }, 1600); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
   else window.prompt('Copy this link', url);
 });
