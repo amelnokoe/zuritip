@@ -49,11 +49,26 @@ class TipsterAiApi {
     public static function chat(): void {
         self::off();
         $user = self::vipOnly();
-        $text = trim(mb_substr(strip_tags(self::input()['message'] ?? ''), 0, 500));
+        self::answer((int)$user->id, self::input()['message'] ?? '');
+    }
+
+    /** The website's chat bubble: the signed-in session instead of the app's token. */
+    public static function webChat(): void {
+        TipsterCSRF::verify();
+        self::off();
+        $uid = (int)(TipsterAccess::uid() ?? 0);
+        if (!$uid) self::fail('Please sign in again.', 401);
+        if (!TipsterAccess::isVip($uid)) self::fail('This is for VIP members.', 403);
+        self::answer($uid, tp_post('message'));
+    }
+
+    private static function answer(int $uid, string $raw): void {
+        $text = trim(mb_substr(strip_tags($raw), 0, 500));
         if ($text === '') self::fail('Type a question first.');
-        $uid = (int)$user->id;
         $use = TipsterAi::take($uid, 'chat');
         if (is_string($use)) self::fail($use, 429);
+        // The AI can take a while; do not hold up the member's other pages meanwhile.
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         @set_time_limit(200); ignore_user_abort(true);
         $r = TipsterAiEngine::reply($uid, $text);
         if (!$r['ok'] || $r['text'] === '') { TipsterAi::giveBack($use); self::fail($r['error'] ?? 'No answer came back. Try again.', 502); }

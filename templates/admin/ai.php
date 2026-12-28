@@ -7,7 +7,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
 ?>
 <div class="adm-content">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px">
-    <div class="adm-page-title" style="margin:0">Naval AI</div>
+    <div class="adm-page-title" style="margin:0;display:flex;align-items:center;gap:10px"><img src="<?php echo tp_asset('public/img/naval-ai.png'); ?>" alt="" width="40" height="40" style="border-radius:50%">Naval AI</div>
     <span class="adm-badge <?php echo TipsterAi::ready()?'adm-badge-green':'adm-badge-gray'; ?>"><?php echo TipsterAi::ready()?'Running':(TipsterAi::on()?'Waiting for keys':'Off'); ?></span>
   </div>
   <div id="ai-msg" class="adm-alert" role="status" style="display:none"></div>

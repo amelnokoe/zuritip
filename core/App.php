@@ -67,6 +67,7 @@ class TipsterApp {
         $R::add('POST', '/api/admin/page-switch', ['TipsterPages','ajaxToggle']);
         $R::add('GET',  '/ai',                       $tpl('ai/index.php'));
         $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);
+        $R::add('POST', '/api/ai/chat',              ['TipsterAiApi','webChat']);
         $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
         $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);
         $R::add('POST', '/api/app/v1/ai/generate',   ['TipsterAiApi','generate']);

@@ -40,6 +40,7 @@ window.TP = {
 </script>
 <script src="<?php echo tp_asset('public/js/tipster.js'); ?>"></script>
 <script src="<?php echo tp_asset('public/js/pwa.js'); ?>" defer></script>
+<?php require TIPSTER_ROOT.'/templates/partials/chat.php'; ?>
 <?php echo TipsterHooks::capture('footer'); ?>
 </body>
 </html>
