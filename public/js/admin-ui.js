@@ -47,6 +47,11 @@
     }, true);
   });
 
+  /* ── Save rows that ride the bottom of the screen: glass only while they are riding ── */
+  var bars = content.querySelectorAll('.adm-savebar');
+  var ride = function () { bars.forEach(function (b) { var r = b.getBoundingClientRect(); b.classList.toggle('stuck', r.height > 0 && r.bottom >= window.innerHeight - 1 && b.parentNode.getBoundingClientRect().bottom - r.bottom > 24); }); };
+  window.addEventListener('scroll', ride, { passive: true }); window.addEventListener('resize', ride); content.addEventListener('click', function () { setTimeout(ride, 0); }); ride();
+
   /* ── Long tables: find a row, and show them a page at a time ── */
   var PAGE = 20;
   content.querySelectorAll('.adm-table').forEach(function (table) {
