@@ -13,6 +13,8 @@
   /* ── Add-on pages: they are signed and cannot be edited, so they are arranged from here ── */
   if (/\/admin\/module\//.test(location.pathname)) {
     content.classList.add('adm-module');
+    var walk = document.createTreeWalker(content, NodeFilter.SHOW_TEXT), node;
+    while ((node = walk.nextNode())) if (node.nodeValue.indexOf('Zuri Tip') > -1) node.nodeValue = node.nodeValue.replace(/Zuri Tip/g, 'Naval Stakes');
     var cards = [].filter.call(content.children, function (e) { return e.matches('.adm-card') && e.querySelector('h2,h3'); });
     var short = { 'Post straight from ChatGPT': 'Connect ChatGPT', 'Free: use ChatGPT': 'Paste a reply', 'Automatic (needs a paid OpenAI key)': 'From a photo', 'Check, then post': 'Check and post' };
     if (cards.length >= 3) cards.forEach(function (c) { var h = c.querySelector('h2,h3').textContent.trim(); c.dataset.panel = short[h] || h; });
