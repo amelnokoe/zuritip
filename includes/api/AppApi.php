@@ -171,6 +171,23 @@ class TipsterAppApi {
         tp_json(['success'=>true]);
     }
 
+    /** A tipster's share picture, sent by the app as base64. It is checked and redrawn before it is kept. */
+    public static function shareImage(): void {
+        $user = self::user();
+        if (!$user) self::fail('Please sign in again.', 401);
+        if (!TipsterShare::eligible($user)) self::fail('Only tipster accounts can set a share image.', 403);
+        if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) self::fail('Send JSON.', 415);
+        if (TipsterAuth::tooManyAttempts('share-image:'.$user->id)) self::fail('Too many uploads. Please wait a few minutes.', 429);
+        TipsterAuth::recordAttempt('share-image:'.$user->id);
+        $data = json_decode((string)file_get_contents('php://input', false, null, 0, 6000000), true);
+        $bytes = is_array($data) && is_string($data['image'] ?? null) ? base64_decode($data['image'], true) : false;
+        if ($bytes === false || $bytes === '') self::fail('That image is too large or could not be read.');
+        $tmp = tempnam(sys_get_temp_dir(), 'ns');
+        if ($tmp === false || file_put_contents($tmp, $bytes) === false) self::fail('The image could not be saved.', 500);
+        try { $r = TipsterShare::process((int)$user->id, $tmp, 'image'); } finally { @unlink($tmp); }
+        tp_json($r);
+    }
+
     /* ── Tokens ───────────────────────────────────────── */
     private static function signedIn(object $user): void {
         $token = bin2hex(random_bytes(32));
@@ -207,6 +224,11 @@ class TipsterAppApi {
             'email'    => (string)$u->email,
             'wallet'   => (float)$u->wallet,
             'vipEnd'   => $vip ? date('c', strtotime($u->vip_expiry)) : null,
+            'number'   => (int)$u->id,
+            'since'    => date('c', strtotime($u->created_at)),
+            'tipster'  => TipsterShare::eligible($u),
+            'shareImage' => TipsterShare::imageUrl($u),
+            'profileUrl' => TipsterShare::eligible($u) ? TipsterShare::profileUrl((int)$u->id) : null,
         ];
     }
 

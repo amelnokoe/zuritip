@@ -106,6 +106,7 @@ class TipsterApp {
         $R::add('POST', '/api/app/v1/register',       ['TipsterAppApi','register']);
         $R::add('POST', '/api/app/v1/login',          ['TipsterAppApi','login']);
         $R::add('POST', '/api/app/v1/logout',         ['TipsterAppApi','logout']);
+        $R::add('POST', '/api/app/v1/share-image',    ['TipsterAppApi','shareImage']);
         $R::add('POST', '/api/app/v1/delete-account', ['TipsterAppApi','deleteAccount']);
 
         // Payment webhooks / callbacks
