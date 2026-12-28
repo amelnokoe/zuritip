@@ -51,6 +51,27 @@ class TipsterTwoFactor {
         return false;
     }
 
+    /* ── Setup from the app, which has no web session ─── */
+    /** Keeps the new key, switched off, until a code from it proves the phone has it. */
+    public static function start(object $u): array {
+        $s = self::newSecret();
+        TipsterDB::update(self::pfx().'users', ['totp_secret'=>self::seal($s), 'totp_enabled'=>0], ['id'=>$u->id]);
+        return ['secret'=>trim(chunk_split($s, 4, ' ')), 'uri'=>self::uri($s, $u->email)];
+    }
+    /** Switches it on and returns the recovery codes, or null when the code is wrong. */
+    public static function confirm(object $u, string $input): ?array {
+        $secret = self::open((string)$u->totp_secret);
+        if ($secret === null || self::match($secret, $input, 0) === null) return null;
+        $codes = self::makeRecovery();
+        TipsterDB::update(self::pfx().'users', ['totp_enabled'=>1, 'totp_last'=>intdiv(time(), 30), 'totp_recovery'=>json_encode(array_map([self::class,'rhash'], $codes))], ['id'=>$u->id]);
+        TipsterDB::audit('2fa.enable', "user #{$u->id}");
+        return $codes;
+    }
+    public static function turnOff(object $u): void {
+        TipsterDB::update(self::pfx().'users', ['totp_secret'=>null, 'totp_enabled'=>0, 'totp_recovery'=>null], ['id'=>$u->id]);
+        TipsterDB::audit('2fa.disable', "user #{$u->id}");
+    }
+
     /* ── Login step 2 ────────────────────────────────── */
     public static function begin(object $user, bool $remember, string $next = ''): void { $_SESSION['tp_2fa'] = ['uid'=>(int)$user->id,'rem'=>$remember,'next'=>tp_safe_next($next,''),'exp'=>time() + self::PENDING_TTL]; }
     public static function ajaxLogin(): void {

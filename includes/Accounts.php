@@ -67,33 +67,6 @@ class TipsterAccounts {
         return TipsterMailer::send($to, $subject.' - '.$site, $html, "{$lead}\n\n{$url}\n\nIf you did not ask for this, ignore this email.\n\n{$site}");
     }
 
-    /** Same answer whether or not the address exists, so it cannot be used to find members. */
-    public static function ajaxForgot(): void {
-        TipsterCSRF::verify();
-        $email = strtolower(trim(tp_post('email')));
-        $key = 'forgot:'.$email;
-        if (TipsterAuth::tooManyAttempts($key)) tp_json(['success'=>false,'message'=>'Too many requests. Please wait a few minutes.'], 429);
-        TipsterAuth::recordAttempt($key);
-        $p = self::pfx();
-        $user = TipsterDB::row("SELECT id,email FROM `{$p}users` WHERE email=? AND status='active'", [$email]);
-        if ($user) self::mail($user->email, 'Reset your password', 'Open this link within one hour to choose a new password:', tp_url('reset-password?token='.self::issue((int)$user->id, 'reset', 3600)));
-        tp_json(['success'=>true,'message'=>'If that email belongs to an account, a reset link is on its way. Check your spam folder too.']);
-    }
-
-    public static function ajaxReset(): void {
-        TipsterCSRF::verify();
-        $user = self::lookup(tp_post('token'), 'reset');
-        if (!$user) tp_json(['success'=>false,'message'=>'This link has expired. Please ask for a new one.']);
-        $pass = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        if (strlen($pass) < 8) tp_json(['success'=>false,'message'=>'Password must be at least 8 characters.']);
-        $p = self::pfx(); $id = (int)$user->id;
-        TipsterDB::update("{$p}users", ['password'=>password_hash($pass, PASSWORD_DEFAULT), 'auth_epoch'=>(int)($user->auth_epoch ?? 0) + 1], ['id'=>$id]);
-        TipsterDB::delete("{$p}sessions", ['user_id'=>$id]);                 // sign out everywhere
-        TipsterDB::delete("{$p}user_tokens", ['user_id'=>$id, 'purpose'=>'reset']);
-        TipsterDB::audit('account.password_reset', "user #{$id}");
-        tp_json(['success'=>true,'message'=>'Password changed. You can now log in.','redirect'=>tp_url('auth')]);
-    }
-
     public static function sendConfirm(int $uid): bool {
         $p = self::pfx();
         $u = TipsterDB::row("SELECT email,email_verified_at,google_id FROM `{$p}users` WHERE id=?", [$uid]);

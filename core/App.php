@@ -63,10 +63,11 @@ class TipsterApp {
         $R::add('GET', '/auth/google/callback', ['TipsterGoogle','callback']);
         $R::add('GET', '/reset-password', $tpl('auth/reset.php'));
         $R::add('GET', '/verify-email', function () { $ok = TipsterAccounts::verify((string)tp_get('token')); tp_redirect(tp_url(($ok ? 'account?email=confirmed' : 'account?email=expired'))); });
-        $R::add('POST', '/api/auth/forgot',   ['TipsterAccounts','ajaxForgot']);
-        $R::add('POST', '/api/auth/reset',    ['TipsterAccounts','ajaxReset']);
         $R::add('POST', '/api/account/delete', ['TipsterAccounts','ajaxDelete']);
         $R::add('POST', '/api/account/confirm-email', ['TipsterAccounts','ajaxResendConfirm']);
+        $R::add('POST', '/api/auth/forgot', ['TipsterPasswordReset','ajaxForgot']);
+        $R::add('POST', '/api/auth/reset',  ['TipsterPasswordReset','ajaxReset']);
+        $R::add('POST', '/api/admin/page-switch', ['TipsterPages','ajaxToggle']);
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing
@@ -114,6 +115,7 @@ class TipsterApp {
         $R::add('POST', '/api/app/v1/register',       ['TipsterAppApi','register']);
         $R::add('POST', '/api/app/v1/login',          ['TipsterAppApi','login']);
         $R::add('POST', '/api/app/v1/logout',         ['TipsterAppApi','logout']);
+        $R::add('POST', '/api/app/v1/2fa',            ['TipsterAppApi','twoFactor']);
         $R::add('POST', '/api/app/v1/share-image',    ['TipsterAppApi','shareImage']);
         $R::add('POST', '/api/app/v1/delete-account', ['TipsterAppApi','deleteAccount']);
 

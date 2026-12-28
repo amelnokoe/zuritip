@@ -8,7 +8,7 @@ if (!defined('TIPSTER_ROOT')) exit;
  * Existing installs (v4.0.0) are detected and upgraded without touching their data.
  */
 class TipsterMigrator {
-    const LATEST = 9;
+    const LATEST = 10;
 
     public static function run(): void {
         $pdo = TipsterDB::pdo();
@@ -46,20 +46,6 @@ class TipsterMigrator {
 
     private static function statements(int $v, string $p): array {
         $E = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
-        if ($v === 9) return [
-            // score feed, account links; scores no longer stop at 127
-            "ALTER TABLE `{$p}tips` MODIFY `home_score` smallint DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` MODIFY `away_score` smallint DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` ADD COLUMN `fixture_id` bigint(20) DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` ADD COLUMN `market` varchar(30) DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` ADD COLUMN `pick_side` varchar(10) DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` ADD COLUMN `line` decimal(5,2) DEFAULT NULL",
-            "ALTER TABLE `{$p}tips` ADD COLUMN `settled_by` varchar(10) DEFAULT NULL",
-            "ALTER TABLE `{$p}users` ADD COLUMN `email_verified_at` datetime DEFAULT NULL",
-            "CREATE TABLE IF NOT EXISTS `{$p}user_tokens` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT, `user_id` bigint(20) NOT NULL, `purpose` varchar(10) NOT NULL, `token_hash` varchar(64) NOT NULL,
-  `expires_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `token_hash` (`token_hash`), KEY `user_id` (`user_id`)) $E",
-        ];
         if ($v === 1) return [
 "CREATE TABLE IF NOT EXISTS `{$p}users` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT, `name` varchar(120) NOT NULL, `email` varchar(255) NOT NULL,
@@ -175,6 +161,24 @@ class TipsterMigrator {
         if ($v === 8) return [
             // v4.14 per-tipster social sharing image
             "ALTER TABLE `{$p}users` ADD COLUMN `share_image` varchar(64) DEFAULT NULL",
+        ];
+        if ($v === 9) return array_merge([
+            // password reset links, the site's own address for them, and the pages the app links to
+            "CREATE TABLE IF NOT EXISTS `{$p}user_tokens` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT, `user_id` bigint(20) NOT NULL, `purpose` varchar(10) NOT NULL, `token_hash` varchar(64) NOT NULL,
+  `expires_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `token_hash` (`token_hash`), KEY `user_id` (`user_id`)) $E",
+            "INSERT IGNORE INTO `{$p}settings` (`key`,`value`) VALUES ('site_url', ".TipsterDB::pdo()->quote(TIPSTER_URL).")",
+        ], TipsterPages::seedSql(TipsterDB::pdo(), $p));
+        if ($v === 10) return [
+            // score feed, account links; scores no longer stop at 127, email confirmation
+            "ALTER TABLE `{$p}tips` MODIFY `home_score` smallint DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` MODIFY `away_score` smallint DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` ADD COLUMN `fixture_id` bigint(20) DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` ADD COLUMN `market` varchar(30) DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` ADD COLUMN `pick_side` varchar(10) DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` ADD COLUMN `line` decimal(5,2) DEFAULT NULL",
+            "ALTER TABLE `{$p}tips` ADD COLUMN `settled_by` varchar(10) DEFAULT NULL",
+            "ALTER TABLE `{$p}users` ADD COLUMN `email_verified_at` datetime DEFAULT NULL",
         ];
         return [];
     }

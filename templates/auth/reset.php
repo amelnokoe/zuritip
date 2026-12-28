@@ -1,5 +1,5 @@
 <?php if (!defined('TIPSTER_ROOT')) exit;
-$token = (string)tp_get('token'); $mode = $token === '' ? 'forgot' : (TipsterAccounts::lookup($token, 'reset') ? 'reset' : 'expired');
+$token = (string)tp_get('token'); $mode = $token === '' ? 'forgot' : (TipsterPasswordReset::lookup($token) ? 'reset' : 'expired');
 $tp_page = ['title'=>'Reset password', 'noindex'=>true];
 require TIPSTER_ROOT.'/templates/partials/header.php'; ?>
 <section class="tp-section" style="max-width:460px;margin:0 auto">
