@@ -17,8 +17,9 @@ class TipsterPayment {
 
     /* ── Payment methods config (icons are Lucide icon names) ── */
     public static function methods(): array {
-        return [
-            'paystack'    => ['id'=>'paystack',    'label'=>'Paystack',     'icon'=>'credit-card', 'color'=>'#00c3f7', 'enabled'=>self::on('pm_paystack_enabled')],
+        $mode = self::mode();
+        $all = [
+            'paystack'    => ['id'=>'paystack',    'label'=>'Paystack',     'icon'=>'credit-card', 'color'=>'#00c3f7', 'enabled'=>true],
             'flutterwave' => ['id'=>'flutterwave', 'label'=>'Flutterwave',  'icon'=>'zap',         'color'=>'#f5a623', 'enabled'=>self::on('pm_flutter_enabled')],
             'momo'        => ['id'=>'momo',        'label'=>'MTN MoMo',     'icon'=>'smartphone',  'color'=>'#f59e0b', 'enabled'=>self::on('pm_momo_enabled'), 'number'=>TipsterDB::getSetting('pm_momo_number',''), 'name'=>TipsterDB::getSetting('pm_momo_name','')],
             'airtel'      => ['id'=>'airtel',      'label'=>'Airtel Money', 'icon'=>'radio',       'color'=>'#ef4444', 'enabled'=>self::on('pm_airtel_enabled'), 'number'=>TipsterDB::getSetting('pm_airtel_number',''), 'name'=>TipsterDB::getSetting('pm_airtel_name','')],
@@ -27,6 +28,28 @@ class TipsterPayment {
             'usdt'        => ['id'=>'usdt',        'label'=>'USDT Crypto',  'icon'=>'coins',       'color'=>'#22c55e', 'enabled'=>self::on('pm_usdt_enabled'), 'address'=>TipsterDB::getSetting('pm_usdt_address',''), 'network'=>TipsterDB::getSetting('pm_usdt_network','TRC20')],
             'bank'        => ['id'=>'bank',        'label'=>'Bank Transfer','icon'=>'landmark',    'color'=>'#3b82f6', 'enabled'=>self::on('pm_bank_enabled'), 'details'=>TipsterDB::getSetting('pm_bank_details','')],
         ];
+        // The owner's choice wins over each method's own switch.
+        foreach ($all as $id => &$m) {
+            if ($id === 'paystack')        $m['enabled'] = $mode !== 'manual';
+            elseif ($id === 'flutterwave') $m['enabled'] = $m['enabled'] && $mode === 'both';
+            else                           $m['enabled'] = $m['enabled'] && $mode !== 'paystack';
+        }
+        unset($m);
+        return $all;
+    }
+
+    /** True once a Paystack secret key has been saved. */
+    public static function paystackReady(): bool { return strncmp(trim((string)TipsterDB::getSetting('paystack_secret_key','')), 'sk_', 3) === 0; }
+
+    /** manual, paystack or both. Anything that needs Paystack is manual until there is a key. */
+    public static function mode(): string {
+        $m = (string)TipsterDB::getSetting('pay_mode', 'manual');
+        return in_array($m, ['paystack','both'], true) && self::paystackReady() ? $m : 'manual';
+    }
+
+    /** Names of the ways to pay, for the app. */
+    public static function labels(): array {
+        return array_values(array_map(fn($m) => $m['label'], array_filter(self::methods(), fn($m) => !empty($m['enabled']))));
     }
 
     /* ── Top-up AJAX: manual methods create a pending row; gateways return a pay URL ── */

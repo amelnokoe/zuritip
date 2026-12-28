@@ -35,6 +35,7 @@ class TipsterAppApi {
             'plans'    => $plans,
             'pages'    => TipsterPages::links(),
             'canReset' => true,
+            'payments' => TipsterPayment::labels(),
             'member'   => $member,
             'user'     => $user ? self::publicUser($user) : null,
             'tips'     => self::tips($rows, $member),

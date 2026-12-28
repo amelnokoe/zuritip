@@ -91,18 +91,31 @@
   <?php elseif ($tab==='payments'): ?>
   <div style="display:flex;flex-direction:column;gap:18px">
 
-    <?php // Paystack
-    $ps_enabled = !empty($cfg['pm_paystack_enabled']); ?>
+    <?php // How members pay
+    $ready = TipsterPayment::paystackReady(); $mode = TipsterPayment::mode(); ?>
+    <div class="adm-card">
+      <div class="adm-card-title" style="margin-bottom:8px">How members pay</div>
+      <p style="color:var(--white4);font-size:12px;margin:0 0 12px">This applies to the website and the app. Manual means members send the money themselves and you confirm it under Transactions.<?php if (!$ready): ?> <b>Paystack stays off until its secret key is saved below.</b><?php endif; ?></p>
+      <div class="adm-field"><select class="adm-input" name="pay_mode" aria-label="How members pay" style="max-width:320px">
+        <option value="manual" <?php echo $mode==='manual'?'selected':''; ?>>Manual only</option>
+        <option value="paystack" <?php echo $mode==='paystack'?'selected':''; ?> <?php echo $ready?'':'disabled'; ?>>Paystack only</option>
+        <option value="both" <?php echo $mode==='both'?'selected':''; ?> <?php echo $ready?'':'disabled'; ?>>Both: Paystack and manual</option>
+      </select></div>
+      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['pay_mode'])">Save</button>
+    </div>
+
+    <?php // Paystack ?>
     <div class="adm-card">
       <div class="adm-card-header" style="margin-bottom:14px">
         <div class="adm-card-title"><?php echo tp_icon('credit-card', 15); ?> Paystack</div>
-        <label class="adm-toggle"><input type="checkbox" name="pm_paystack_enabled" value="1" <?php echo $ps_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
+        <span class="adm-badge <?php echo $ready?'adm-badge-green':'adm-badge-gray'; ?>"><?php echo $ready?'Key saved':'No key yet'; ?></span>
       </div>
       <div class="adm-grid-2">
         <div class="adm-field"><label class="adm-label">Public Key</label><input class="adm-input" name="paystack_public_key" value="<?php tp_e($cfg['paystack_public_key']??''); ?>" placeholder="pk_live_..."></div>
-        <div class="adm-field"><label class="adm-label">Secret Key</label><input class="adm-input" name="paystack_secret_key" type="password" value="<?php tp_e($cfg['paystack_secret_key']??''); ?>" placeholder="sk_live_..."></div>
+        <div class="adm-field"><label class="adm-label">Secret Key</label><input class="adm-input" name="paystack_secret_key" type="password" autocomplete="off" value="<?php tp_e($cfg['paystack_secret_key']??''); ?>" placeholder="sk_live_..."></div>
       </div>
-      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['pm_paystack_enabled','paystack_public_key','paystack_secret_key'])">Save Paystack</button>
+      <p style="color:var(--white4);font-size:12px;margin:0 0 12px">In Paystack, under Settings, API Keys &amp; Webhooks, set the webhook URL to <code style="user-select:all"><?php tp_e(tp_url('webhook/paystack')); ?></code></p>
+      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['paystack_public_key','paystack_secret_key']); setTimeout(function(){location.reload()},1500)">Save Paystack keys</button>
     </div>
 
     <?php // Flutterwave

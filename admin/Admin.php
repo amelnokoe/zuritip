@@ -247,7 +247,7 @@ class TipsterAdmin {
         $allowed = [
             'site_name','logo_url','currency','trial_enabled','auto_results','feed_api_key',
             'price_daily','price_weekly','price_monthly',
-            'pm_paystack_enabled','paystack_public_key','paystack_secret_key',
+            'pay_mode','paystack_public_key','paystack_secret_key',
             'pm_flutter_enabled','flutter_public_key','flutter_secret_key','flutter_webhook_secret',
             'pm_momo_enabled','pm_momo_number','pm_momo_name','pm_momo_note','pm_chipper_note','pm_eversend_note','google_enabled','google_client_id','google_client_secret',
             'pm_airtel_enabled','pm_airtel_number','pm_airtel_name',
@@ -260,6 +260,7 @@ class TipsterAdmin {
             'email_expiry_reminder_subject','email_expiry_reminder_body',
             'free_tips_limit','site_tagline','cron_secret_key','seo_title','seo_description','seo_keywords','seo_og_image','seo_robots_extra','ga_measurement_id','gsc_verification','pwa_theme_color','pwa_short_name',
         ];
+        if (isset($_POST['pay_mode']) && !in_array($_POST['pay_mode'], ['manual','paystack','both'], true)) tp_json(['success'=>false,'message'=>'Choose how members pay.']);
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
                 if (in_array($key, ['google_client_secret','feed_api_key'], true) && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
