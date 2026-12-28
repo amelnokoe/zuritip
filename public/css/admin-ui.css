@@ -78,3 +78,5 @@
 .adm-module .sp-grid label{display:grid;gap:6px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .adm-module .zsc-row{margin-bottom:10px}
 .adm-module .adm-table th,.adm-module .adm-table td,.adm-module table th,.adm-module table td{padding:10px 8px}
+.adm-module.adm-content .sp-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.adm-module.adm-content .sp-grid input,.adm-module.adm-content .sp-grid select{width:100%;min-width:0}
