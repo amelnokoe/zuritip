@@ -28,11 +28,17 @@ class TipsterPayment {
             'usdt'        => ['id'=>'usdt',        'label'=>'USDT Crypto',  'icon'=>'coins',       'color'=>'#22c55e', 'enabled'=>self::on('pm_usdt_enabled'), 'address'=>TipsterDB::getSetting('pm_usdt_address',''), 'network'=>TipsterDB::getSetting('pm_usdt_network','TRC20')],
             'bank'        => ['id'=>'bank',        'label'=>'Bank Transfer','icon'=>'landmark',    'color'=>'#3b82f6', 'enabled'=>self::on('pm_bank_enabled'), 'details'=>TipsterDB::getSetting('pm_bank_details','')],
         ];
-        // The owner's choice wins over each method's own switch.
+        // Only what can really be paid with is listed: the owner's choice, then whether it is set up.
+        // With no Paystack key, a set-up Flutterwave is the way to pay and stands alone.
+        $paystack = self::paystackReady();
+        $flutter  = $all['flutterwave']['enabled'] && trim((string)TipsterDB::getSetting('flutter_secret_key','')) !== '';
         foreach ($all as $id => &$m) {
             if ($id === 'paystack')        $m['enabled'] = $mode !== 'manual';
-            elseif ($id === 'flutterwave') $m['enabled'] = $m['enabled'] && $mode === 'both';
-            else                           $m['enabled'] = $m['enabled'] && $mode !== 'paystack';
+            elseif ($id === 'flutterwave') $m['enabled'] = $flutter && ($mode === 'both' || !$paystack);
+            else {
+                $detail = $id === 'usdt' ? $m['address'] : ($id === 'bank' ? $m['details'] : $m['number']);
+                $m['enabled'] = $m['enabled'] && trim((string)$detail) !== '' && ($mode === 'both' || ($mode === 'manual' && !($flutter && !$paystack)));
+            }
         }
         unset($m);
         return $all;

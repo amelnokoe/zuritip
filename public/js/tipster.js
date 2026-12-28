@@ -240,6 +240,8 @@ document.querySelectorAll('.tp-pm-tab').forEach(tab => {
         if (hiddenMethod) hiddenMethod.value = tab.dataset.method;
         const submitWrap = document.getElementById('tp-submit-wrap');
         if (submitWrap) submitWrap.style.display = 'block';
+        const go = document.getElementById('tp-topup-btn');
+        if (go) go.textContent = go.dataset[tab.dataset.method] || go.dataset.manual;
     });
 });
 
