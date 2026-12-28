@@ -18,7 +18,7 @@ $bookingOf = static function (array $tips): string {
 $fpCode = $bookingOf($fpCur); $bpCode = $bookingOf($bpCur);
 $codeBox = static function (string $code, string $sport): string {
     if ($code === '') return '';
-    return '<div class="tp-booking"><span class="tp-booking-lbl">'.tp_h($sport.' booking code').'</span><span class="tp-booking-code">'.tp_h($code).'</span><button type="button" class="tp-copy" data-copy="'.tp_h($code).'">Copy</button></div>';
+    return '<button type="button" class="tp-booking" data-tap-copy="'.tp_h($code).'" title="Tap to copy"><span class="tp-booking-lbl">'.tp_h($sport.' booking code').'</span><span class="tp-booking-code">'.tp_h($code).'</span></button>';
 };
 $vipWon = TipsterTips::getAll(['access'=>'vip','result'=>'won','order'=>'kickoff DESC'], 6);
 require TIPSTER_ROOT.'/templates/partials/header.php';
@@ -56,7 +56,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 <!-- FREE FOOTBALL -->
 <section class="tp-section">
   <div class="tp-section-header">
-    <div class="tp-section-left"><div class="tp-section-label"><?php tp_et('All Selections'); ?></div><div class="tp-section-title"><?php echo tp_icon('football', 30); ?> <?php tp_et('FREE FOOTBALL TIPS'); ?></div></div>
+    <div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('football', 30); ?> <?php tp_et('FREE FOOTBALL TIPS'); ?></div></div>
     <div class="tp-head-side"><?php echo $codeBox($fpCode, 'Football'); ?><a href="<?php echo tp_url('tips'); ?>" class="tp-section-link"><?php tp_et('View all'); ?> <span>→</span></a></div>
   </div>
   <?php if(!empty($fpCur)):?>
@@ -85,7 +85,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 
 <!-- FREE BASKETBALL -->
 <section class="tp-section">
-  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-label"><?php echo tp_icon('basketball', 12); ?> <?php tp_et('Basketball'); ?></div><div class="tp-section-title"><?php tp_et('FREE BASKETBALL TIPS'); ?></div></div><div class="tp-head-side"><?php echo $codeBox($bpCode, 'Basketball'); ?></div></div>
+  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('basketball', 30); ?> <?php tp_et('FREE BASKETBALL TIPS'); ?></div></div><div class="tp-head-side"><?php echo $codeBox($bpCode, 'Basketball'); ?></div></div>
   <?php if(!empty($bpCur)):?>
   <table class="tp-table" cellspacing="0">
     <thead class="tp-table-head"><tr><th>#</th><th><?php tp_et('Match'); ?></th><th><?php tp_et('Tip'); ?></th><th style="text-align:center"><?php tp_et('Odds'); ?></th><th><?php tp_et('Tip-off'); ?></th><th><?php tp_et('Result'); ?></th></tr></thead>
@@ -108,7 +108,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 
 <?php if($vipWon):?>
 <section class="tp-section">
-  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-label"><?php echo tp_icon('trophy', 12); ?> <?php tp_et('Proven results'); ?></div><div class="tp-section-title"><?php tp_et('VIP WON'); ?></div></div></div>
+  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('trophy', 30); ?> <?php tp_et('VIP WON'); ?></div></div></div>
   <div class="tp-won-grid">
     <?php foreach($vipWon as $w):?>
     <article class="tp-won">

@@ -28,7 +28,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     </p>
     <?php if ($unlocked): ?>
       <p style="font-size:18px;margin-bottom:6px"><span class="badge-tip"><?php tp_e($tip->tip_val); ?></span> <strong style="color:var(--gold)">@ <?php tp_e($tip->odds); ?></strong></p>
-      <?php if ($tip->booking_code): ?><p style="font-family:monospace;color:var(--gold)">Booking code: <?php tp_e($tip->booking_code); ?></p><?php endif; ?>
+      <?php if ($tip->booking_code): ?><p>Booking code: <button type="button" class="tp-code" data-tap-copy="<?php tp_e($tip->booking_code); ?>" title="Tap to copy"><?php tp_e($tip->booking_code); ?></button></p><?php endif; ?>
       <?php if ($tip->result !== 'pending'): ?><p style="margin-top:8px"><?php tp_e(strtoupper($tip->result)); ?></p><?php endif; ?>
     <?php else: ?>
       <p style="color:var(--white3);margin-bottom:12px">This pick is for VIP members.</p>

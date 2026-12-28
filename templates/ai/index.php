@@ -20,14 +20,13 @@ $card = static function(array $x) { ?>
     <?php endif; ?>
   </div>
 <?php }; ?>
-<main class="cms-wrap">
+<main class="cms-wrap ai-wrap">
   <h1 class="cms-h1">Naval AI</h1>
   <p class="cms-meta"><?php tp_et('AI estimates from recent results and team news. They are not promises. 18+ only.'); ?></p>
   <h2><?php tp_et('AI picks'); ?></h2>
   <div class="cms-list"><?php foreach ($picks as $x) $card($x); if (!$picks) echo '<p class="cms-meta">'.tp_h(tp_t('No AI picks yet today.')).'</p>'; ?></div>
   <?php if ($ratings): ?><h2><?php tp_et('AI rating of our tips'); ?></h2><div class="cms-list"><?php foreach ($ratings as $x) $card($x); ?></div><?php endif; ?>
   <?php if (!$member): ?><p><a class="tp-btn tp-btn-gold" href="<?php echo tp_url('pricing'); ?>"><?php tp_et('Get VIP'); ?></a></p><?php endif; ?>
-  <p><button type="button" class="tp-btn" data-naval-chat><?php tp_et('Chat with Naval AI'); ?></button></p>
   <p class="cms-meta"><?php tp_et('VIP members can also generate picks in the app.'); ?></p>
 </main>
 <?php require TIPSTER_ROOT.'/templates/partials/footer.php'; ?>

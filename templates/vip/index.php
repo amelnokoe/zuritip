@@ -41,7 +41,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <span class="slip-badge"><?php echo tp_icon('star', 11); ?> VIP SLIP <?php echo $label; ?></span>
       <span style="color:var(--white4);font-size:12px"><?php echo count($current); ?> <?php tp_et('games'); ?></span>
     </div>
-    <?php if($sb): ?><span style="background:rgba(245,166,35,.1);border:1px solid var(--goldline);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--gold);font-family:monospace"><?php tp_e($sb); ?></span><?php endif; ?>
+    <?php if($sb): ?><button type="button" class="tp-code" data-tap-copy="<?php tp_e($sb); ?>" title="Tap to copy"><?php tp_e($sb); ?></button><?php endif; ?>
   </div>
   <table class="tp-table" cellspacing="0">
     <thead class="tp-table-head"><tr><th>#</th><th><?php tp_et('Match'); ?></th><th><?php tp_et('Tip'); ?></th><th style="text-align:center"><?php tp_et('Odds'); ?></th><th><?php tp_et('Confidence'); ?></th><th><?php tp_et('Stake'); ?></th><th><?php tp_et('Kickoff'); ?></th><th><?php tp_et('Result'); ?></th></tr></thead>

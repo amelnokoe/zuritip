@@ -20,7 +20,7 @@
         <td><span class="adm-badge <?php echo $tx->type==='subscription'?'adm-badge-gold':'adm-badge-blue'; ?>"><?php tp_e(strtoupper($tx->type)); ?></span><?php if($tx->plan_id): ?><br><small style="color:var(--white4)"><?php tp_e($tx->plan_id); ?></small><?php endif; ?></td>
         <td><strong style="color:var(--gold)"><?php tp_e(TipsterAccess::symbol().number_format($tx->amount,2)); ?></strong></td>
         <td><span class="adm-badge adm-badge-gray"><?php tp_e(strtoupper($tx->method??'—')); ?></span></td>
-        <td style="font-family:monospace;font-size:11px;max-width:140px;word-break:break-all"><?php tp_e($tx->reference??'—'); ?></td>
+        <td style="font-family:monospace;font-size:11px;max-width:140px;word-break:break-all"><?php if (!empty($tx->reference)): ?><span data-tap-copy title="Tap to copy"><?php tp_e($tx->reference); ?></span><?php else: ?>—<?php endif; ?></td>
         <td style="font-size:11px;color:var(--white4);font-family:monospace"><?php echo htmlspecialchars(date('d/m/y H:i',strtotime($tx->created_at))); ?></td>
         <td>
           <span class="adm-badge <?php echo $tx->status==='completed'?'adm-badge-green':($tx->status==='pending'?'adm-badge-gold':'adm-badge-red'); ?>">

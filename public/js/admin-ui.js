@@ -10,6 +10,20 @@
   }
   if (!content) return;
 
+  /* ── Add-on pages: they are signed and cannot be edited, so they are arranged from here ── */
+  if (/\/admin\/module\//.test(location.pathname)) {
+    content.classList.add('adm-module');
+    var cards = [].filter.call(content.children, function (e) { return e.matches('.adm-card') && e.querySelector('h2,h3'); });
+    var short = { 'Post straight from ChatGPT': 'Connect ChatGPT', 'Free: use ChatGPT': 'Paste a reply', 'Automatic (needs a paid OpenAI key)': 'From a photo', 'Check, then post': 'Check and post' };
+    if (cards.length >= 3) cards.forEach(function (c) { var h = c.querySelector('h2,h3').textContent.trim(); c.dataset.panel = short[h] || h; });
+    var preview = content.querySelector(':scope > .adm-card .zsc-preview');
+    if (preview) {
+      var side2 = preview.closest('.adm-content > .adm-card'), form = content.querySelector(':scope > form.adm-card');
+      if (form && side2 !== form) { var split = document.createElement('div'); split.className = 'adm-split'; content.insertBefore(split, form); split.appendChild(form); split.appendChild(side2); side2.classList.add('adm-sticky'); }
+    }
+    content.querySelectorAll('input[readonly]').forEach(function (i) { if (/^https:/.test(i.value)) { var b = document.createElement('button'); b.type = 'button'; b.className = 'adm-btn adm-btn-ghost adm-btn-sm'; b.setAttribute('data-tap-copy', i.value); b.textContent = 'Copy'; b.style.marginTop = '8px'; i.parentNode.insertBefore(b, i.nextSibling); } });
+  }
+
   /* ── Tabs: any [data-panel="Name"] (or "A|B") inside the page, or inside a [data-tabs] box ── */
   var groups = [];
   content.querySelectorAll('[data-panel]').forEach(function (el) {
@@ -40,7 +54,8 @@
     var stuck = function () { bar.classList.toggle('stuck', window.scrollY > 0 && getComputedStyle(bar).position === 'sticky' && bar.getBoundingClientRect().top <= 57); };
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
     var wanted = decodeURIComponent((location.hash.match(/tab=([^&]+)/) || [])[1] || '');
-    show(wanted || store.get(key) || g.names[0]);
+    // Picks waiting to be checked come first.
+    show(wanted || (g.names.indexOf('Check and post') > -1 ? 'Check and post' : store.get(key)) || g.names[0]);
     // A required field on a closed tab must not fail silently.
     g.box.addEventListener('invalid', function (e) {
       var p = e.target.closest('[data-panel]'); if (p && p.hidden) show(p.dataset.panel.split('|')[0]);

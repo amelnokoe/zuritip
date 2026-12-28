@@ -454,3 +454,20 @@ body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transfo
 .ns-tfa [hidden]{display:none}
 .ns-tfa-codes{margin-top:14px;padding:14px;border-radius:12px;background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.3);font-size:13px}
 .ns-tfa-codes pre{font-size:15px;line-height:1.8;margin:8px 0 12px;user-select:all}
+
+/* ── Tap to copy ──────────────────────────────────── */
+[data-tap-copy]{cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .15s,border-color .15s,filter .15s}
+[data-tap-copy]:hover{filter:brightness(1.15)}
+[data-tap-copy]:active{transform:scale(.97)}
+[data-tap-copy]::after,.tp-copy::before{content:"";display:inline-block;flex:none;width:14px;height:14px;margin-left:8px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/svg%3E") center/contain no-repeat}
+.tp-copy::before{margin:0 6px 0 0}
+[data-tap-copy].copied::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");background:#10b981}
+button.tp-code{display:inline-flex;align-items:center;background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.35);border-radius:999px;padding:7px 14px;font:700 13px var(--font-mono);letter-spacing:.05em;color:var(--gold)}
+button.tp-booking{font:inherit;text-align:left;color:var(--gold)}
+/* ── Small touches ────────────────────────────────── */
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.tp-footer a,.tp-section-link{transition:color .15s,opacity .15s}
+.cms-wrap.ai-wrap{max-width:1120px}
+.ai-wrap .cms-list{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
+.ai-wrap .cms-card{transition:transform .2s,border-color .2s}
+.ai-wrap .cms-card:hover{border-color:var(--glass-hi,rgba(255,255,255,.2))}

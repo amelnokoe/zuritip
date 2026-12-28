@@ -197,7 +197,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <button type="button" class="tp-btn tp-btn-gold" id="tfa-begin">Set up two-factor</button>
       <div id="tfa-setup" hidden>
         <ol class="ns-tfa-text"><li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, or iPhone Passwords) and choose to add a setup key.</li>
-          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key"></code> <a id="tfa-uri" href="#">Open in app</a></li>
+          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key" data-tap-copy title="Tap to copy"></code> <a id="tfa-uri" href="#">Open in app</a></li>
           <li>Type the 6-digit code it shows.</li></ol>
         <div class="ns-tfa-row"><input class="tp-input" id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="6-digit code"><button type="button" class="tp-btn tp-btn-gold" id="tfa-enable">Turn on</button></div>
       </div>
@@ -210,7 +210,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <button type="button" class="tp-btn tp-btn-outline" id="tfa-off">Turn off</button>
       </div>
     <?php endif; ?>
-    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
+    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre data-tap-copy title="Tap to copy"></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
     <div role="status" id="tfa-msg" class="ns-tfa-text"></div>
   </div>
   <script>

@@ -66,7 +66,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
       <button type="button" class="adm-btn adm-btn-ghost" data-do="test" data-what="ai">Test the AI</button>
       <button type="button" class="adm-btn adm-btn-ghost" data-do="test" data-what="data">Test match data</button>
     </div>
-    <?php if ($set('cron_secret_key') !== ''): ?><p style="color:var(--white4);font-size:12px;margin:14px 0 0">Automatic runs: a server task opens <code style="user-select:all"><?php tp_e(tp_url('cron/ai?key='.$set('cron_secret_key'))); ?></code> every 15 minutes.</p><?php endif; ?>
+    <?php if ($set('cron_secret_key') !== ''): ?><p style="color:var(--white4);font-size:12px;margin:14px 0 0">Automatic runs: a server task opens <code data-tap-copy title="Tap to copy"><?php tp_e(tp_url('cron/ai?key='.$set('cron_secret_key'))); ?></code> every 15 minutes.</p><?php endif; ?>
   </form>
   <?php endif; ?>
 

@@ -30,7 +30,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     $sb=''; foreach($current as $t){if($t->booking_code){$sb=$t->booking_code;break;}} ?>
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(240,180,41,.06);border:1px solid rgba(240,180,41,.2);border-radius:12px;padding:14px 20px;margin-bottom:16px">
     <div style="display:flex;align-items:center;gap:10px"><span class="slip-badge">SLIP <?php echo $label; ?></span><span style="color:var(--white4);font-size:12px"><?php echo count($current); ?> <?php tp_et('games'); ?></span></div>
-    <?php if($sb): ?><span style="background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.3);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--gold);font-family:monospace"><?php tp_e($sb); ?></span><?php endif; ?>
+    <?php if($sb): ?><button type="button" class="tp-code" data-tap-copy="<?php tp_e($sb); ?>" title="Tap to copy"><?php tp_e($sb); ?></button><?php endif; ?>
   </div>
 
   <table class="tp-table" cellspacing="0">
