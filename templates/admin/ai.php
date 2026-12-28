@@ -15,6 +15,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   <div class="adm-card" style="margin-bottom:18px">
     <div class="adm-card-title" style="margin-bottom:6px">This month</div>
     <p style="margin:0;font-size:13px;color:var(--white3)"><?php echo (int)$month->n; ?> of <?php echo TipsterAi::int('ai_month_cap', 2000); ?> AI requests used · <?php echo number_format((int)$month->i); ?> tokens in, <?php echo number_format((int)$month->o); ?> out. AI picks, last 30 days: <?php echo (int)$record->w; ?> won, <?php echo (int)$record->l; ?> lost.</p>
+    <p style="margin:8px 0 0;font-size:13px;color:var(--white3)">Match data requests today: <?php echo TipsterAiSports::used(); ?> of <?php echo TipsterAiSports::budget(); ?> allowed. The free plan gives 100 a day and only yesterday, today and tomorrow.</p>
     <p style="margin:8px 0 0;font-size:12px;color:var(--white4)">Last automatic run: <?php echo tp_h($set('ai_last_run') ?: 'never'); ?> <?php tp_e($set('ai_last_log')); ?></p>
     <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-do="run" style="margin-top:10px">Run now</button>
   </div>
@@ -34,6 +35,11 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
       <div class="adm-field"><label class="adm-label">Football leagues (numbers, most important first)</label><input class="adm-input" name="ai_leagues" value="<?php echo implode(',', TipsterAi::leagues('football')); ?>"></div>
       <div class="adm-field"><label class="adm-label">Basketball leagues</label><input class="adm-input" name="ai_basketball_leagues" value="<?php echo implode(',', TipsterAi::leagues('basketball')); ?>"></div>
     </div>
+    <div class="adm-grid-2">
+      <div class="adm-field"><label class="adm-label">Web search (Claude only)</label><select class="adm-input" name="ai_web_search"><option value="1">On</option><option value="0" <?php echo $set('ai_web_search','1')==='0'?'selected':''; ?>>Off</option></select></div>
+      <?php $num('ai_match_budget', 80, 'Most match data requests in a day'); ?>
+    </div>
+    <p style="color:var(--white4);font-size:12px;margin:0 0 14px">Match data gives the fixtures and scores. Team news and form are searched on the web, which Claude bills at about $10 per 1,000 searches plus the text it reads.</p>
     <p style="color:var(--white4);font-size:12px;margin:0 0 14px">39 Premier League, 2 Champions League, 140 La Liga, 135 Serie A, 78 Bundesliga, 61 Ligue 1, 3 Europa League, 570 Ghana Premier League, 12 NBA. Check other numbers on the data service's dashboard.</p>
     <div class="adm-card-title" style="margin-bottom:12px">Who gets what</div>
     <div class="adm-grid-3">

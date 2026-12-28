@@ -19,7 +19,15 @@
   var log = el('div', 'nc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
   panel.append(head, log);
 
-  function say(role, text) { var m = el('div', 'nc-msg nc-msg--' + role, text); log.append(m); log.scrollTop = log.scrollHeight; return m; }
+  /* Text only, except that source addresses become short links. */
+  function write(m, text) {
+    m.textContent = '';
+    text.split(/(https?:\/\/[^\s]+)/).forEach(function (part, i) {
+      if (!(i % 2)) { m.append(part); return; }
+      var a = link(part.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], part, 'nc-src'); a.target = '_blank'; a.rel = 'noopener nofollow'; m.append(a);
+    });
+  }
+  function say(role, text) { var m = el('div', 'nc-msg nc-msg--' + role); write(m, text); log.append(m); log.scrollTop = log.scrollHeight; return m; }
 
   var input, send, note, busy = false, chat = cfg.chat;
   function left() { if (note && chat) note.textContent = (chat.limit - chat.used) + ' of ' + chat.limit + ' messages left this ' + chat.period + '. Estimates, not promises. 18+'; }
@@ -38,7 +46,7 @@
       .catch(function () { return { success: false, message: 'Network error. Try again.' }; })
       .then(function (j) {
         clearInterval(turn); busy = false; send.disabled = false;
-        if (j.success) { wait.textContent = j.reply; chat = j.chat; left(); }
+        if (j.success) { write(wait, j.reply); chat = j.chat; left(); }
         else { wait.remove(); say('note', j.message || 'No answer came back. Try again.'); input.value = question; }
         log.scrollTop = log.scrollHeight;
       });

@@ -19,15 +19,19 @@ class TipsterAiClient {
         return preg_match('/^gemini-[a-z0-9.\-]+$/', $m) ? $m : self::GEMINI_MODEL;
     }
 
+    /** Web search is used with Claude only: Google's terms for Gemini search do not fit published picks. */
+    public static function searches(): bool { return self::provider() === 'claude' && TipsterDB::getSetting('ai_web_search','1') !== '0'; }
+
     /**
      * @param array      $messages [['role'=>'user'|'assistant','text'=>string], …] ending with the user's turn
      * @param array|null $schema   JSON schema; when given, 'data' holds the decoded answer
-     * @return array{ok:bool, text?:string, data?:array, in?:int, out?:int, error?:string}
+     * @param int        $searches most web searches this request may run (Claude only)
+     * @return array{ok:bool, sources?:array, text?:string, data?:array, in?:int, out?:int, error?:string}
      */
-    public static function ask(string $system, array $messages, ?array $schema = null): array {
+    public static function ask(string $system, array $messages, ?array $schema = null, int $searches = 0): array {
         $p = self::provider();
         if (self::key($p) === '') return ['ok'=>false, 'error'=>'No API key is saved for '.self::PROVIDERS[$p].'.'];
-        $r = $p === 'gemini' ? self::gemini($system, $messages, $schema) : self::claude($system, $messages, $schema);
+        $r = $p === 'gemini' ? self::gemini($system, $messages, $schema) : self::claude($system, $messages, $schema, self::searches() ? $searches : 0);
         if ($r['ok'] && $schema) {
             $data = json_decode($r['text'], true);
             if (!is_array($data)) return ['ok'=>false, 'error'=>'The AI answer could not be read. Try again.'];
@@ -36,21 +40,37 @@ class TipsterAiClient {
         return $r;
     }
 
-    private static function claude(string $system, array $messages, ?array $schema): array {
+    private static function claude(string $system, array $messages, ?array $schema, int $searches): array {
         $model = self::model('claude');
         $body = ['model'=>$model, 'max_tokens'=>16000, 'system'=>$system,
                  'messages'=>array_map(static fn($m) => ['role'=>$m['role'], 'content'=>$m['text']], $messages),
                  'output_config'=>['effort'=>$schema ? 'medium' : 'low']];
         if ($schema) $body['output_config']['format'] = ['type'=>'json_schema', 'schema'=>$schema];
+        if ($searches) $body['tools'] = [['type'=>$model === 'claude-haiku-5-5' ? 'web_search_20250305' : 'web_search_20260318', 'name'=>'web_search', 'max_uses'=>$searches]];
         $head = ['x-api-key: '.self::key('claude'), 'anthropic-version: 2026-10-21'];
         if ($model !== 'claude-haiku-5-5') { $body['fallbacks'] = 'default'; $head[] = 'anthropic-beta: server-side-fallback-2026-07-01'; }
-        [$code, $j] = self::post((string)TipsterConfig::get('ai_claude_url', 'https://api.anthropic.com/v1/messages'), $head, $body);
-        if ($code !== 200 || !is_array($j)) return self::failed('Claude', $code, $j['error']['message'] ?? '');
-        $stop = (string)($j['stop_reason'] ?? '');
+        $in = 0; $out = 0;
+        for ($turn = 0; ; $turn++) {
+            [$code, $j, $raw] = self::post((string)TipsterConfig::get('ai_claude_url', 'https://api.anthropic.com/v1/messages'), $head, $body);
+            if ($code !== 200 || !is_array($j)) return self::failed('Claude', $code, $j['error']['message'] ?? '');
+            $in += (int)($j['usage']['input_tokens'] ?? 0); $out += (int)($j['usage']['output_tokens'] ?? 0);
+            $stop = (string)($j['stop_reason'] ?? '');
+            if ($stop !== 'pause_turn' || $turn >= 3) break;
+            // A long search pauses: send the turn back exactly as it came and it carries on.
+            $was = json_decode($raw);
+            $body['messages'][] = ['role'=>'assistant', 'content'=>$was->content];
+            if (!empty($was->container->id)) $body['container'] = $was->container->id;
+        }
         if ($stop !== 'end_turn') return ['ok'=>false, 'error'=>$stop === 'refusal' ? 'The AI declined to answer that.' : 'The AI answer was cut off. Try again.'];
-        $text = '';
-        foreach ((array)($j['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
-        return ['ok'=>true, 'text'=>trim($text), 'in'=>(int)($j['usage']['input_tokens'] ?? 0), 'out'=>(int)($j['usage']['output_tokens'] ?? 0)];
+        $text = ''; $sources = [];
+        foreach ((array)($j['content'] ?? []) as $b) {
+            // Anything said before a search is thinking aloud; the answer follows the last result.
+            if (substr((string)($b['type'] ?? ''), -12) === '_tool_result') $text = '';
+            if (($b['type'] ?? '') !== 'text') continue;
+            $text .= $b['text'];
+            foreach ((array)($b['citations'] ?? []) as $c) if (preg_match('#^https?://#', (string)($c['url'] ?? ''))) $sources[$c['url']] = ['url'=>$c['url'], 'title'=>mb_substr((string)($c['title'] ?? ''), 0, 90)];
+        }
+        return ['ok'=>true, 'text'=>trim($text), 'in'=>$in, 'out'=>$out, 'sources'=>array_slice(array_values($sources), 0, 4)];
     }
 
     private static function gemini(string $system, array $messages, ?array $schema): array {
@@ -73,9 +93,9 @@ class TipsterAiClient {
         if (!function_exists('curl_init')) return [0, null];
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($body), CURLOPT_RETURNTRANSFER=>true,
-            CURLOPT_HTTPHEADER=>array_merge($headers, ['Content-Type: application/json']), CURLOPT_CONNECTTIMEOUT=>8, CURLOPT_TIMEOUT=>150]);
+            CURLOPT_HTTPHEADER=>array_merge($headers, ['Content-Type: application/json']), CURLOPT_CONNECTTIMEOUT=>8, CURLOPT_TIMEOUT=>170]);
         $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-        return [$code, is_string($raw) ? json_decode($raw, true) : null];
+        return [$code, is_string($raw) ? json_decode($raw, true) : null, is_string($raw) ? $raw : ''];
     }
 
     private static function failed(string $who, int $code, string $detail): array {
