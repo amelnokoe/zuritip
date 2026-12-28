@@ -33,6 +33,8 @@ class TipsterAppApi {
                 'joinUrl'  => tp_url('pricing'),
             ],
             'plans'    => $plans,
+            'pages'    => TipsterPages::links(),
+            'canReset' => true,
             'member'   => $member,
             'user'     => $user ? self::publicUser($user) : null,
             'tips'     => self::tips($rows, $member),
@@ -188,6 +190,35 @@ class TipsterAppApi {
         tp_json($r);
     }
 
+    /** Two-factor on or off from the app. The password is asked for, so a borrowed phone cannot change it. */
+    public static function twoFactor(): void {
+        $user = self::user();
+        if (!$user) self::fail('Please sign in again.', 401);
+        $in = self::input();
+        $action = $in['action'] ?? '';
+        $key = '2fa-set:'.$user->id;
+        if (TipsterAuth::tooManyAttempts($key)) self::fail('Too many failed attempts. Try again in 15 minutes.', 429);
+        if ($action === 'confirm') {
+            if (TipsterTwoFactor::enabled($user)) self::fail('Two-factor is already on.', 409);
+            $codes = TipsterTwoFactor::confirm($user, $in['code'] ?? '');
+            if ($codes === null) { TipsterAuth::recordAttempt($key); self::fail('That code does not match. Check the time on your phone and try again.'); }
+            tp_json(['success'=>true, 'recovery'=>$codes]);
+        }
+        if (!password_verify($in['password'] ?? '', $user->password)) { TipsterAuth::recordAttempt($key); self::fail('Incorrect password.', 403); }
+        if ($action === 'begin') {
+            if (TipsterTwoFactor::enabled($user)) self::fail('Two-factor is already on.', 409);
+            tp_json(['success'=>true] + TipsterTwoFactor::start($user));
+        }
+        if ($action === 'disable') {
+            if (!TipsterTwoFactor::enabled($user)) self::fail('Two-factor is not on.', 409);
+            if (TipsterDB::getSetting('require_2fa_staff', '0') === '1' && TipsterRoles::isRole((string)$user->role)) self::fail('Your administrator requires two-factor for staff.', 403);
+            if (!TipsterTwoFactor::check($user, $in['code'] ?? '')) { TipsterAuth::recordAttempt($key); self::fail('That code is not valid.'); }
+            TipsterTwoFactor::turnOff($user);
+            tp_json(['success'=>true]);
+        }
+        self::fail('Unknown action.', 404);
+    }
+
     /* ── Tokens ───────────────────────────────────────── */
     private static function signedIn(object $user): void {
         $token = bin2hex(random_bytes(32));
@@ -225,6 +256,7 @@ class TipsterAppApi {
             'wallet'   => (float)$u->wallet,
             'vipEnd'   => $vip ? date('c', strtotime($u->vip_expiry)) : null,
             'number'   => (int)$u->id,
+            'twoFactor'=> TipsterTwoFactor::enabled($u),
             'since'    => date('c', strtotime($u->created_at)),
             'tipster'  => TipsterShare::eligible($u),
             'shareImage' => TipsterShare::imageUrl($u),

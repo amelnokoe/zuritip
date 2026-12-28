@@ -443,3 +443,14 @@ body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transfo
 .tp-share-links{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .tp-share-links .tp-share-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:0;padding:0 14px;font-size:12px;line-height:1}
 .tp-share-link svg{flex-shrink:0}
+
+/* ── Forgot password, two-factor ── */
+.pa-forgot{text-align:right;margin:-4px 0 12px;font-size:13px}
+.ns-tfa-text{font-size:13px;color:var(--white3);line-height:1.7;margin:0 0 12px}
+.ns-tfa ol{padding-left:18px}
+.ns-tfa-row{display:flex;gap:8px;flex-wrap:wrap}
+.ns-tfa-row .tp-input{flex:1;min-width:160px}
+.ns-tfa code{font-size:15px;letter-spacing:2px;user-select:all;overflow-wrap:anywhere}
+.ns-tfa [hidden]{display:none}
+.ns-tfa-codes{margin-top:14px;padding:14px;border-radius:12px;background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.3);font-size:13px}
+.ns-tfa-codes pre{font-size:15px;line-height:1.8;margin:8px 0 12px;user-select:all}

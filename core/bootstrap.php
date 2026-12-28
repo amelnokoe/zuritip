@@ -62,6 +62,8 @@ spl_autoload_register(function($class) {
             'TipsterUpdater'      => '/includes/system/Updater.php',
             'TipsterMarkdown'     => '/includes/cms/Markdown.php',
             'TipsterInstaller'    => '/installer/Installer.php',
+            'TipsterPasswordReset' => '/includes/auth/PasswordReset.php',
+            'TipsterPages'        => '/includes/cms/Pages.php',
             'TipsterAdmin'        => '/admin/Admin.php',
         ];
     }

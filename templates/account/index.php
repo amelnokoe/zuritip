@@ -188,6 +188,44 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </script>
   <?php endif; ?>
 
+  <!-- Two-factor sign-in -->
+  <?php $tfa = TipsterTwoFactor::enabled($user); ?>
+  <div class="tp-card ns-tfa" style="margin-bottom:24px" id="two-factor">
+    <div class="tp-card-title"><?php echo tp_icon('shield-check', 15); ?> Two-factor sign-in <span class="tp-badge <?php echo $tfa ? 'tp-badge-vip' : 'tp-badge-free'; ?>"><?php echo $tfa ? 'On' : 'Off'; ?></span></div>
+    <p class="ns-tfa-text">Optional. Asks for a 6-digit code from an authenticator app when you sign in, so a stolen password is not enough.</p>
+    <?php if (!$tfa): ?>
+      <button type="button" class="tp-btn tp-btn-gold" id="tfa-begin">Set up two-factor</button>
+      <div id="tfa-setup" hidden>
+        <ol class="ns-tfa-text"><li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, or iPhone Passwords) and choose to add a setup key.</li>
+          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key"></code> <a id="tfa-uri" href="#">Open in app</a></li>
+          <li>Type the 6-digit code it shows.</li></ol>
+        <div class="ns-tfa-row"><input class="tp-input" id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="6-digit code"><button type="button" class="tp-btn tp-btn-gold" id="tfa-enable">Turn on</button></div>
+      </div>
+    <?php else: ?>
+      <p class="ns-tfa-text">Recovery codes left: <b><?php echo count(json_decode((string)$user->totp_recovery, true) ?: []); ?></b> of 8.</p>
+      <div class="ns-tfa-row">
+        <input class="tp-input" type="password" id="tfa-pw" autocomplete="current-password" placeholder="Your password" aria-label="Your password">
+        <input class="tp-input" id="tfa-code" maxlength="11" placeholder="Current code" aria-label="Current code">
+        <button type="button" class="tp-btn tp-btn-outline" id="tfa-regen">New recovery codes</button>
+        <button type="button" class="tp-btn tp-btn-outline" id="tfa-off">Turn off</button>
+      </div>
+    <?php endif; ?>
+    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
+    <div role="status" id="tfa-msg" class="ns-tfa-text"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i);}, msg=$('tfa-msg'), token=<?php echo json_encode(TipsterCSRF::token()); ?>, base=<?php echo json_encode(tp_url('api/account/2fa/')); ?>;
+    function post(a,o,cb){ var d=new FormData(); d.append('_csrf',token); for(var k in o) d.append(k,o[k]); msg.textContent='Working…';
+      fetch(base+a,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ msg.textContent=j.message||''; if(j.success) cb(j); }).catch(function(){ msg.textContent='Something went wrong. Please try again.'; }); }
+    function codes(j){ var box=$('tfa-codes'); box.querySelector('pre').textContent=j.recovery.join('\n'); box.hidden=false; box.querySelector('button').onclick=function(){ location.reload(); }; }
+    if($('tfa-begin')) $('tfa-begin').onclick=function(){ var b=this; post('begin',{},function(j){ $('tfa-key').textContent=j.secret; $('tfa-uri').href=j.uri; $('tfa-setup').hidden=false; b.hidden=true; }); };
+    if($('tfa-enable')) $('tfa-enable').onclick=function(){ post('enable',{code:$('tfa-code').value},function(j){ $('tfa-setup').hidden=true; codes(j); }); };
+    if($('tfa-off')) $('tfa-off').onclick=function(){ post('disable',{password:$('tfa-pw').value,code:$('tfa-code').value},function(){ location.reload(); }); };
+    if($('tfa-regen')) $('tfa-regen').onclick=function(){ post('recovery',{password:$('tfa-pw').value,code:$('tfa-code').value},codes); };
+  })();
+  </script>
+
   <!-- Transaction history -->
   <div class="tp-card">
     <div class="tp-card-title"><?php echo tp_icon('history', 15); ?> <?php tp_et('Transaction History'); ?></div>
