@@ -46,7 +46,8 @@ class TipsterAiClient {
                  'messages'=>array_map(static fn($m) => ['role'=>$m['role'], 'content'=>$m['text']], $messages),
                  'output_config'=>['effort'=>$schema ? 'medium' : 'low']];
         if ($schema) $body['output_config']['format'] = ['type'=>'json_schema', 'schema'=>$schema];
-        if ($searches) $body['tools'] = [['type'=>$model === 'claude-haiku-5-5' ? 'web_search_20250305' : 'web_search_20260318', 'name'=>'web_search', 'max_uses'=>$searches]];
+        // Chat answers must show their sources, which the basic search always returns.
+        if ($searches) $body['tools'] = [['type'=>$schema && $model !== 'claude-haiku-5-5' ? 'web_search_20260318' : 'web_search_20250305', 'name'=>'web_search', 'max_uses'=>$searches]];
         $head = ['x-api-key: '.self::key('claude'), 'anthropic-version: 2026-10-21'];
         if ($model !== 'claude-haiku-5-5') { $body['fallbacks'] = 'default'; $head[] = 'anthropic-beta: server-side-fallback-2026-07-01'; }
         $in = 0; $out = 0;
