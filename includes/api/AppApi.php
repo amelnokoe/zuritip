@@ -35,6 +35,7 @@ class TipsterAppApi {
             'plans'    => $plans,
             'pages'    => TipsterPages::links(),
             'canReset' => true,
+            'ai'       => TipsterAi::ready(),
             'payments' => TipsterPayment::labels(),
             'member'   => $member,
             'user'     => $user ? self::publicUser($user) : null,
@@ -170,6 +171,7 @@ class TipsterAppApi {
             'totp_secret'=>null, 'totp_enabled'=>0, 'totp_recovery'=>null, 'share_image'=>null, 'auth_epoch'=>(int)($user->auth_epoch ?? 0) + 1,
         ], ['id'=>$id]);
         TipsterDB::delete("{$p}sessions", ['user_id'=>$id]);
+        TipsterAi::forget($id);
         TipsterDB::audit('app.account_deleted', "user #{$id}");
         tp_json(['success'=>true]);
     }
@@ -237,6 +239,8 @@ class TipsterAppApi {
         $t = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';
         return is_string($t) && preg_match('/^[a-f0-9]{64}$/', $t) ? $t : '';
     }
+
+    public static function currentUser(): ?object { return self::user(); }
 
     private static function user(): ?object {
         $token = self::token();

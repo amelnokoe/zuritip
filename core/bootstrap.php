@@ -64,6 +64,11 @@ spl_autoload_register(function($class) {
             'TipsterInstaller'    => '/installer/Installer.php',
             'TipsterPasswordReset' => '/includes/auth/PasswordReset.php',
             'TipsterPages'        => '/includes/cms/Pages.php',
+            'TipsterAi'           => '/includes/ai/Store.php',
+            'TipsterAiClient'     => '/includes/ai/Client.php',
+            'TipsterAiSports'     => '/includes/ai/Sports.php',
+            'TipsterAiEngine'     => '/includes/ai/Engine.php',
+            'TipsterAiApi'        => '/includes/ai/Api.php',
             'TipsterAdmin'        => '/admin/Admin.php',
         ];
     }

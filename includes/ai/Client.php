@@ -1,0 +1,86 @@
+<?php
+if (!defined('TIPSTER_ROOT')) exit;
+
+/**
+ * One way to ask either Claude or Gemini. Plain HTTPS, because the site runs without Composer.
+ * The owner picks the provider and model in Admin → AI. Keys never leave the server.
+ */
+class TipsterAiClient {
+    const PROVIDERS = ['claude'=>'Claude (Anthropic)', 'gemini'=>'Gemini (Google)'];
+    const CLAUDE_MODELS = ['claude-opus-5-6'=>'Claude Opus 5.6: best analysis, $4 / $20 per million tokens', 'claude-sonnet-5-6'=>'Claude Sonnet 5.6: cheaper, $2 / $10', 'claude-haiku-5-5'=>'Claude Haiku 5.5: cheapest, $0.10 / $0.50'];
+    const GEMINI_MODEL = 'gemini-3.8-flash';
+
+    public static function provider(): string { return TipsterDB::getSetting('ai_provider','claude') === 'gemini' ? 'gemini' : 'claude'; }
+    public static function key(?string $p = null): string { return trim((string)TipsterDB::getSetting('ai_'.($p ?: self::provider()).'_key','')); }
+    public static function model(?string $p = null): string {
+        $p = $p ?: self::provider();
+        $m = trim((string)TipsterDB::getSetting('ai_'.$p.'_model',''));
+        if ($p === 'claude') return isset(self::CLAUDE_MODELS[$m]) ? $m : 'claude-opus-5-6';
+        return preg_match('/^gemini-[a-z0-9.\-]+$/', $m) ? $m : self::GEMINI_MODEL;
+    }
+
+    /**
+     * @param array      $messages [['role'=>'user'|'assistant','text'=>string], …] ending with the user's turn
+     * @param array|null $schema   JSON schema; when given, 'data' holds the decoded answer
+     * @return array{ok:bool, text?:string, data?:array, in?:int, out?:int, error?:string}
+     */
+    public static function ask(string $system, array $messages, ?array $schema = null): array {
+        $p = self::provider();
+        if (self::key($p) === '') return ['ok'=>false, 'error'=>'No API key is saved for '.self::PROVIDERS[$p].'.'];
+        $r = $p === 'gemini' ? self::gemini($system, $messages, $schema) : self::claude($system, $messages, $schema);
+        if ($r['ok'] && $schema) {
+            $data = json_decode($r['text'], true);
+            if (!is_array($data)) return ['ok'=>false, 'error'=>'The AI answer could not be read. Try again.'];
+            $r['data'] = $data;
+        }
+        return $r;
+    }
+
+    private static function claude(string $system, array $messages, ?array $schema): array {
+        $model = self::model('claude');
+        $body = ['model'=>$model, 'max_tokens'=>16000, 'system'=>$system,
+                 'messages'=>array_map(static fn($m) => ['role'=>$m['role'], 'content'=>$m['text']], $messages),
+                 'output_config'=>['effort'=>$schema ? 'medium' : 'low']];
+        if ($schema) $body['output_config']['format'] = ['type'=>'json_schema', 'schema'=>$schema];
+        $head = ['x-api-key: '.self::key('claude'), 'anthropic-version: 2026-10-21'];
+        if ($model !== 'claude-haiku-5-5') { $body['fallbacks'] = 'default'; $head[] = 'anthropic-beta: server-side-fallback-2026-07-01'; }
+        [$code, $j] = self::post((string)TipsterConfig::get('ai_claude_url', 'https://api.anthropic.com/v1/messages'), $head, $body);
+        if ($code !== 200 || !is_array($j)) return self::failed('Claude', $code, $j['error']['message'] ?? '');
+        $stop = (string)($j['stop_reason'] ?? '');
+        if ($stop !== 'end_turn') return ['ok'=>false, 'error'=>$stop === 'refusal' ? 'The AI declined to answer that.' : 'The AI answer was cut off. Try again.'];
+        $text = '';
+        foreach ((array)($j['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
+        return ['ok'=>true, 'text'=>trim($text), 'in'=>(int)($j['usage']['input_tokens'] ?? 0), 'out'=>(int)($j['usage']['output_tokens'] ?? 0)];
+    }
+
+    private static function gemini(string $system, array $messages, ?array $schema): array {
+        $body = ['systemInstruction'=>['parts'=>[['text'=>$system]]],
+                 'contents'=>array_map(static fn($m) => ['role'=>$m['role'] === 'assistant' ? 'model' : 'user', 'parts'=>[['text'=>$m['text']]]], $messages),
+                 'generationConfig'=>['maxOutputTokens'=>16000]];
+        if ($schema) $body['generationConfig'] += ['responseMimeType'=>'application/json', 'responseJsonSchema'=>$schema];
+        $base = (string)TipsterConfig::get('ai_gemini_url', 'https://generativelanguage.googleapis.com/v1beta/models/');
+        [$code, $j] = self::post($base.self::model('gemini').':generateContent', ['x-goog-api-key: '.self::key('gemini')], $body);
+        if ($code !== 200 || !is_array($j)) return self::failed('Gemini', $code, $j['error']['message'] ?? '');
+        $c = $j['candidates'][0] ?? [];
+        if (($c['finishReason'] ?? '') !== 'STOP') return ['ok'=>false, 'error'=>'The AI did not finish its answer. Try again.'];
+        $text = '';
+        foreach ((array)($c['content']['parts'] ?? []) as $part) if (empty($part['thought'])) $text .= $part['text'] ?? '';
+        $u = $j['usageMetadata'] ?? [];
+        return ['ok'=>true, 'text'=>trim($text), 'in'=>(int)($u['promptTokenCount'] ?? 0), 'out'=>(int)($u['candidatesTokenCount'] ?? 0)];
+    }
+
+    private static function post(string $url, array $headers, array $body): array {
+        if (!function_exists('curl_init')) return [0, null];
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($body), CURLOPT_RETURNTRANSFER=>true,
+            CURLOPT_HTTPHEADER=>array_merge($headers, ['Content-Type: application/json']), CURLOPT_CONNECTTIMEOUT=>8, CURLOPT_TIMEOUT=>150]);
+        $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        return [$code, is_string($raw) ? json_decode($raw, true) : null];
+    }
+
+    private static function failed(string $who, int $code, string $detail): array {
+        if ($detail !== '') error_log("[ai] $who $code: $detail");
+        $why = $code === 401 || $code === 403 ? 'the API key was not accepted' : ($code === 429 ? 'the usage limit was reached' : ($code ? "error $code" : 'it could not be reached'));
+        return ['ok'=>false, 'error'=>"$who: $why.".($detail !== '' && $code === 400 ? ' '.substr($detail, 0, 200) : '')];
+    }
+}

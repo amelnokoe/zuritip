@@ -65,6 +65,12 @@ class TipsterApp {
         $R::add('POST', '/api/auth/forgot', ['TipsterPasswordReset','ajaxForgot']);
         $R::add('POST', '/api/auth/reset',  ['TipsterPasswordReset','ajaxReset']);
         $R::add('POST', '/api/admin/page-switch', ['TipsterPages','ajaxToggle']);
+        $R::add('GET',  '/ai',                       $tpl('ai/index.php'));
+        $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);
+        $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
+        $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);
+        $R::add('POST', '/api/app/v1/ai/generate',   ['TipsterAiApi','generate']);
+        $R::add('POST', '/api/app/v1/ai/chat',       ['TipsterAiApi','chat']);
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing

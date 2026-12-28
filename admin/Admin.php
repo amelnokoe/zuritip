@@ -46,6 +46,7 @@ class TipsterAdmin {
             case 'languages':    TipsterI18n::adminPage(); break;
             case 'seo':          TipsterSeo::adminPage();  break;
             case 'seo-export':   TipsterSeo::export(tp_get('what')); break;
+            case 'ai':           TipsterAiApi::page();     break;
             case 'cms':          TipsterCms::adminList();  break;
             case 'cms-edit':     TipsterCms::adminEdit();  break;
             case 'media':        TipsterCms::adminMedia(); break;

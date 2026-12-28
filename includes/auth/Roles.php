@@ -21,7 +21,7 @@ class TipsterRoles {
     ];
     /** admin page → permission ('' = any staff) */
     const PAGES = [
-        'dashboard'=>'','security'=>'','tips'=>'tips','transactions'=>'transactions','members'=>'members','settings'=>'settings','license'=>'license','audit'=>'audit','modules'=>'modules',
+        'dashboard'=>'','security'=>'','tips'=>'tips','ai'=>'tips','transactions'=>'transactions','members'=>'members','settings'=>'settings','license'=>'license','audit'=>'audit','modules'=>'modules',
         'support'=>'support','support-file'=>'support','system'=>'system','backup-download'=>'system','cms'=>'cms','cms-edit'=>'cms','media'=>'cms','team'=>'roles','languages'=>'languages','seo'=>'seo','seo-export'=>'seo',
     ];
 
