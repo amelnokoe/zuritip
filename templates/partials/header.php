@@ -109,20 +109,44 @@ $_lic       = TipsterLicense::current();
 </nav>
 
 <div class="tp-drawer-bg" data-tp-menu-close></div>
-<aside class="tp-drawer" aria-label="Menu">
-  <a href="<?php echo tp_url(); ?>"><?php echo tp_icon('home',20); ?> <?php tp_et('Home'); ?></a>
-  <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('circle-dot',20); ?> <?php tp_et('Free Tips'); ?></a>
-  <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('star',20); ?> <?php tp_et('VIP Tips'); ?></a>
-  <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('gem',20); ?> <?php tp_et('Plans'); ?></a>
-  <?php foreach (TipsterCms::menu('nav') as $_m): ?><a href="<?php echo tp_url($_m->slug); ?>"><?php echo tp_icon('file-text',20); ?> <?php tp_e($_m->title); ?></a><?php endforeach; ?>
+<aside class="tp-drawer" id="tp-drawer" aria-label="Menu">
+  <div class="tp-drawer-head">
+    <a class="tp-drawer-brand" href="<?php echo tp_url(); ?>"><?php if ($_logo): ?><img src="<?php tp_e($_logo); ?>" alt="<?php tp_e($_site); ?>" width="108" height="36"><?php else: tp_e($_site); endif; ?></a>
+    <button class="tp-drawer-x" type="button" aria-label="Close menu" data-tp-menu-close><?php echo tp_icon('x',20); ?></button>
+  </div>
+
   <?php if ($_user): ?>
-    <a href="<?php echo tp_url('topup'); ?>"><?php echo tp_icon('wallet',20); ?> <?php tp_et('Top Up'); ?></a>
-    <a href="<?php echo tp_url('account'); ?>"><?php echo tp_icon('user',20); ?> <?php tp_et('My Account'); ?></a>
-    <?php if ($_isAdmin): ?><a href="<?php echo tp_url('admin'); ?>"><?php echo tp_icon('layout-dashboard',20); ?> <?php tp_et('Admin'); ?></a><?php endif; ?>
-    <a href="#" class="tp-logout"><?php echo tp_icon('log-out',20); ?> <?php tp_et('Logout'); ?></a>
-  <?php else: ?>
-    <a href="<?php echo tp_url('auth?tab=login'); ?>"><?php echo tp_icon('log-in',20); ?> <?php tp_et('Login / Register'); ?></a>
+  <a class="tp-drawer-user" href="<?php echo tp_url('account'); ?>">
+    <span class="tp-drawer-avatar" aria-hidden="true"><?php tp_e(mb_strtoupper(mb_substr($_user->name,0,1))); ?></span>
+    <span class="tp-drawer-who"><strong><?php tp_e($_user->name); ?></strong><small class="<?php echo $_isVip?'vip':''; ?>"><?php if ($_isVip): echo tp_icon('crown',12); ?> <?php tp_et('VIP member'); else: tp_et('Free account'); endif; ?></small></span>
+    <?php echo tp_icon('chevron-right',18); ?>
+  </a>
   <?php endif; ?>
+
+  <nav class="tp-drawer-group" aria-label="Browse">
+    <a href="<?php echo tp_url(); ?>" class="<?php echo trim(TipsterApp::requestPath(),'/')===''?'active':''; ?>"><?php echo tp_icon('home',19); ?> <?php tp_et('Home'); ?></a>
+    <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('circle-dot',19); ?> <?php tp_et('Free Tips'); ?></a>
+    <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('star',19); ?> <?php tp_et('VIP Tips'); ?></a>
+    <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('gem',19); ?> <?php tp_et('Plans'); ?></a>
+    <?php foreach (TipsterCms::menu('nav') as $_m): ?><a href="<?php echo tp_url($_m->slug); ?>" class="<?php echo tp_is_active('/'.$_m->slug); ?>"><?php echo tp_icon('file-text',19); ?> <?php tp_e($_m->title); ?></a><?php endforeach; ?>
+  </nav>
+
+  <?php if ($_user): ?>
+  <nav class="tp-drawer-group" aria-label="Account">
+    <a href="<?php echo tp_url('topup'); ?>" class="<?php echo tp_is_active('/topup'); ?>"><?php echo tp_icon('wallet',19); ?> <?php tp_et('Top Up'); ?></a>
+    <a href="<?php echo tp_url('account'); ?>" class="<?php echo tp_is_active('/account'); ?>"><?php echo tp_icon('user',19); ?> <?php tp_et('My Account'); ?></a>
+    <?php if ($_isAdmin): ?><a href="<?php echo tp_url('admin'); ?>"><?php echo tp_icon('layout-dashboard',19); ?> <?php tp_et('Admin'); ?></a><?php endif; ?>
+  </nav>
+  <?php endif; ?>
+
+  <div class="tp-drawer-foot">
+    <?php if ($_user): ?>
+      <a href="#" class="tp-btn tp-btn-outline tp-logout"><?php echo tp_icon('log-out',17); ?> <?php tp_et('Logout'); ?></a>
+    <?php else: ?>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap',17); ?> <?php tp_et('Get VIP'); ?></a>
+      <a href="<?php echo tp_url('auth?tab=login'); ?>" class="tp-btn tp-btn-outline"><?php echo tp_icon('log-in',17); ?> <?php tp_et('Login / Register'); ?></a>
+    <?php endif; ?>
+  </div>
 </aside>
 
 <?php $f = TipsterFlash::get(); if ($f): ?>

@@ -318,12 +318,19 @@ if (flash) setTimeout(() => flash.style.opacity = '0', 4000);
 
 /* ── Mobile drawer ─────────────────────────────────── */
 (function(){
-  var b=document.querySelector('[data-tp-menu]'), bg=document.querySelector('[data-tp-menu-close]');
-  if(!b) return;
-  function set(o){document.body.classList.toggle('tp-nav-open',o);b.setAttribute('aria-expanded',o?'true':'false');}
-  b.addEventListener('click',function(){set(!document.body.classList.contains('tp-nav-open'));});
-  if(bg) bg.addEventListener('click',function(){set(false);});
+  var b=document.querySelector('[data-tp-menu]'), d=document.querySelector('.tp-drawer');
+  if(!b||!d) return;
+  var x=d.querySelector('.tp-drawer-x');
+  function isOpen(){return document.body.classList.contains('tp-nav-open');}
+  function set(o){
+    if(o===isOpen()) return;
+    document.body.classList.toggle('tp-nav-open',o);b.setAttribute('aria-expanded',o?'true':'false');
+    var to=o?x:b; if(to) setTimeout(function(){to.focus({preventScroll:true});},o?60:0);
+  }
+  b.addEventListener('click',function(){set(!isOpen());});
+  document.querySelectorAll('[data-tp-menu-close]').forEach(function(el){el.addEventListener('click',function(){set(false);});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+  window.addEventListener('resize',function(){if(window.innerWidth>860)set(false);});
 })();
 
 /* Copy share link */

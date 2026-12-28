@@ -367,3 +367,34 @@ p{text-wrap:pretty}
 @media(min-width:1024px){.tp-table td:nth-child(2){min-width:260px}}
 /* phone cards: the match always has its own line */
 @media(max-width:780px){.tp-table tr:not(.locked-row) td:nth-child(2){display:block;width:100%;margin-right:0;margin-bottom:8px}}
+
+/* ── Menu sheet (phones and tablets) ── */
+body.tp-nav-open{overflow:hidden}
+.tp-drawer-bg{background:rgba(3,4,8,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tp-drawer{top:8px;right:8px;bottom:8px;width:min(88vw,340px);border:1px solid var(--glass-border);border-radius:24px;gap:14px;visibility:hidden;overscroll-behavior:contain;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(15,16,23,.97);transform:translateX(calc(100% + 16px));transition:transform .34s var(--ease),visibility 0s .34s}
+body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transform .34s var(--ease)}
+.tp-drawer>*{flex-shrink:0}
+.tp-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0 6px}
+.tp-drawer .tp-drawer-brand{padding:0;min-height:44px}
+.tp-drawer .tp-drawer-brand:hover{background:none}
+.tp-drawer-brand img{height:36px;width:auto}
+.tp-drawer-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--white);cursor:pointer}
+.tp-drawer .tp-drawer-user{padding:12px;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px}
+.tp-drawer-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--golddim);border:1px solid var(--goldline);color:var(--gold);font-family:var(--font-display);font-weight:800;font-size:18px;flex-shrink:0}
+.tp-drawer-who{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.35}
+.tp-drawer-who strong{color:var(--white);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-drawer-who small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--white4)}
+.tp-drawer-who small.vip{color:var(--gold)}
+.tp-drawer-user>svg{color:var(--white5);flex-shrink:0}
+.tp-drawer-group{display:flex;flex-direction:column;gap:2px}
+.tp-drawer-group+.tp-drawer-group{border-top:1px solid var(--border);padding-top:12px}
+.tp-drawer-group a{min-height:48px;padding:12px 14px;gap:14px;transition:background .15s,color .15s}
+.tp-drawer-group a svg{color:var(--white4);flex-shrink:0}
+.tp-drawer-group a.active{background:var(--golddim);color:var(--gold)}
+.tp-drawer-group a.active svg,.tp-drawer-group a:hover svg{color:var(--gold)}
+.tp-drawer-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.tp-drawer .tp-drawer-foot a{justify-content:center;gap:8px;min-height:48px;padding:12px 16px;border-radius:14px;font-size:14px}
+.tp-drawer .tp-drawer-foot .tp-btn-gold,.tp-drawer .tp-drawer-foot .tp-btn-gold:hover{background:var(--gold);color:var(--ink)}
+.tp-drawer .tp-drawer-foot .tp-btn-outline{border:1px solid var(--border2);color:var(--white2)}
+@media(prefers-reduced-motion:reduce){.tp-drawer,body.tp-nav-open .tp-drawer{transition:none}}
