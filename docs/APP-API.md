@@ -18,3 +18,5 @@ site: no existing page, table or column changes.
 * Deleting an account removes name, email, phone and sign-in details and keeps payment records. Staff accounts and accounts with wallet money are refused.
 * Joining VIP and topping up stay on the website; the app opens the pricing page.
 * Booking codes are not sent: the app stores do not allow them.
+
+Each tip in the feed also has `post`: tips with the same value are one slip, grouped the way the website groups them.

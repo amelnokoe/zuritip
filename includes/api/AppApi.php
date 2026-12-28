@@ -35,9 +35,32 @@ class TipsterAppApi {
             'plans'    => $plans,
             'member'   => $member,
             'user'     => $user ? self::publicUser($user) : null,
-            'tips'     => array_map(static fn($t) => self::tip($t, $member), $rows),
+            'tips'     => self::tips($rows, $member),
             'vipRecord'=> self::vipRecord(),
         ]);
+    }
+
+    /**
+     * Adds `post`, the slip a tip belongs to, grouped as TipsterTips::slips() groups them:
+     * by booking code and posting day, else tips posted within 15 minutes of each other.
+     * It is the newest tip's id, so the booking code itself is never sent.
+     */
+    private static function tips(array $rows, bool $member): array {
+        $posts = []; $loose = []; $out = [];
+        foreach ($rows as $t) {                                  // newest first
+            $kind = ($t->sport === 'basketball' ? 'b' : 'f').($t->access === 'vip' ? 'v' : 'f');
+            $code = strtoupper(trim((string)$t->booking_code));
+            if ($code !== '') $key = $kind.'|'.$code.'|'.substr((string)$t->published_at, 0, 10);
+            else {
+                $at = (int)strtotime((string)$t->published_at);
+                if (!isset($loose[$kind]) || $loose[$kind][1] - $at > 900) $loose[$kind] = [(string)$t->id, $at];
+                $loose[$kind][1] = $at;
+                $key = $kind.'|'.$loose[$kind][0];
+            }
+            $posts[$key] ??= (string)$t->id;
+            $out[] = self::tip($t, $member) + ['post' => $posts[$key]];
+        }
+        return $out;
     }
 
     /** Fields are listed one by one so a new database column is never exposed by accident. */
