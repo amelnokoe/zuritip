@@ -1,6 +1,6 @@
 <?php $blocked = false; foreach ($req as $c) if ($c['required'] && !$c['ok']) $blocked = true; ?>
 <h2>Server check</h2>
-<p>Making sure this server can run Zuri Tip. Anything red must be fixed first — each item says how.</p>
+<p>Making sure this server can run Naval Stakes. Anything red must be fixed first — each item says how.</p>
 <ul class="check-list">
 <?php foreach ($req as $c): $cls = $c['ok'] ? 'ck-ok' : ($c['required'] ? 'ck-err' : 'ck-warn'); ?>
   <li><span class="ck <?php echo $cls; ?>"><?php echo tp_icon($c['ok'] ? 'check' : ($c['required'] ? 'x' : 'alert-triangle'), 13); ?></span>

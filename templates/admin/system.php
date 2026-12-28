@@ -34,7 +34,7 @@ function sys_size($b){ return $b > 1048576 ? round($b/1048576,1).' MB' : max(1,r
 
   <div class="adm-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">Health check <span class="adm-badge <?php echo $sum==='ok'?'adm-badge-green':($sum==='warn'?'adm-badge-gold':'adm-badge-red'); ?>"><?php echo $sum==='ok'?'All good':($sum==='warn'?'Needs attention':'Problems'); ?></span></div><button class="adm-btn adm-btn-ghost adm-btn-sm" onclick="location.reload()">Re-run</button></div>
-    <?php foreach ($health as $h): ?><div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span style="width:18px;color:<?php echo $h['status']==='ok'?'#4ade80':($h['status']==='warn'?'#f5a623':'#f87171'); ?>"><?php echo $h['status']==='ok'?'●':($h['status']==='warn'?'▲':'✖'); ?></span><b style="min-width:190px;color:var(--white)"><?php tp_e($h['label']); ?></b><span style="color:var(--white3);overflow-wrap:anywhere"><?php tp_e($h['detail']); ?></span></div><?php endforeach; ?>
+    <?php foreach ($health as $h): ?><div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span style="width:18px;color:<?php echo $h['status']==='ok'?'#4ade80':($h['status']==='warn'?'#f5a623':'#f87171'); ?>"><?php echo tp_icon($h['status']==='ok'?'circle-check':($h['status']==='warn'?'alert-triangle':'circle-x'),16); ?></span><b style="min-width:190px;color:var(--white)"><?php tp_e($h['label']); ?></b><span style="color:var(--white3);overflow-wrap:anywhere"><?php tp_e($h['detail']); ?></span></div><?php endforeach; ?>
   </div>
 </div>
 <script>

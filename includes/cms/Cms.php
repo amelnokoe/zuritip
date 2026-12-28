@@ -60,7 +60,7 @@ class TipsterCms {
         $total = (int)TipsterDB::val("SELECT COUNT(*) FROM `{$T}` WHERE type='post' AND status='published' AND (published_at IS NULL OR published_at<=?)", [$now]);
         $posts = TipsterDB::rows("SELECT * FROM `{$T}` WHERE type='post' AND status='published' AND (published_at IS NULL OR published_at<=?) ORDER BY COALESCE(published_at,created_at) DESC LIMIT {$per} OFFSET ".(($pg-1)*$per), [$now]);
         $pages = max(1, (int)ceil($total / $per));
-        $tp_page = ['title'=>'Blog — '.TipsterDB::getSetting('site_name','Zuri Tip'),'description'=>'Latest articles and betting insights.'];
+        $tp_page = ['title'=>'Blog — '.TipsterDB::getSetting('site_name','Naval Stakes'),'description'=>'Latest articles and betting insights.'];
         require TIPSTER_ROOT.'/templates/cms/blog.php';
     }
 

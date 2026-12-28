@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?></title>
+<title>Admin — <?php tp_e(TipsterDB::getSetting('site_name','Naval Stakes')); ?></title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07080d">
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/fonts.css'); ?>">
 <style>
@@ -96,7 +96,7 @@ $_u = TipsterAuth::currentUser();
 ?>
 <aside class="adm-sidebar">
   <div class="adm-logo">
-    <div class="adm-logo-text"><?php echo tp_icon('target',20); ?> <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?></div>
+    <div class="adm-logo-text"><img src="<?php tp_e(tp_logo_url()); ?>" alt="Naval Stakes" style="height:48px;width:auto"></div>
     <div class="adm-logo-sub">Admin Control Panel</div>
   </div>
   <nav class="adm-nav">

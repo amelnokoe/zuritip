@@ -21,13 +21,13 @@ $gBtn = function (string $label) { ?>
 ?>
 <div class="tp-auth-wrap">
   <div class="tp-auth-box pa-box">
-    <div class="pa-logo"><span class="brand-mark"><?php echo tp_icon('target', 22); ?></span><b>ZURI TIP</b></div>
+    <div class="pa-logo"><img src="<?php tp_e(tp_logo_url()); ?>" alt="Naval Stakes" style="height:72px;width:auto"></div>
 
     <!-- LOGIN -->
     <div class="tp-auth-panel pa-card" id="tp-panel-login">
       <h1 class="pa-h"><?php tp_et('Log in to your account'); ?></h1>
       <p class="pa-sub"><?php tp_et('Welcome back. Enter your username and password.'); ?></p>
-      <?php if ($gErr): ?><div class="tp-alert error" style="display:block;margin:0 0 14px">✕ <?php tp_e($gErr); ?></div><?php endif; ?>
+      <?php if ($gErr): ?><div class="tp-alert error" style="display:block;margin:0 0 14px"><?php echo tp_icon('circle-x', 14); ?> <?php tp_e($gErr); ?></div><?php endif; ?>
       <?php if ($google) $gBtn(tp_t('Continue with Google')); ?>
       <form id="tp-login-form" novalidate>
         <?php echo TipsterCSRF::field(); ?>

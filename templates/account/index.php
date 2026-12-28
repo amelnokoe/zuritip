@@ -26,7 +26,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div class="tp-acct-email"><?php tp_e($user->email); ?></div>
       <div class="tp-acct-badges">
         <?php if($isVip): ?>
-        <span class="tp-badge tp-badge-vip">⭐ <?php tp_et('VIP Member'); ?></span>
+        <span class="tp-badge tp-badge-vip"><?php echo tp_icon('star', 12); ?> <?php tp_et('VIP Member'); ?></span>
         <span class="tp-badge tp-badge-vip" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2);color:#34d399">Expires <?php echo htmlspecialchars(date('d M Y',$expiryTs)); ?></span>
         <?php else: ?>
         <span class="tp-badge tp-badge-free"><?php tp_et('Free Member'); ?></span>
@@ -45,7 +45,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- VIP expiry bar -->
   <?php if($isVip): ?>
   <div class="tp-expiry-strip">
-    <div style="font-size:12px;font-weight:700;color:var(--white3)">⭐ <?php tp_et('VIP Access'); ?></div>
+    <div style="font-size:12px;font-weight:700;color:var(--white3)"><?php echo tp_icon('star', 12); ?> <?php tp_et('VIP Access'); ?></div>
     <div style="flex:1;height:6px;background:var(--ink5);border-radius:100px;overflow:hidden">
       <div class="tp-exp-fill" style="width:<?php echo $pctLeft; ?>%"></div>
     </div>
@@ -72,13 +72,13 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- Quick actions -->
   <div class="tp-quick-grid">
     <?php foreach ([
-      [tp_url('vip-tips'),'⭐','VIP Tips'],
-      [tp_url('tips'),'⚽','Free Tips'],
-      [tp_url('topup'),'💳','Top Up'],
-      [tp_url('pricing'),'💎','VIP Plans'],
+      [tp_url('vip-tips'),'star','VIP Tips'],
+      [tp_url('tips'),'football','Free Tips'],
+      [tp_url('topup'),'wallet','Top Up'],
+      [tp_url('pricing'),'gem','VIP Plans'],
     ] as [$url,$icon,$lbl]): ?>
     <a href="<?php tp_e($url); ?>" class="tp-quick-btn">
-      <span class="q-icon"><?php tp_e($icon); ?></span>
+      <span class="q-icon"><?php echo tp_icon($icon, 24); ?></span>
       <span class="q-label"><?php tp_e($lbl); ?></span>
     </a>
     <?php endforeach; ?>
@@ -91,14 +91,14 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;color:var(--white);margin-bottom:6px"><?php tp_et('UNLOCK VIP ACCESS'); ?></div>
       <div style="font-size:13px;color:var(--white4)">Banker tips, confidence ratings &amp; expert predictions.</div>
     </div>
-    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold">⚡ <?php tp_et('View Plans'); ?> →</a>
+    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap', 15); ?> <?php tp_et('View Plans'); ?> →</a>
   </div>
   <?php endif; ?>
 
   <?php if (TipsterShare::eligible($user)): $me = TipsterShare::poster((int)$user->id); $img = TipsterShare::imageUrl($me); $profile = TipsterShare::profileUrl((int)$user->id); ?>
   <!-- Social share image -->
   <div class="tp-card" style="margin-bottom:24px" id="share-image">
-    <div class="tp-card-title">📣 <?php tp_et('Your social share image'); ?></div>
+    <div class="tp-card-title"><?php echo tp_icon('send', 15); ?> <?php tp_et('Your social share image'); ?></div>
     <p style="font-size:13px;color:var(--white4);margin-bottom:14px">Shown when your tips or your profile are shared on WhatsApp, Facebook, X or Telegram. Upload your logo or a photo.</p>
     <?php if ($img): ?><img src="<?php tp_e($img); ?>" alt="Your share image" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px"><?php else: ?><p style="font-size:13px;color:var(--white3);margin-bottom:14px">No image yet — shares use the site's default.</p><?php endif; ?>
     <form id="share-form" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
@@ -115,7 +115,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div id="share-msg" role="status" style="font-size:13px"></div>
     </form>
     <p style="font-size:12px;color:var(--white4);margin:16px 0 8px">Your public profile: <a style="color:var(--gold)" href="<?php tp_e($profile); ?>"><?php tp_e($profile); ?></a></p>
-    <?php echo TipsterShare::buttons($profile, $user->name.' on '.TipsterDB::getSetting('site_name','Zuri Tip')); ?>
+    <?php echo TipsterShare::buttons($profile, $user->name.' on '.TipsterDB::getSetting('site_name','Naval Stakes')); ?>
   </div>
   <script>
   (function(){
@@ -129,17 +129,17 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 
   <!-- Transaction history -->
   <div class="tp-card">
-    <div class="tp-card-title">📋 <?php tp_et('Transaction History'); ?></div>
+    <div class="tp-card-title"><?php echo tp_icon('history', 15); ?> <?php tp_et('Transaction History'); ?></div>
     <?php if(empty($txs)): ?>
     <div style="text-align:center;padding:32px;color:var(--white4)"><?php tp_et('No transactions yet.'); ?></div>
     <?php else: ?>
     <?php foreach ($txs as $tx):
       $isCredit = in_array($tx->type,['topup']);
-      $icon = match($tx->type) { 'topup'=>'💳','subscription'=>'⭐', default=>'🔄' };
+      $icon = match($tx->type) { 'topup'=>'wallet','subscription'=>'star', default=>'refresh-cw' };
       $label = $tx->type === 'subscription' ? ($tx->plan_id.' plan') : 'Wallet top-up';
     ?>
     <div class="tp-tx-item">
-      <div class="tp-tx-ico"><?php tp_e($icon); ?></div>
+      <div class="tp-tx-ico"><?php echo tp_icon($icon, 18); ?></div>
       <div class="tp-tx-body">
         <div class="tp-tx-name"><?php tp_e(ucfirst($label)); ?></div>
         <div class="tp-tx-date"><?php echo htmlspecialchars(date('d M Y H:i',strtotime($tx->created_at))); ?> · <?php tp_e(strtoupper($tx->method??'—')); ?></div>

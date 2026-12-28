@@ -133,7 +133,7 @@ class TipsterPayment {
             'redirect_url'=>tp_url('payment/verify?gateway=flutterwave&ref='.$ref),
             'customer'=>['email'=>$user->email,'name'=>$user->name,'phonenumber'=>$user->phone ?? ''],
             'meta'=>['uid'=>$uid,'plan'=>$planId],
-            'customizations'=>['title'=>TipsterDB::getSetting('site_name','Zuri Tip'),'logo'=>tp_logo_url()],
+            'customizations'=>['title'=>TipsterDB::getSetting('site_name','Naval Stakes'),'logo'=>tp_logo_url()],
         ], ['Authorization: Bearer '.$sk]);
         if ($resp && ($resp['status'] ?? '') === 'success' && !empty($resp['data']['link'])) {
             return ['success'=>true,'url'=>$resp['data']['link'],'ref'=>$ref];

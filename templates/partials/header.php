@@ -1,6 +1,6 @@
 <?php
 if (!defined('TIPSTER_ROOT')) exit;
-$_site    = TipsterDB::getSetting('site_name','Zuri Tip');
+$_site    = TipsterDB::getSetting('site_name','Naval Stakes');
 $_logo    = tp_logo_url();
 $_user    = TipsterAuth::currentUser();
 $_isVip   = TipsterAccess::isVip();
@@ -78,7 +78,7 @@ $_lic       = TipsterLicense::current();
 <nav class="tp-nav" aria-label="Main">
   <a class="tp-nav-logo" href="<?php echo tp_url(); ?>">
     <?php if ($_logo): ?>
-      <img src="<?php tp_e($_logo); ?>" alt="<?php tp_e($_site); ?>" style="height:34px;">
+      <img src="<?php tp_e($_logo); ?>" alt="<?php tp_e($_site); ?>" width="132" height="44" style="height:44px;width:auto;">
     <?php else: ?>
       <div class="logo-icon"><?php echo tp_icon('target', 18); ?></div><?php tp_e($_site); ?>
     <?php endif; ?>

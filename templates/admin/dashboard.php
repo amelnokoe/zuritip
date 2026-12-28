@@ -48,8 +48,8 @@
           else echo '<span class="adm-badge adm-badge-gray">PENDING</span>'; ?>
         </td>
         <td>
-          <button class="adm-btn adm-btn-sm adm-btn-ghost" onclick="editTip(<?php echo $t->id; ?>)" title="Edit">✏️</button>
-          <button class="adm-btn adm-btn-sm adm-btn-red" onclick="deleteTip(<?php echo $t->id; ?>,'<?php tp_e(addslashes($t->home.' vs '.$t->away)); ?>')" title="Delete">🗑</button>
+          <button class="adm-btn adm-btn-sm adm-btn-ghost" onclick="editTip(<?php echo $t->id; ?>)" title="Edit"><?php echo tp_icon('pencil', 14); ?></button>
+          <button class="adm-btn adm-btn-sm adm-btn-red" onclick="deleteTip(<?php echo $t->id; ?>,'<?php tp_e(addslashes($t->home.' vs '.$t->away)); ?>')" title="Delete"><?php echo tp_icon('trash-2', 14); ?></button>
         </td>
       </tr>
       <?php endforeach; ?>
@@ -63,9 +63,9 @@
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:24px">
     <?php foreach ([
       [tp_url('admin/transactions'),'credit-card','Transactions','Review pending payments'],
-      [tp_url('admin/members'),'👥','Members','Manage VIP members'],
-      [tp_url('canvas'),'✏️','Canvas','Post & manage tips'],
-      [tp_url('admin/settings'),'⚙️','Settings','Configure platform'],
+      [tp_url('admin/members'),'users','Members','Manage VIP members'],
+      [tp_url('canvas'),'pencil','Canvas','Post & manage tips'],
+      [tp_url('admin/settings'),'settings','Settings','Configure platform'],
     ] as [$url,$ico,$lbl,$sub]): ?>
     <a href="<?php tp_e($url); ?>" class="adm-card" style="display:block;text-decoration:none;transition:all .18s">
       <div style="margin-bottom:10px;color:var(--gold)"><?php echo tp_icon($ico, 30); ?></div>

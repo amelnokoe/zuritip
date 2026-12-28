@@ -4,7 +4,7 @@ $p = TipsterConfig::get('db_prefix','tp_');
 $tip = ctype_digit((string)($tipId ?? '')) ? TipsterDB::row("SELECT * FROM `{$p}tips` WHERE id=?", [(int)$tipId]) : null;
 if (!$tip) { http_response_code(404); require TIPSTER_ROOT.'/templates/404/index.php'; return; }
 $poster = TipsterShare::poster((int)$tip->posted_by);
-$site   = TipsterDB::getSetting('site_name','Zuri Tip');
+$site   = TipsterDB::getSetting('site_name','Naval Stakes');
 $match  = $tip->home.' vs '.$tip->away;
 $vip    = $tip->access === 'vip';
 $viewer = TipsterAuth::currentUser();

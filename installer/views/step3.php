@@ -4,7 +4,7 @@
 <form method="POST" action="<?php echo tp_url('install/3'); ?>" autocomplete="off">
   <?php echo TipsterCSRF::field(); ?>
   <div class="wz-row">
-    <div class="wz-field"><label class="wz-label">Site name</label><input class="wz-input" name="site_name" value="<?php tp_e($f['site_name'] ?? 'Zuri Tip'); ?>" required></div>
+    <div class="wz-field"><label class="wz-label">Site name</label><input class="wz-input" name="site_name" value="<?php tp_e($f['site_name'] ?? 'Naval Stakes'); ?>" required></div>
     <div class="wz-field"><label class="wz-label">Currency</label>
       <select class="wz-input" name="currency"><?php foreach (['GHS'=>'GHS — Ghana Cedi','NGN'=>'NGN — Naira','KES'=>'KES — Shilling','ZAR'=>'ZAR — Rand','USD'=>'USD — Dollar','USDT'=>'USDT — Tether'] as $c=>$l): ?>
         <option value="<?php echo $c; ?>" <?php echo ($f['currency'] ?? 'GHS') === $c ? 'selected' : ''; ?>><?php echo $l; ?></option><?php endforeach; ?></select></div>

@@ -2,10 +2,10 @@
 <footer class="tp-footer">
   <div class="tp-footer-brand">
     <div class="dot"></div>
-    <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?>
+    <?php tp_e(TipsterDB::getSetting('site_name','Naval Stakes')); ?>
   </div>
   <div class="tp-footer-copy">
-    © <?php echo date('Y'); ?> <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?>
+    © <?php echo date('Y'); ?> <?php tp_e(TipsterDB::getSetting('site_name','Naval Stakes')); ?>
     &nbsp;·&nbsp; <span class="zy-brand"><?php tp_e(tp_brand()); ?></span>
   </div>
   <div class="tp-footer-links">

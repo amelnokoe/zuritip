@@ -20,9 +20,8 @@ body{background:#07080d;-webkit-font-smoothing:antialiased;text-rendering:optimi
 /* aurora backdrop: pure gradients, no filter cost */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(60vmax 50vmax at 12% -10%,rgba(245,166,35,.16),transparent 60%),
-    radial-gradient(55vmax 45vmax at 95% 10%,rgba(0,212,255,.11),transparent 60%),
-    radial-gradient(50vmax 50vmax at 50% 115%,rgba(124,92,255,.12),transparent 60%),
+    radial-gradient(60vmax 50vmax at 12% -10%,rgba(245,166,35,.08),transparent 60%),
+    radial-gradient(55vmax 45vmax at 95% 10%,rgba(0,212,255,.05),transparent 60%),
     #07080d}
 .tp-grain{display:none}
 
@@ -45,7 +44,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* ── Controls ─────────────────────────────────────────────────────── */
 .tp-btn,.adm-btn,.wz-btn{transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
 .tp-btn:active,.adm-btn:active,.wz-btn:active{transform:scale(.97)}
-.tp-btn-gold,.adm-btn-gold,.wz-btn{background:linear-gradient(180deg,#ffc24d,#f5a623);box-shadow:0 6px 20px rgba(245,166,35,.28),inset 0 1px 0 rgba(255,255,255,.45);color:#17120a}
+.tp-btn-gold,.adm-btn-gold,.wz-btn{background:#f5a623;box-shadow:0 6px 20px rgba(245,166,35,.28),inset 0 1px 0 rgba(255,255,255,.45);color:#17120a}
 .tp-btn-ghost,.tp-btn-outline,.adm-btn-ghost{background:var(--glass-bg);border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 input,select,textarea,.adm-input,.adm-select,.adm-textarea,.wz-input{background:rgba(255,255,255,.05)!important;border:1px solid var(--glass-border)!important;color:var(--white)}
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,166,35,.65);outline-offset:1px;border-color:transparent!important}
@@ -207,3 +206,128 @@ body.tp-nav-open .tp-drawer-bg{opacity:1;pointer-events:auto}
 @media(max-width:480px){.pa-card{padding:24px 18px 20px;border-radius:18px}.pa-h{font-size:23px}}
 .tp-auth-box.pa-box{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
 .pa-input::placeholder{color:var(--white4);opacity:.6}
+
+/* ── Polish: calmer fills, hover and pressed states, nothing clipped ── */
+.tp-topline{background:var(--gold);opacity:.55}
+.tp-upsell-inner{background:var(--ink2)}
+.tp-upsell-inner::before{display:none}
+.tp-plan-card.featured{background:rgba(245,166,35,.05)}
+.tp-won{background:var(--ink2)!important;transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.tp-won:hover{transform:translateY(-3px);border-color:rgba(240,180,41,.7)!important}
+
+/* states */
+.tp-btn:hover,.lock-cta:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.tp-btn-outline:hover,.tp-btn-ghost:hover{background:rgba(255,255,255,.09)}
+.tp-btn:active,.lock-cta:active,.tp-copy:active,.tp-filter:active{transform:scale(.97);filter:brightness(.95)}
+.tp-filter{display:inline-flex;align-items:center;gap:6px;min-height:36px;transition:filter .15s,border-color .15s,transform .15s}
+.tp-filter:hover{filter:brightness(1.15);border-color:var(--goldline)!important}
+.tp-copy{transition:background .15s,border-color .15s,transform .15s}
+.tp-copy:hover{border-color:var(--gold)}
+.tp-table tbody tr{transition:background .15s,border-color .15s}
+.tp-table tbody tr:not(.locked-row):hover{background:rgba(255,255,255,.04)}
+.tp-quick-btn,.tp-how-step,.tp-tx-item{transition:background .15s,border-color .15s,transform .15s}
+.tp-quick-btn:hover,.tp-how-step:hover{transform:translateY(-3px);border-color:var(--goldline)}
+.tp-tx-item:hover{background:rgba(255,255,255,.03)}
+.tp-nav-links a.active{background:var(--golddim)}
+.tp-footer-links a:hover{text-decoration:underline;text-underline-offset:3px}
+.tp-tabbar a{transition:color .15s,background .15s,transform .15s}
+.tp-tabbar a:active{transform:scale(.95)}
+@media(hover:hover){.tp-tabbar a:not(.active):hover{color:var(--white);background:rgba(255,255,255,.06)}}
+
+/* chips: results, odds type and tip all read as one family */
+.res-won,.res-lost,.res-pend,.res-void{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 11px;border-radius:999px;font-family:var(--font-body);font-size:11px;font-weight:800;letter-spacing:.06em;white-space:nowrap;border:1px solid transparent}
+.res-won{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.35)}
+.res-lost{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.35)}
+.res-pend,.res-void{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--white3)}
+.badge-tip{display:inline-block;border-radius:999px}
+.badge-banker{display:inline-flex;align-items:center;gap:4px;border-radius:999px;margin-right:8px;vertical-align:1px}
+.slip-badge{gap:5px;border-radius:999px}
+.stake{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.tp-won-badge{display:inline-flex;align-items:center;gap:4px}
+.tp-booking,.tp-booking .tp-copy{border-radius:999px}
+.tp-won-top span,.tp-section-label,.tp-section-title,.tp-stat-lbl,.lock-text,.tp-plan-features li,.tp-plan-features .check{display:flex;align-items:center;gap:8px}
+.tp-won-top span{gap:6px}
+.tp-stat-lbl{justify-content:center;gap:5px}
+.tp-plan-hot{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px}
+
+/* nothing clipped or cramped */
+.tp-hero-eyebrow{max-width:100%;text-align:center;line-height:1.5}
+.tp-live-pulse{flex-shrink:0}
+.tp-plan-card{overflow:visible}
+.match-name,.match-league{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .tp-plan-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .tp-chip{min-width:0;padding:14px 4px}
+  .tp-chip-price{font-size:19px}
+  .tp-head-side{width:100%;justify-content:space-between}
+  .tp-hero-eyebrow{font-size:10px;letter-spacing:1px;padding:6px 12px}
+  .tp-hero{padding-top:44px}
+  .tp-hero-actions .tp-btn{flex:1 1 100%;justify-content:center}
+  .tp-stats-strip{grid-template-columns:repeat(3,1fr);margin:0 16px 48px!important}
+  .tp-stat-box{padding:16px 6px;border-radius:14px}
+  .tp-stat-num{font-size:30px}
+  .tp-stat-lbl{font-size:9px;letter-spacing:.8px}
+  .tp-stat-sub{font-size:10px}
+  .tp-section-title{font-size:28px}
+  .tp-section h1{font-size:38px!important;line-height:1.15}
+  .tp-table td:not(:first-child)[data-label="Result"]{vertical-align:bottom}
+  .tp-table tr.locked-row td::before{display:none}
+  .tp-table tr.locked-row td{padding:0!important;margin:0;border:0}
+}
+@media(prefers-reduced-motion:reduce){.tp-btn:hover,.tp-won:hover,.tp-quick-btn:hover,.tp-how-step:hover{transform:none}}
+
+/* ── Stat cards apart, no glows on cards ── */
+:root{--glass-shadow:0 2px 10px rgba(0,0,0,.22)}
+.tp-stats-strip{gap:16px;border:0;background:none;overflow:visible;border-radius:0}
+.tp-stat-box::after{display:none}
+.tp-plan-card,.tp-plan-card.featured,.pa-card,.tp-nav-logo img{box-shadow:none}
+.tp-btn-gold,.tp-btn-gold:hover,.pa-btn,.lock-cta,.wz-btn,.adm-btn-gold{box-shadow:none}
+.tp-plan-card.featured::before,.tp-plan-card.featured::after{display:none}
+@media(max-width:640px){.tp-stats-strip{gap:8px}}
+
+/* ── Readable greys ── the two faintest text colours were hard to see on black */
+:root:root{--white4:#9a9aa5;--white5:#84848f}
+
+/* ── Fluid type and spacing ── sizes grow smoothly from phone to desktop */
+.tp-hero h1{font-size:clamp(52px,8vw + 24px,120px);text-wrap:balance}
+.tp-hero-sub{font-size:clamp(15px,.4vw + 13.5px,18px);text-wrap:pretty;padding-inline:8px}
+.tp-section-title{font-size:clamp(24px,1.6vw + 18px,36px);letter-spacing:.5px}
+.tp-stat-num{font-size:clamp(28px,2.6vw + 18px,48px);line-height:1.1}
+.tp-stat-lbl{font-size:clamp(10px,.25vw + 9px,12px);letter-spacing:clamp(.6px,.12vw,1.5px)}
+.tp-stat-sub{font-size:clamp(11px,.2vw + 10px,13px)}
+.tp-table-head th,.tp-table th{font-size:11px}
+.tp-stats-strip{gap:clamp(10px,1.8vw,20px);padding-inline:0;margin-bottom:clamp(48px,6vw,80px)!important}
+.tp-stat-box{padding:clamp(16px,2.4vw,30px) clamp(6px,1.4vw,18px)}
+@media(max-width:780px){.tp-stats-strip{margin-inline:16px!important}}
+
+/* ── Buttons line up ── plan cards share a height, so their buttons sit on one line */
+.tp-pricing-grid{align-items:stretch}
+.tp-plan-card{display:flex;flex-direction:column}
+.tp-plan-card.featured,.tp-plan-card.featured:hover{transform:none}
+.tp-plan-features{margin-bottom:24px}
+.tp-plan-card>.tp-btn,.tp-plan-card>form,.tp-plan-card>button,.tp-plan-card>a.tp-btn:last-child{margin-top:auto}
+.tp-plan-card .tp-btn{width:100%;min-height:48px;justify-content:center}
+.tp-btn{justify-content:center;align-items:center;text-align:center}
+.tp-hero-actions{align-items:stretch}
+.tp-hero-actions .tp-btn{min-width:200px;min-height:50px}
+@media(max-width:640px){.tp-hero-actions .tp-btn{width:100%}}
+
+/* ── Type ── Inter Tight for headings (as in the app), Inter for reading */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 700;font-display:swap;src:url('../fonts/inter-tight-700.ttf') format('truetype')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:800 900;font-display:swap;src:url('../fonts/inter-tight-800.ttf') format('truetype')}
+:root:root{--font-display:'Inter Tight','Inter',system-ui,sans-serif;--font-mono:'Inter',system-ui,sans-serif}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-size:clamp(15px,.15vw + 14.5px,16px);font-feature-settings:'cv11','ss01'}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.tp-hero h1{font-weight:800;letter-spacing:-.035em;line-height:.98}
+.tp-hero h1 .outline{-webkit-text-stroke-width:clamp(1.25px,.18vw,2px)}
+.tp-section-title{font-weight:800;letter-spacing:-.015em;line-height:1.1}
+.tp-stat-num,.tp-plan-price .amount{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em}
+.tp-nav-logo,.tp-vip-tag{letter-spacing:0}
+.tp-hero-sub{max-width:34em;line-height:1.65}
+.tip-odds,.tip-ko,.score,.tp-stat-num,.amount{font-variant-numeric:tabular-nums}
+.match-league,.tip-ko .time,.tip-ko .score{font-size:12px}
+.tp-booking-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+/* the outlined word: the fill is painted over the stroke, hiding where letter shapes overlap */
+.tp-hero h1{letter-spacing:-.02em}
+.tp-hero h1 .outline{-webkit-text-stroke:clamp(2.5px,.36vw,4px) var(--gold);paint-order:stroke fill;-webkit-text-fill-color:var(--ink);color:var(--ink)}

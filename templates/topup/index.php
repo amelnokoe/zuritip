@@ -10,9 +10,9 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 ?>
 <section class="tp-section" style="padding-top:48px;max-width:740px">
   <?php if($msg==='topup_success'): ?>
-  <div class="tp-alert success" style="margin-bottom:24px">✅ <?php tp_et('Wallet topped up successfully!'); ?></div>
+  <div class="tp-alert success" style="margin-bottom:24px"><?php echo tp_icon('circle-check', 15); ?> <?php tp_et('Wallet topped up successfully!'); ?></div>
   <?php elseif($msg==='payment_failed'): ?>
-  <div class="tp-alert error" style="margin-bottom:24px">✕ <?php tp_et('Payment could not be verified. Please try again or contact support.'); ?></div>
+  <div class="tp-alert error" style="margin-bottom:24px"><?php echo tp_icon('circle-x', 15); ?> <?php tp_et('Payment could not be verified. Please try again or contact support.'); ?></div>
   <?php endif; ?>
 
   <!-- Balance hero -->
@@ -23,7 +23,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </div>
 
   <div class="tp-card">
-    <div class="tp-card-title">💳 <?php tp_et('Add Funds'); ?></div>
+    <div class="tp-card-title"><?php echo tp_icon('credit-card', 15); ?> <?php tp_et('Add Funds'); ?></div>
     <div id="tp-topup-msg" class="tp-alert" style="display:none"></div>
 
     <!-- Payment method tabs -->
@@ -71,7 +71,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div class="tp-pm-body" id="tpm-momo">
         <?php if ($__n = TipsterPayment::note('momo')): ?><div role="note" style="margin-bottom:12px;padding:10px 14px;border-radius:8px;background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.45);color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.06em;text-align:center"><?php tp_e($__n); ?></div><?php endif; ?>
         <div class="tp-addr-box">
-          <div class="tp-addr-label">📱 <?php tp_et('Send to MTN MoMo Number'); ?></div>
+          <div class="tp-addr-label"><?php echo tp_icon('smartphone', 15); ?> <?php tp_et('Send to MTN MoMo Number'); ?></div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
             <div class="tp-addr-code"><?php tp_e($methods['momo']['number']); ?></div>
             <button type="button" class="tp-copy" data-copy="<?php tp_e($methods['momo']['number']); ?>"><?php tp_et('Copy'); ?></button>
@@ -88,7 +88,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <?php if (!empty($methods['airtel']['enabled'])): ?>
       <div class="tp-pm-body" id="tpm-airtel">
         <div class="tp-addr-box">
-          <div class="tp-addr-label">📡 <?php tp_et('Send to Airtel Money Number'); ?></div>
+          <div class="tp-addr-label"><?php echo tp_icon('radio', 15); ?> <?php tp_et('Send to Airtel Money Number'); ?></div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
             <div class="tp-addr-code"><?php tp_e($methods['airtel']['number']); ?></div>
             <button type="button" class="tp-copy" data-copy="<?php tp_e($methods['airtel']['number']); ?>"><?php tp_et('Copy'); ?></button>
@@ -109,7 +109,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
             <div class="tp-addr-code" style="word-break:break-all"><?php tp_e($methods['usdt']['address']); ?></div>
             <button type="button" class="tp-copy" data-copy="<?php tp_e($methods['usdt']['address']); ?>"><?php tp_et('Copy'); ?></button>
           </div>
-          <div style="font-size:12px;color:var(--red);font-weight:700">⚠ Only send USDT on <?php tp_e($methods['usdt']['network']); ?> <?php tp_et('network'); ?></div>
+          <div style="font-size:12px;color:var(--red);font-weight:700"><?php echo tp_icon('alert-triangle', 14); ?> Only send USDT on <?php tp_e($methods['usdt']['network']); ?> <?php tp_et('network'); ?></div>
         </div>
         <div class="tp-field"><label class="tp-label"><?php tp_et('Amount Sent (USDT)'); ?></label><input class="tp-input tp-amt-input" type="number" min="1" step="0.01" placeholder="Amount in USDT"></div>
         <div class="tp-field"><label class="tp-label"><?php tp_et('Transaction Hash (TxID)'); ?></label><input class="tp-input tp-ref-input" type="text" placeholder="0x... or blockchain TX hash"></div>
@@ -121,7 +121,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <?php if (!empty($methods['bank']['enabled'])): ?>
       <div class="tp-pm-body" id="tpm-bank">
         <div class="tp-addr-box">
-          <div class="tp-addr-label">🏦 <?php tp_et('Bank Transfer Details'); ?></div>
+          <div class="tp-addr-label"><?php echo tp_icon('landmark', 15); ?> <?php tp_et('Bank Transfer Details'); ?></div>
           <div style="font-size:13px;color:var(--white2);line-height:1.9;font-family:var(--font-mono)"><?php echo nl2br(htmlspecialchars($methods['bank']['details']??'')); ?></div>
         </div>
         <div class="tp-field"><label class="tp-label">Amount Transferred (<?php tp_e(TipsterAccess::currency()); ?>)</label><input class="tp-input tp-amt-input" type="number" min="1" step="0.01" placeholder="Exact amount transferred"></div>
@@ -163,7 +163,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- How it works strip -->
   <div class="tp-how" style="margin-top:32px">
     <?php foreach (['Send Payment'=>'Choose a method and send funds','Enter Reference'=>'Paste your transaction ID','Admin Confirms'=>'Usually within 30 minutes','Wallet Credited'=>'Spend on any VIP plan'] as $t=>$d): ?>
-    <div class="tp-how-step"><div style="font-size:28px;margin-bottom:10px">💡</div><div style="font-weight:700;color:var(--white);font-size:13px;margin-bottom:4px"><?php tp_e($t); ?></div><div style="font-size:12px;color:var(--white4)"><?php tp_e($d); ?></div></div>
+    <div class="tp-how-step"><div style="color:var(--gold);margin-bottom:10px"><?php echo tp_icon('info', 28); ?></div><div style="font-weight:700;color:var(--white);font-size:13px;margin-bottom:4px"><?php tp_e($t); ?></div><div style="font-size:12px;color:var(--white4)"><?php tp_e($d); ?></div></div>
     <?php endforeach; ?>
   </div>
 </section>

@@ -5,11 +5,13 @@
 const TP = window.TP || {};
 
 /* ── Utils ──────────────────────────────────────────── */
+const tpI = (d) => '<svg class="tp-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg> ';
+const tpTick = '<path d="M20 6 9 17l-5-5"/>', tpCross = '<path d="M18 6 6 18M6 6l12 12"/>';
 function msg(sel, type, text) {
     const el = document.querySelector(sel);
     if (!el) return;
     el.className = 'tp-alert ' + type;
-    el.innerHTML = text;
+    el.innerHTML = tpI(type === 'success' ? tpTick : tpCross) + text;
     el.style.display = 'flex';
     if (type === 'success') setTimeout(() => el.style.display = 'none', 5000);
 }
@@ -72,10 +74,10 @@ if (regForm) regForm.addEventListener('submit', e => {
     }, r => {
         loading(btn, false);
         if (r.success) {
-            msg('#tp-reg-msg', 'success', '✅ ' + r.message);
+            msg('#tp-reg-msg', 'success', r.message);
             setTimeout(() => location.href = r.redirect, 1100);
         } else {
-            msg('#tp-reg-msg', 'error', '✕ ' + r.message);
+            msg('#tp-reg-msg', 'error', r.message);
         }
     });
 });
@@ -97,10 +99,10 @@ if (loginForm) loginForm.addEventListener('submit', e => {
         if (r.success && r.need_2fa) { show2fa(); return; }
         if (r.success && r.need_pin) { showLoginPin(); return; }
         if (r.success) {
-            msg('#tp-login-msg', 'success', '✅ ' + r.message);
+            msg('#tp-login-msg', 'success', r.message);
             setTimeout(() => location.href = r.redirect, 700);
         } else {
-            msg('#tp-login-msg', 'error', '✕ ' + r.message);
+            msg('#tp-login-msg', 'error', r.message);
         }
     });
 });
@@ -117,9 +119,9 @@ function show2fa() {
         post(TP.apiBase + '/auth/2fa', { code: document.getElementById('login-code').value }, r => {
             loading(btn, false);
             if (r.success && r.need_pin) { showLoginPin(); return; }
-            if (r.success) { msg('#tp-login-msg', 'success', '✅ ' + r.message); setTimeout(() => location.href = r.redirect, 600); }
+            if (r.success) { msg('#tp-login-msg', 'success', r.message); setTimeout(() => location.href = r.redirect, 600); }
             else if (r.restart) { location.reload(); }
-            else msg('#tp-login-msg', 'error', '✕ ' + r.message);
+            else msg('#tp-login-msg', 'error', r.message);
         });
     });
     document.getElementById('login-code').focus();
@@ -132,9 +134,9 @@ function showLoginPin() {
         e.preventDefault(); const btn=document.getElementById('tp-login-btn'); loading(btn,true);
         post(TP.apiBase + '/auth/pin', {mode:'login',pin:document.getElementById('login-pin').value}, r => {
             loading(btn,false);
-            if(r.success){msg('#tp-login-msg','success','✅ '+r.message);setTimeout(()=>location.href=r.redirect,600);}
+            if(r.success){msg('#tp-login-msg','success',r.message);setTimeout(()=>location.href=r.redirect,600);}
             else if(r.restart){location.reload();}
-            else msg('#tp-login-msg','error','✕ '+r.message);
+            else msg('#tp-login-msg','error',r.message);
         });
     }, {once:true});
     document.getElementById('login-pin').focus();
@@ -181,7 +183,7 @@ if (regPass) regPass.addEventListener('input', function () {
 function showWalletPinModal(onSubmit) {
     const old=document.getElementById('tp-pin-authorize-modal'); if(old) old.remove();
     const wrap=document.createElement('div'); wrap.id='tp-pin-authorize-modal';
-    wrap.innerHTML='<div class="tp-pin-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9998"></div><div role="dialog" aria-modal="true" aria-labelledby="tp-pin-modal-title" style="position:fixed;z-index:9999;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);padding:26px;border:1px solid var(--goldline);border-radius:16px;background:var(--ink2);box-shadow:0 24px 80px rgba(0,0,0,.55);color:var(--white)"><div style="font-size:30px;margin-bottom:10px">🔐</div><h3 id="tp-pin-modal-title" style="margin:0 0 8px;color:var(--gold)">Authorize wallet purchase</h3><p style="font-size:13px;color:var(--white4);margin:0 0 18px">Enter your Security PIN to confirm this VIP subscription.</p><form id="tp-pin-modal-form"><input id="tp-pin-modal-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" minlength="4" pattern="[0-9]{4,6}" required placeholder="4–6 digit PIN" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid var(--goldline);border-radius:9px;background:var(--ink);color:var(--white);font-size:20px;letter-spacing:7px;text-align:center"><div id="tp-pin-modal-error" style="min-height:20px;margin-top:8px;color:#ff9a8b;font-size:12px"></div><div style="display:flex;gap:10px;margin-top:12px"><button type="button" id="tp-pin-modal-cancel" class="tp-btn" style="flex:1;background:transparent;border:1px solid var(--goldline);color:var(--white4)">Cancel</button><button type="submit" class="tp-btn tp-btn-gold" style="flex:1">Verify PIN</button></div></form></div>';
+    wrap.innerHTML='<div class="tp-pin-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9998"></div><div role="dialog" aria-modal="true" aria-labelledby="tp-pin-modal-title" style="position:fixed;z-index:9999;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);padding:26px;border:1px solid var(--goldline);border-radius:16px;background:var(--ink2);box-shadow:0 24px 80px rgba(0,0,0,.55);color:var(--white)"><div style="font-size:30px;margin-bottom:10px">'+tpI('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')+'</div><h3 id="tp-pin-modal-title" style="margin:0 0 8px;color:var(--gold)">Authorize wallet purchase</h3><p style="font-size:13px;color:var(--white4);margin:0 0 18px">Enter your Security PIN to confirm this VIP subscription.</p><form id="tp-pin-modal-form"><input id="tp-pin-modal-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" minlength="4" pattern="[0-9]{4,6}" required placeholder="4–6 digit PIN" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid var(--goldline);border-radius:9px;background:var(--ink);color:var(--white);font-size:20px;letter-spacing:7px;text-align:center"><div id="tp-pin-modal-error" style="min-height:20px;margin-top:8px;color:#ff9a8b;font-size:12px"></div><div style="display:flex;gap:10px;margin-top:12px"><button type="button" id="tp-pin-modal-cancel" class="tp-btn" style="flex:1;background:transparent;border:1px solid var(--goldline);color:var(--white4)">Cancel</button><button type="submit" class="tp-btn tp-btn-gold" style="flex:1">Verify PIN</button></div></form></div>';
     document.body.appendChild(wrap);
     const form=wrap.querySelector('#tp-pin-modal-form'),input=wrap.querySelector('#tp-pin-modal-input'),error=wrap.querySelector('#tp-pin-modal-error');
     const close=()=>wrap.remove();
@@ -202,24 +204,24 @@ document.querySelectorAll('.tp-subscribe').forEach(btn => {
         post(TP.apiBase + '/subscribe', { plan_id: pid }, r => {
             loading(btn, false);
             if (r.success) {
-                if (msgEl) msg('#tp-price-msg', 'success', '🎉 ' + r.message);
-                btn.textContent = '✅ Active';
+                if (msgEl) msg('#tp-price-msg', 'success', r.message);
+                btn.innerHTML = tpI(tpTick) + 'Active';
                 btn.classList.add('active');
                 btn.disabled = true;
             } else if (r.need_pin) {
                 showWalletPinModal(pin => {
                     post(TP.apiBase + '/auth/pin', {mode:'action',scope:'wallet_purchase',pin}, v => {
-                        if (!v.success) { if (msgEl) msg('#tp-price-msg','error','✕ '+v.message); return; }
+                        if (!v.success) { if (msgEl) msg('#tp-price-msg','error',v.message); return; }
                         loading(btn,true);
                         post(TP.apiBase + '/subscribe', {plan_id:pid}, done => {
                             loading(btn,false);
-                            if (done.success) { if (msgEl) msg('#tp-price-msg','success','🎉 '+done.message); btn.textContent='✅ Active'; btn.classList.add('active'); btn.disabled=true; }
-                            else { if (msgEl) msg('#tp-price-msg','error','✕ '+done.message); if(done.need_topup)setTimeout(()=>location.href=TP.topupUrl,2000); }
+                            if (done.success) { if (msgEl) msg('#tp-price-msg','success',done.message); btn.innerHTML=tpI(tpTick)+'Active'; btn.classList.add('active'); btn.disabled=true; }
+                            else { if (msgEl) msg('#tp-price-msg','error',done.message); if(done.need_topup)setTimeout(()=>location.href=TP.topupUrl,2000); }
                         });
                     });
                 });
             } else {
-                if (msgEl) msg('#tp-price-msg', 'error', '✕ ' + r.message);
+                if (msgEl) msg('#tp-price-msg', 'error', r.message);
                 if (r.need_topup) setTimeout(() => location.href = TP.topupUrl, 2000);
             }
         });
@@ -246,13 +248,13 @@ const topupForm = document.getElementById('tp-topup-form');
 if (topupForm) topupForm.addEventListener('submit', e => {
     e.preventDefault();
     const method = document.getElementById('tp-topup-method')?.value;
-    if (!method) { msg('#tp-topup-msg', 'error', '✕ Please select a payment method.'); return; }
+    if (!method) { msg('#tp-topup-msg', 'error', 'Please select a payment method.'); return; }
     const body   = document.getElementById('tpm-' + method);
     const amount = body?.querySelector('.tp-amt-input')?.value;
     const ref    = body?.querySelector('.tp-ref-input')?.value;
-    if (!amount || parseFloat(amount) < 1) { msg('#tp-topup-msg', 'error', '✕ Please enter a valid amount.'); return; }
+    if (!amount || parseFloat(amount) < 1) { msg('#tp-topup-msg', 'error', 'Please enter a valid amount.'); return; }
     if (method !== 'paystack' && method !== 'flutterwave' && (!ref || !ref.trim())) {
-        msg('#tp-topup-msg', 'error', '✕ Please enter your transaction reference.'); return;
+        msg('#tp-topup-msg', 'error', 'Please enter your transaction reference.'); return;
     }
     const btn = document.getElementById('tp-topup-btn');
     loading(btn, true);
@@ -260,7 +262,7 @@ if (topupForm) topupForm.addEventListener('submit', e => {
         loading(btn, false);
         if (r.success && r.url) { msg('#tp-topup-msg', 'success', r.message); window.location.href = r.url; return; }
         if (r.success) {
-            msg('#tp-topup-msg', 'success', '✅ ' + r.message);
+            msg('#tp-topup-msg', 'success', r.message);
             if (body) {
                 const ai = body.querySelector('.tp-amt-input');
                 const ri = body.querySelector('.tp-ref-input');
@@ -268,7 +270,7 @@ if (topupForm) topupForm.addEventListener('submit', e => {
                 if (ri) ri.value = '';
             }
         } else {
-            msg('#tp-topup-msg', 'error', '✕ ' + r.message);
+            msg('#tp-topup-msg', 'error', r.message);
         }
     });
 });
@@ -279,7 +281,7 @@ document.querySelectorAll('.tp-copy').forEach(btn => {
         const text = btn.dataset.copy;
         navigator.clipboard?.writeText(text).catch(() => {});
         const orig = btn.textContent;
-        btn.textContent = '✅ Copied';
+        btn.innerHTML = tpI(tpTick) + 'Copied';
         setTimeout(() => btn.textContent = orig, 2000);
     });
 });
@@ -328,7 +330,7 @@ if (flash) setTimeout(() => flash.style.opacity = '0', 4000);
 document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-copy-link]') : null; if (!b) return;
   var url = b.getAttribute('data-copy-link');
-  var done = function () { var t = b.textContent; b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = t; }, 1600); };
+  var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1600); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
   else window.prompt('Copy this link', url);
 });

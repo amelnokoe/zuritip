@@ -8,7 +8,7 @@ class TipsterMailer {
         $pass = TipsterDB::getSetting('smtp_pass','');
         $port = (int)TipsterDB::getSetting('smtp_port',587);
         $from = TipsterDB::getSetting('smtp_from', TipsterDB::getSetting('admin_email',''));
-        $name = TipsterDB::getSetting('site_name','Zuri Tip');
+        $name = TipsterDB::getSetting('site_name','Naval Stakes');
         return compact('host','user','pass','port','from','name');
     }
 
@@ -62,7 +62,7 @@ class TipsterMailer {
     private static function vars(int $uid, array $extra = []): array {
         $p    = TipsterConfig::get('db_prefix','tp_');
         $user = TipsterDB::row("SELECT * FROM `{$p}users` WHERE id=?",[$uid]);
-        $site = TipsterDB::getSetting('site_name','Zuri Tip');
+        $site = TipsterDB::getSetting('site_name','Naval Stakes');
         return array_merge([
             'site_name'   => $site,
             'user_name'   => $user ? $user->name  : 'Member',
@@ -88,15 +88,15 @@ class TipsterMailer {
                 'body'    => "Hi {user_name},\n\nWelcome to {site_name}! Your account has been created.\n\nEmail: {user_email}\nJoined: {date_joined}\n\nTop up your wallet and unlock VIP tips:\n{topup_url}\n\n— The {site_name} Team",
             ],
             'subscription' => [
-                'subject' => '✅ {plan_name} Activated — {site_name}',
+                'subject' => '{plan_name} Activated — {site_name}',
                 'body'    => "Hi {user_name},\n\nYour VIP subscription is active!\n\nPlan: {plan_name}\nAmount: {amount}\nExpires: {expiry_date}\nWallet: {wallet_balance}\n\nView VIP Tips: {vip_url}\n\n— The {site_name} Team",
             ],
             'topup_confirmed' => [
-                'subject' => '💳 Wallet Topped Up — {site_name}',
+                'subject' => 'Wallet Topped Up — {site_name}',
                 'body'    => "Hi {user_name},\n\nYour wallet has been credited!\n\nAmount: {amount}\nNew Balance: {wallet_balance}\n\nView Plans: {pricing_url}\n\n— The {site_name} Team",
             ],
             'expiry_reminder' => [
-                'subject' => '⏰ VIP Access Expires Tomorrow — {site_name}',
+                'subject' => 'VIP Access Expires Tomorrow — {site_name}',
                 'body'    => "Hi {user_name},\n\nYour VIP access expires tomorrow ({expiry_date}).\n\nRenew now: {pricing_url}\n\n— The {site_name} Team",
             ],
         ];

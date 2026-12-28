@@ -98,7 +98,7 @@ function tp_json($data, int $code = 200): void {
     exit;
 }
 /** Logo address usable anywhere: absolute URLs stay, uploaded files (relative path) get the site URL. */
-function tp_logo_url(): string { $l = trim((string)TipsterDB::getSetting('logo_url','')); if ($l === '') return ''; return preg_match('#^https?://#i', $l) ? $l : tp_url(ltrim($l, '/')); }
+function tp_logo_url(): string { $l = trim((string)TipsterDB::getSetting('logo_url','')); if ($l === '') return tp_url('public/icons/naval-logo.png'); return preg_match('#^https?://#i', $l) ? $l : tp_url(ltrim($l, '/')); }
 function tp_redirect(string $url): void { header('Location: '.$url); exit; }
 function tp_url(string $path = ''): string { return TIPSTER_URL.'/'.ltrim($path,'/'); }
 function tp_asset(string $path): string {

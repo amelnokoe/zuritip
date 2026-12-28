@@ -3,7 +3,7 @@
 <div class="adm-content">
   <div class="adm-page-title">Transactions</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-    <?php foreach(['all'=>'All','pending'=>'⏳ Pending','completed'=>'✅ Completed','failed'=>'✕ Failed'] as $k=>$v): ?>
+    <?php foreach(['all'=>'All','pending'=>'Pending','completed'=>'Completed','failed'=>'Failed'] as $k=>$v): ?>
     <a href="?status=<?php tp_e($k); ?>" class="adm-btn <?php echo ($status??'all')===$k?'adm-btn-gold':'adm-btn-ghost'; ?>"><?php tp_e($v); ?></a>
     <?php endforeach; ?>
   </div>
@@ -29,8 +29,8 @@
         </td>
         <td style="white-space:nowrap">
           <?php if ($tx->status==='pending'): ?>
-          <button class="adm-btn adm-btn-sm adm-btn-green" onclick="confirmTx(<?php echo $tx->id; ?>)">✓ Confirm</button>
-          <button class="adm-btn adm-btn-sm adm-btn-red" onclick="rejectTx(<?php echo $tx->id; ?>)">✕ Reject</button>
+          <button class="adm-btn adm-btn-sm adm-btn-green" onclick="confirmTx(<?php echo $tx->id; ?>)"><?php echo tp_icon('check', 14); ?> Confirm</button>
+          <button class="adm-btn adm-btn-sm adm-btn-red" onclick="rejectTx(<?php echo $tx->id; ?>)"><?php echo tp_icon('x', 14); ?> Reject</button>
           <?php else: ?><span style="color:var(--white5);font-size:11px">—</span><?php endif; ?>
         </td>
       </tr>

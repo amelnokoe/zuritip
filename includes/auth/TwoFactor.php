@@ -23,7 +23,7 @@ class TipsterTwoFactor {
         return null;
     }
     public static function uri(string $secret, string $account): string {
-        $issuer = TipsterDB::getSetting('site_name', 'Zuri Tip');
+        $issuer = TipsterDB::getSetting('site_name', 'Naval Stakes');
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$account).'?secret='.$secret.'&issuer='.rawurlencode($issuer).'&algorithm=SHA1&digits=6&period=30';
     }
 
