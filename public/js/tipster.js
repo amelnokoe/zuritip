@@ -341,3 +341,38 @@ document.addEventListener('click', function (e) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
   else window.prompt('Copy this link', url);
 });
+
+/* ── Icons for add-on pages ──────────────────────────
+   Add-on files are signed and cannot be edited, so the emojis they draw are
+   swapped for site icons here. Emoji reactions in chats are left as members type them. */
+(function(){
+  var ref = document.querySelector('use[href*="sprite.svg"]');
+  if (!ref) return;
+  var sprite = ref.getAttribute('href').split('#')[0];
+  var icons = {'📊':'bar-chart-3','📈':'trending-up','🔐':'lock','🎉':'trophy','✓':'check','📎':'file-text','📄':'file-text','👋':''};
+  var places = '.q-icon,.tc-ds-ico,.ztlw-mark,.ztlw-step-check,.ztlw-alldone,#ztl-pin-page>div:first-child>div:first-child,.tc-file,.tc-chat-empty';
+  var found = /📊|📈|🔐|🎉|✓|📎|📄|👋|✦/;
+  function swap(el){
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walk.nextNode())) if (found.test(n.nodeValue)) nodes.push(n);
+    nodes.forEach(function(node){
+      var sym = node.nodeValue.match(found)[0];
+      var name = sym === '✦' ? (el.closest('.tc-dashboard-shortcut') ? 'users' : 'rocket') : icons[sym];
+      var frag = document.createDocumentFragment();
+      if (name) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg','svg'), use = document.createElementNS('http://www.w3.org/2000/svg','use');
+        svg.setAttribute('class','tp-i'); svg.setAttribute('aria-hidden','true');
+        var size = el.matches('.q-icon,#ztl-pin-page>div:first-child>div:first-child') ? 24 : 16;
+        svg.setAttribute('width',size); svg.setAttribute('height',size);
+        use.setAttribute('href', sprite + '#' + name); svg.appendChild(use); frag.appendChild(svg);
+      }
+      frag.appendChild(document.createTextNode(node.nodeValue.replace(sym,'').replace(/^\s+/, ' ')));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function run(){ document.querySelectorAll(places).forEach(swap); }
+  run();
+  var due = false;
+  new MutationObserver(function(){ if (!due) { due = true; requestAnimationFrame(function(){ due = false; run(); }); } })
+    .observe(document.body, {childList:true, subtree:true, characterData:true});
+})();

@@ -398,3 +398,37 @@ body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transfo
 .tp-drawer .tp-drawer-foot .tp-btn-gold,.tp-drawer .tp-drawer-foot .tp-btn-gold:hover{background:var(--gold);color:var(--ink)}
 .tp-drawer .tp-drawer-foot .tp-btn-outline{border:1px solid var(--border2);color:var(--white2)}
 @media(prefers-reduced-motion:reduce){.tp-drawer,body.tp-nav-open .tp-drawer{transition:none}}
+
+/* ── Add-on tiles on the account page ── */
+.tp-quick-grid .tc-dashboard-shortcut{grid-column:1/-1}
+.ztlw-brand small{display:none}
+
+/* ── Share image: choices beside a live preview ── */
+.tp-share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;margin-bottom:8px}
+@media(max-width:820px){.tp-share{grid-template-columns:minmax(0,1fr)}.tp-share-preview{order:-1}}
+.tp-share-form{display:flex;flex-direction:column;gap:14px}
+.tp-share-set{border:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.tp-share-set legend{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--white4);margin-bottom:6px}
+.tp-share-set:disabled{opacity:.45}
+.tp-share-opt{position:relative;cursor:pointer}
+.tp-share-opt input,.tp-share-file input{position:absolute;opacity:0;width:1px;height:1px}
+.tp-share-opt>span{display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border2);border-radius:12px;background:rgba(255,255,255,.03);transition:border-color .15s,background .15s;line-height:1.35}
+.tp-share-opt b,.tp-share-file b{font-size:13px;color:var(--white)}
+.tp-share-opt small,.tp-share-file small{font-size:11.5px;color:var(--white4)}
+.tp-share-opt input:checked+span{border-color:var(--gold);background:var(--golddim)}
+.tp-share-opt input:focus-visible+span,.tp-share-file:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.tp-share-bg .tp-share-opt>span{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px}
+.tp-share-bg i{width:18px;height:18px;border-radius:999px;border:1px solid var(--border2);flex-shrink:0}
+.tp-share-file{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed var(--border2);border-radius:12px;cursor:pointer;color:var(--gold);transition:border-color .15s}
+.tp-share-file:hover{border-color:var(--gold)}
+.tp-share-file>span{display:flex;flex-direction:column;min-width:0;line-height:1.4}
+.tp-share-file b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tp-share-preview{margin:0;border:1px solid var(--border2);border-radius:14px;overflow:hidden;background:#0f1017}
+.tp-share-frame{aspect-ratio:1200/630;background:#07080d;display:grid;place-items:center}
+.tp-share-frame img,.tp-share-frame canvas{width:100%;height:100%;object-fit:contain;display:block}
+.tp-share-frame [hidden]{display:none}
+.tp-share-preview figcaption{display:flex;flex-direction:column;gap:2px;padding:12px 14px;line-height:1.4}
+.tp-share-preview figcaption strong{font-size:14px;color:var(--white)}
+.tp-share-preview figcaption span{font-size:12px;color:var(--white4)}
+.tp-share-preview figcaption em{font-style:normal;font-size:12px;color:var(--gold);margin-top:4px}

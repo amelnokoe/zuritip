@@ -100,20 +100,37 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <div class="tp-card" style="margin-bottom:24px" id="share-image">
     <div class="tp-card-title"><?php echo tp_icon('send', 15); ?> <?php tp_et('Your social share image'); ?></div>
     <p style="font-size:13px;color:var(--white4);margin-bottom:14px">Shown when your tips or your profile are shared on WhatsApp, Facebook, X or Telegram. Upload your logo or a photo.</p>
-    <?php if ($img): ?><img src="<?php tp_e($img); ?>" alt="Your share image" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px"><?php else: ?><p style="font-size:13px;color:var(--white3);margin-bottom:14px">No image yet — shares use the site's default.</p><?php endif; ?>
-    <form id="share-form" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
-      <?php echo TipsterCSRF::field(); ?>
-      <label style="font-size:13px"><input type="radio" name="kind" value="logo" checked> Logo (shown whole, centred)</label>
-      <label style="font-size:13px"><input type="radio" name="kind" value="image"> Photo or banner (fills the frame, 1200 × 630 looks best)</label>
-      <label style="font-size:13px">Background behind a logo:
-        <select name="background"><option value="dark">Dark</option><option value="light">White</option></select></label>
-      <input type="file" name="share_image" accept="image/jpeg,image/png,image/webp" required>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="submit" class="tp-btn tp-btn-gold">Upload</button>
-        <?php if ($img): ?><button type="button" class="tp-btn tp-btn-outline" id="share-remove">Remove</button><?php endif; ?>
-      </div>
-      <div id="share-msg" role="status" style="font-size:13px"></div>
-    </form>
+    <div class="tp-share">
+      <form id="share-form" enctype="multipart/form-data" class="tp-share-form">
+        <?php echo TipsterCSRF::field(); ?>
+        <fieldset class="tp-share-set"><legend>Style</legend>
+          <label class="tp-share-opt"><input type="radio" name="kind" value="logo" checked><span><b>Logo</b><small>Shown whole, centred</small></span></label>
+          <label class="tp-share-opt"><input type="radio" name="kind" value="image"><span><b>Photo or banner</b><small>Fills the frame, 1200 × 630 looks best</small></span></label>
+        </fieldset>
+        <fieldset class="tp-share-set tp-share-bg"><legend>Background behind a logo</legend>
+          <label class="tp-share-opt"><input type="radio" name="background" value="dark" checked><span><i style="background:#07080d"></i><b>Dark</b></span></label>
+          <label class="tp-share-opt"><input type="radio" name="background" value="light"><span><i style="background:#fff"></i><b>White</b></span></label>
+        </fieldset>
+        <label class="tp-share-file"><input type="file" name="share_image" accept="image/jpeg,image/png,image/webp" required>
+          <?php echo tp_icon('upload', 18); ?><span><b id="share-name">Choose an image</b><small>JPG, PNG or WebP, up to 4 MB</small></span></label>
+        <div class="tp-share-actions">
+          <button type="submit" class="tp-btn tp-btn-gold">Upload</button>
+          <?php if ($img): ?><button type="button" class="tp-btn tp-btn-outline" id="share-remove">Remove</button><?php endif; ?>
+        </div>
+        <div id="share-msg" role="status" style="font-size:13px"></div>
+      </form>
+      <figure class="tp-share-preview">
+        <div class="tp-share-frame">
+          <img id="share-current" src="<?php tp_e($img ?: TipsterShare::siteImage()); ?>" alt="Current share image">
+          <canvas id="share-canvas" width="1200" height="630" aria-label="Preview of your share image" hidden></canvas>
+        </div>
+        <figcaption>
+          <strong><?php tp_e($user->name.' on '.TipsterDB::getSetting('site_name','Naval Stakes')); ?></strong>
+          <span><?php tp_e((string)parse_url(tp_url(), PHP_URL_HOST)); ?></span>
+          <em id="share-state"><?php echo $img ? 'Current image' : 'No image yet: shares use the site’s default'; ?></em>
+        </figcaption>
+      </figure>
+    </div>
     <p style="font-size:12px;color:var(--white4);margin:16px 0 8px">Your public profile: <a style="color:var(--gold)" href="<?php tp_e($profile); ?>"><?php tp_e($profile); ?></a></p>
     <?php echo TipsterShare::buttons($profile, $user->name.' on '.TipsterDB::getSetting('site_name','Naval Stakes')); ?>
   </div>
@@ -121,7 +138,32 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   (function(){
     var f=document.getElementById('share-form'), m=document.getElementById('share-msg'), r=document.getElementById('share-remove');
     function send(url, body){ m.textContent='Working…'; fetch(url,{method:'POST',body:body,credentials:'same-origin'}).then(function(x){return x.json();}).then(function(j){ m.textContent=j.message||''; if(j.success) location.reload(); }).catch(function(){ m.textContent='Upload failed. Try a smaller image.'; }); }
-    f.addEventListener('submit',function(e){ e.preventDefault(); send(<?php echo json_encode(tp_url('api/account/share-image')); ?>, new FormData(f)); });
+    f.addEventListener('submit',function(e){ e.preventDefault(); send(<?php echo json_encode(tp_url('api/account/share-image')); ?>, (function(){ bgSet.disabled=false; var d=new FormData(f); draw(); return d; })()); });
+    /* live preview: composed the same way the server draws the saved image (1200 x 630) */
+    var input=f.querySelector('[type=file]'), cv=document.getElementById('share-canvas'), cur=document.getElementById('share-current'),
+        state=document.getElementById('share-state'), label=document.getElementById('share-name'), bgSet=f.querySelector('.tp-share-bg'), pic=null, before=state.textContent;
+    function draw(){
+      var kind=f.querySelector('[name=kind]:checked').value;
+      bgSet.disabled = kind==='image';
+      if(!pic){ cv.hidden=true; cur.hidden=false; state.textContent=before; return; }
+      var c=cv.getContext('2d'), W=1200, H=630, w=pic.naturalWidth, h=pic.naturalHeight;
+      c.fillStyle = f.querySelector('[name=background]:checked') && f.querySelector('[name=background]:checked').value==='light' ? '#fff' : '#07080d';
+      c.fillRect(0,0,W,H); c.imageSmoothingQuality='high';
+      var k = kind==='image' ? Math.max(W/w,H/h) : Math.min(780/w,460/h);
+      c.drawImage(pic,(W-w*k)/2,(H-h*k)/2,w*k,h*k);
+      cv.hidden=false; cur.hidden=true; state.textContent='Preview, not saved yet';
+    }
+    f.addEventListener('change',function(e){
+      if(e.target!==input){ draw(); return; }
+      var file=input.files[0]; pic=null; m.textContent='';
+      label.textContent = file ? file.name : 'Choose an image';
+      if(!file){ draw(); return; }
+      if(file.size>4*1024*1024){ m.textContent='The image must be 4 MB or smaller.'; draw(); return; }
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ pic=img; draw(); URL.revokeObjectURL(url); };
+      img.onerror=function(){ m.textContent='That image could not be read.'; draw(); URL.revokeObjectURL(url); };
+      img.src=url;
+    });
     if(r) r.addEventListener('click',function(){ var d=new FormData(); d.append('_csrf', f.querySelector('[name=_csrf]').value); send(<?php echo json_encode(tp_url('api/account/share-image/remove')); ?>, d); });
   })();
   </script>
