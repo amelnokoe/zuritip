@@ -13,9 +13,18 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   <div id="ai-msg" class="adm-alert" role="status" style="display:none"></div>
 
   <div class="adm-card" data-panel="Overview" style="margin-bottom:18px">
-    <div class="adm-card-title" style="margin-bottom:6px">This month</div>
-    <p style="margin:0;font-size:13px;color:var(--white3)"><?php echo (int)$month->n; ?> of <?php echo TipsterAi::int('ai_month_cap', 2000); ?> AI requests used · <?php echo number_format((int)$month->i); ?> tokens in, <?php echo number_format((int)$month->o); ?> out. AI picks, last 30 days: <?php echo (int)$record->w; ?> won, <?php echo (int)$record->l; ?> lost.</p>
-    <p style="margin:8px 0 0;font-size:13px;color:var(--white3)">Match data requests today: <?php echo TipsterAiSports::used(); ?> of <?php echo TipsterAiSports::budget(); ?> allowed. The free plan gives 100 a day and only yesterday, today and tomorrow.</p>
+    <div class="adm-card-title" style="margin-bottom:14px">This month</div>
+    <div class="adm-stats" style="margin-bottom:14px">
+      <?php foreach ([
+          ['AI requests', number_format((int)$month->n), 'of '.number_format(TipsterAi::int('ai_month_cap', 2000)).' allowed'],
+          ['Match data today', TipsterAiSports::used(), 'of '.TipsterAiSports::budget().' allowed'],
+          ['AI picks, 30 days', (int)$record->w.' - '.(int)$record->l, 'won - lost'],
+          ['Tokens used', number_format((int)$month->i + (int)$month->o), number_format((int)$month->i).' in, '.number_format((int)$month->o).' out'],
+      ] as [$lbl, $val, $note]): ?>
+      <div class="adm-stat-card"><div><div class="adm-stat-lbl" style="margin:0 0 6px"><?php tp_e($lbl); ?></div><div class="adm-stat-val" style="color:var(--white)"><?php tp_e((string)$val); ?></div><div class="adm-stat-lbl" style="margin-top:6px"><?php tp_e($note); ?></div></div></div>
+      <?php endforeach; ?>
+    </div>
+    <p style="margin:0;font-size:12px;color:var(--white4)">The free match data plan gives 100 requests a day, for yesterday, today and tomorrow only.</p>
     <p style="margin:8px 0 0;font-size:12px;color:var(--white4)">Last automatic run: <?php echo tp_h($set('ai_last_run') ?: 'never'); ?> <?php tp_e($set('ai_last_log')); ?></p>
     <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-do="run" style="margin-top:10px">Run now</button>
   </div>
