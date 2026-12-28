@@ -40,7 +40,7 @@ class TipsterBadges {
     /** A small badge to sit beside a team's name on the website. */
     public static function img(string $sport, string $team, int $size = 20): string {
         $u = self::url($sport, $team);
-        return $u ? '<img src="'.htmlspecialchars($u, ENT_QUOTES).'" alt="" width="'.$size.'" height="'.$size.'" loading="lazy" style="object-fit:contain;vertical-align:middle;margin-right:5px">' : '';
+        return $u ? '<img src="'.htmlspecialchars($u, ENT_QUOTES).'" alt="" width="'.$size.'" height="'.$size.'" loading="lazy" style="display:inline-block;object-fit:contain;vertical-align:middle;margin-right:5px">' : '';
     }
 
     /** Finds badges for teams on recent picks. A few at a time, each looked up only once. */
