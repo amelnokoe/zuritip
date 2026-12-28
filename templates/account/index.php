@@ -95,6 +95,25 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </div>
   <?php endif; ?>
 
+  <!-- Member card -->
+  <?php $welcome = tp_get('welcome') === '1';
+    $card = ['no'=>(int)$user->id, 'name'=>(string)($user->username ?: $user->name),
+      'tier'=>TipsterShare::eligible($user) ? 'Tipster' : (TipsterAccess::isVip((int)$user->id) ? 'VIP member' : 'Member'),
+      'since'=>date('F Y', strtotime($user->created_at)), 'site'=>(string)TipsterDB::getSetting('site_name','Naval Stakes'),
+      'host'=>(string)parse_url(tp_url(), PHP_URL_HOST), 'logo'=>tp_logo_url()]; ?>
+  <div class="tp-card" id="ns-card" style="margin-bottom:24px" data-card="<?php tp_e(json_encode($card)); ?>">
+    <div class="tp-card-title"><?php echo tp_icon('id-card', 15); ?> <?php echo $welcome ? 'Welcome. Your card is ready' : 'Your member card'; ?></div>
+    <p style="font-size:13px;color:var(--white4);margin-bottom:14px">It is yours alone: number <?php echo (int)$user->id; ?>, with its own pattern. Save it or share it.</p>
+    <div class="ns-card-shot"><canvas role="img" aria-label="<?php tp_e($card['tier'].' card for '.$card['name']); ?>"></canvas></div>
+    <div class="ns-card-actions">
+      <a class="tp-btn tp-btn-gold" data-card-download download="naval-stakes-card.png" hidden><?php echo tp_icon('download', 15); ?> Download</a>
+      <button type="button" class="tp-btn tp-btn-outline" data-card-share hidden><?php echo tp_icon('send', 15); ?> Share</button>
+      <?php if (TipsterShare::eligible($user)): ?><button type="button" class="tp-btn tp-btn-outline" data-card-use="<?php echo tp_url('api/account/share-image'); ?>" hidden><?php echo tp_icon('check', 15); ?> Use as my share image</button><?php endif; ?>
+    </div>
+    <div role="status" style="font-size:13px;margin-top:8px"></div>
+  </div>
+  <script src="<?php echo tp_asset('public/js/card.js'); ?>" defer></script>
+
   <?php if (TipsterShare::eligible($user)): $me = TipsterShare::poster((int)$user->id); $img = TipsterShare::imageUrl($me); $profile = TipsterShare::profileUrl((int)$user->id); ?>
   <!-- Social share image -->
   <div class="tp-card" style="margin-bottom:24px" id="share-image">

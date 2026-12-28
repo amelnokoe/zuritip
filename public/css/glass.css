@@ -432,3 +432,9 @@ body.tp-nav-open .tp-drawer{visibility:visible;transform:none;transition:transfo
 .tp-share-preview figcaption strong{font-size:14px;color:var(--white)}
 .tp-share-preview figcaption span{font-size:12px;color:var(--white4)}
 .tp-share-preview figcaption em{font-style:normal;font-size:12px;color:var(--gold);margin-top:4px}
+
+/* ── Member card ── */
+.ns-card-shot{max-width:640px;transition:transform .2s ease;will-change:transform}
+.ns-card-shot canvas{width:100%;height:auto;aspect-ratio:1200/630;display:block;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.ns-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ns-card-actions [hidden]{display:none}
