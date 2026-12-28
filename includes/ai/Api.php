@@ -129,7 +129,7 @@ class TipsterAiApi {
         foreach (['ai_gen_period','ai_chat_period'] as $k) if (in_array($_POST[$k] ?? '', ['day','week','month'], true)) TipsterDB::setSetting($k, $_POST[$k]);
         if (in_array($_POST['ai_provider'] ?? '', ['claude','gemini'], true)) TipsterDB::setSetting('ai_provider', $_POST['ai_provider']);
         if (isset(TipsterAiClient::CLAUDE_MODELS[$_POST['ai_claude_model'] ?? ''])) TipsterDB::setSetting('ai_claude_model', $_POST['ai_claude_model']);
-        if (isset($_POST['ai_gemini_model']) && preg_match('/^(gemini-[a-z0-9.\-]+)?$/', tp_post('ai_gemini_model'))) TipsterDB::setSetting('ai_gemini_model', tp_post('ai_gemini_model'));
+        if (isset(TipsterAiClient::GEMINI_MODELS[$_POST['ai_gemini_model'] ?? ''])) TipsterDB::setSetting('ai_gemini_model', tp_post('ai_gemini_model'));
         foreach (['ai_leagues','ai_basketball_leagues'] as $k) if (isset($_POST[$k])) TipsterDB::setSetting($k, implode(',', array_filter(array_map('intval', explode(',', tp_post($k))))));
         // Keys are write-only: a blank box keeps the saved key.
         foreach (['ai_claude_key','ai_gemini_key','feed_api_key'] as $k) if (tp_post($k) !== '') TipsterDB::setSetting($k, tp_post($k));

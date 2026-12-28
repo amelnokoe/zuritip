@@ -9,6 +9,15 @@ class TipsterAiClient {
     const PROVIDERS = ['claude'=>'Claude (Anthropic)', 'gemini'=>'Gemini (Google)'];
     const CLAUDE_MODELS = ['claude-opus-5-6'=>'Claude Opus 5.6: best analysis, $4 / $20 per million tokens', 'claude-sonnet-5-6'=>'Claude Sonnet 5.6: cheaper, $2 / $10', 'claude-haiku-5-5'=>'Claude Haiku 5.5: cheapest, $0.10 / $0.50'];
     const GEMINI_MODEL = 'gemini-3.8-flash';
+    const GEMINI_MODELS = [
+        'gemini-3.8-flash'=>'Gemini 3.8 Flash: good all-rounder, $1.50 / $7.50 per million tokens',
+        'gemini-3.5-flash-lite'=>'Gemini 3.5 Flash-Lite: cheapest, $0.30 / $2.50',
+        'gemini-4-hydrogen'=>'Gemini 4 Hydrogen: $1.50 / $7.50',
+        'gemini-helium'=>'Gemini Helium: $1.50 / $7.50',
+        'gemini-3.1-pro-preview'=>'Gemini 3.1 Pro (preview): $2 / $12, paid keys only',
+        'gemini-4-neon'=>'Gemini 4 Neon: $3 / $15, paid keys only',
+        'gemini-4-carbon'=>'Gemini 4 Carbon: most expensive, $4 / $20, paid keys only',
+    ];
 
     public static function provider(): string { return TipsterDB::getSetting('ai_provider','claude') === 'gemini' ? 'gemini' : 'claude'; }
     public static function key(?string $p = null): string { return trim((string)TipsterDB::getSetting('ai_'.($p ?: self::provider()).'_key','')); }
@@ -16,7 +25,7 @@ class TipsterAiClient {
         $p = $p ?: self::provider();
         $m = trim((string)TipsterDB::getSetting('ai_'.$p.'_model',''));
         if ($p === 'claude') return isset(self::CLAUDE_MODELS[$m]) ? $m : 'claude-opus-5-6';
-        return preg_match('/^gemini-[a-z0-9.\-]+$/', $m) ? $m : self::GEMINI_MODEL;
+        return isset(self::GEMINI_MODELS[$m]) ? $m : self::GEMINI_MODEL;
     }
 
     /** Web search is used with Claude only: Google's terms for Gemini search do not fit published picks. */
