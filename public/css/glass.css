@@ -471,3 +471,5 @@ button.tp-booking{font:inherit;text-align:left;color:var(--gold)}
 .ai-wrap .cms-list{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
 .ai-wrap .cms-card{transition:transform .2s,border-color .2s}
 .ai-wrap .cms-card:hover{border-color:var(--glass-hi,rgba(255,255,255,.2))}
+.cms-card h2 img{width:24px;height:24px;object-fit:contain;border-radius:0;vertical-align:-5px;margin-right:6px}
+@media(max-width:560px){.cms-card h2 img{width:24px;height:24px}}
