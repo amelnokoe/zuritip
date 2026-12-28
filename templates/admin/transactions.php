@@ -2,9 +2,11 @@
 <?php require TIPSTER_ROOT.'/templates/admin/partials/admin_header.php'; ?>
 <div class="adm-content">
   <div class="adm-page-title">Transactions</div>
+  <?php require TIPSTER_ROOT.'/templates/admin/partials/payments_overview.php'; ?>
+  <div data-panel="Transactions">
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
     <?php foreach(['all'=>'All','pending'=>'Pending','completed'=>'Completed','failed'=>'Failed'] as $k=>$v): ?>
-    <a href="?status=<?php tp_e($k); ?>" class="adm-btn <?php echo ($status??'all')===$k?'adm-btn-gold':'adm-btn-ghost'; ?>"><?php tp_e($v); ?></a>
+    <a href="?status=<?php tp_e($k); ?>#tab=Transactions" class="adm-btn <?php echo ($status??'all')===$k?'adm-btn-gold':'adm-btn-ghost'; ?>"><?php tp_e($v); ?></a>
     <?php endforeach; ?>
   </div>
   <div class="adm-card" id="adm-tx-msg-wrap"></div>
@@ -38,6 +40,7 @@
       </tbody>
     </table>
     <?php endif; ?>
+  </div>
   </div>
 </div>
 <script>
