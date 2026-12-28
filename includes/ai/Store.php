@@ -80,7 +80,7 @@ class TipsterAi {
     /* ── Reading ──────────────────────────────────────── */
     public static function shape(object $r): array {
         return ['id'=>(string)$r->id, 'sport'=>$r->sport, 'league'=>$r->league, 'kickoff'=>date('c', strtotime($r->kickoff)),
-                'home'=>$r->home, 'away'=>$r->away, 'pick'=>$r->pick, 'probability'=>(int)$r->probability, 'reason'=>(string)$r->reason,
+                'home'=>$r->home, 'away'=>$r->away, 'homeBadge'=>TipsterBadges::url($r->sport, $r->home), 'awayBadge'=>TipsterBadges::url($r->sport, $r->away), 'pick'=>$r->pick, 'probability'=>(int)$r->probability, 'reason'=>(string)$r->reason,
                 'edited'=>(bool)$r->edited, 'status'=>$r->result];
     }
     private static function locked(object $r): array { return ['id'=>(string)$r->id, 'sport'=>$r->sport, 'league'=>$r->league, 'kickoff'=>date('c', strtotime($r->kickoff)), 'locked'=>true]; }

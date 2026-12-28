@@ -38,6 +38,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
     <div class="adm-grid-2">
       <div class="adm-field"><label class="adm-label">Web search (Claude only)</label><select class="adm-input" name="ai_web_search"><option value="1">On</option><option value="0" <?php echo $set('ai_web_search','1')==='0'?'selected':''; ?>>Off</option></select></div>
       <?php $num('ai_match_budget', 80, 'Most match data requests in a day'); ?>
+      <div class="adm-field"><label class="adm-label">Team badges</label><select class="adm-input" name="ai_badges"><option value="1">Show</option><option value="0" <?php echo $set('ai_badges','1')==='0'?'selected':''; ?>>Hide</option></select></div>
     </div>
     <p style="color:var(--white4);font-size:12px;margin:0 0 14px">Match data gives the fixtures and scores. Team news and form are searched on the web, which Claude bills at about $10 per 1,000 searches plus the text it reads.</p>
     <p style="color:var(--white4);font-size:12px;margin:0 0 14px">39 Premier League, 2 Champions League, 140 La Liga, 135 Serie A, 78 Bundesliga, 61 Ligue 1, 3 Europa League, 570 Ghana Premier League, 12 NBA. Check other numbers on the data service's dashboard.</p>

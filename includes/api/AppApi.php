@@ -82,6 +82,8 @@ class TipsterAppApi {
         return $out + [
             'home'       => (string)$t->home,
             'away'       => (string)$t->away,
+            'homeBadge'  => TipsterBadges::url((string)$t->sport, (string)$t->home),
+            'awayBadge'  => TipsterBadges::url((string)$t->sport, (string)$t->away),
             'pick'       => (string)$t->tip_val,
             'odds'       => (float)$t->odds,
             'confidence' => $t->confidence === null ? null : (int)$t->confidence,

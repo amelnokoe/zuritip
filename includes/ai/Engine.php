@@ -120,6 +120,8 @@ class TipsterAiEngine {
     /** Run by the server every few minutes. Only does what is missing, so most runs cost nothing. */
     public static function run(): array {
         TipsterAi::migrate();
+        // Badges only need the match data key, with or without the AI.
+        $badges = TipsterBadges::sync();
         if (!TipsterAi::ready()) return ['AI is off or a key is missing.'];
         $lock = @fopen(TIPSTER_STORAGE.'/tmp/ai.lock', 'c');
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return ['Already running.'];
@@ -149,6 +151,8 @@ class TipsterAiEngine {
         }
 
         $log[] = 'Settled '.self::settle().'.';
+        $badges += TipsterBadges::sync();
+        if ($badges) $log[] = "Added $badges team badges.";
         TipsterDB::setSetting('ai_last_run', tp_now());
         TipsterDB::setSetting('ai_last_log', mb_substr(implode(' | ', $log), 0, 900));
         flock($lock, LOCK_UN);

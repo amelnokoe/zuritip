@@ -66,6 +66,7 @@ spl_autoload_register(function($class) {
             'TipsterPages'        => '/includes/cms/Pages.php',
             'TipsterAi'           => '/includes/ai/Store.php',
             'TipsterAiClient'     => '/includes/ai/Client.php',
+            'TipsterBadges'       => '/includes/ai/Badges.php',
             'TipsterAiSports'     => '/includes/ai/Sports.php',
             'TipsterAiEngine'     => '/includes/ai/Engine.php',
             'TipsterAiApi'        => '/includes/ai/Api.php',

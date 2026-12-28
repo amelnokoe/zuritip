@@ -43,7 +43,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <div class="match-name">
           <?php if($t->is_banker): ?><span class="badge-banker"><?php echo tp_icon('star', 10); ?> <?php tp_et('BANKER'); ?></span><?php endif; ?>
           <?php echo $t->sport==='basketball'?'<span style="color:#fb923c">'.tp_icon('basketball',14).'</span> ':''; ?>
-          <?php tp_e($t->home); ?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php tp_e($t->away); ?> <a href="<?php tp_e(TipsterShare::tipUrl((int)$t->id)); ?>" title="Share this tip" aria-label="Share this tip" style="text-decoration:none;font-size:12px;margin-left:6px"><?php echo tp_icon('external-link', 14); ?></a>
+          <?php echo TipsterBadges::img((string)$t->sport, (string)$t->home); tp_e($t->home); ?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php echo TipsterBadges::img((string)$t->sport, (string)$t->away); tp_e($t->away); ?> <a href="<?php tp_e(TipsterShare::tipUrl((int)$t->id)); ?>" title="Share this tip" aria-label="Share this tip" style="text-decoration:none;font-size:12px;margin-left:6px"><?php echo tp_icon('external-link', 14); ?></a>
         </div>
         <?php if($t->league): ?><div class="match-league"><?php tp_e($t->league); ?></div><?php endif; ?>
       </td>

@@ -87,11 +87,19 @@ class TipsterAiSports {
                 'homeId'=>(int)($f['teams']['home']['id'] ?? 0), 'awayId'=>(int)($f['teams']['away']['id'] ?? 0),
                 'league'=>(string)($f['league']['name'] ?? ''), 'leagueId'=>(int)($f['league']['id'] ?? 0), 'season'=>$f['league']['season'] ?? null,
                 'country'=>(string)($f['country']['name'] ?? $f['league']['country'] ?? ''),
+                'homeLogo'=>(string)($f['teams']['home']['logo'] ?? ''), 'awayLogo'=>(string)($f['teams']['away']['logo'] ?? ''),
                 'kickoff'=>(int)($g['timestamp'] ?? 0), 'status'=>$status,
                 'score'=>in_array($status, ['FT','AET','PEN','AOT'], true) && $hs !== null && $as !== null ? [(int)$hs, (int)$as] : null,
             ];
         }
         return $out;
+    }
+
+    /** Teams matching a name, or null when the service could not be asked. */
+    public static function teams(string $sport, string $search): ?array {
+        $r = self::get($sport, '/teams', ['search'=>$search], 86400);
+        if ($r === null) return null;
+        return array_map(static function ($t) { $t = $t['team'] ?? $t; return ['id'=>(int)($t['id'] ?? 0), 'name'=>(string)($t['name'] ?? ''), 'logo'=>(string)($t['logo'] ?? '')]; }, $r);
     }
 
     /** Form and head to head for one match, trimmed so the AI gets facts and not clutter. Team news comes from web search. */
@@ -121,7 +129,7 @@ class TipsterAiSports {
         return $out;
     }
 
-    private static function words(string $name): array {
+    public static function words(string $name): array {
         $n = strtolower((string)(function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT', $name) : $name));
         $w = preg_split('/[^a-z0-9]+/', $n, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         return array_values(array_diff($w, ['fc','cf','afc','sc','ac','the','club']));

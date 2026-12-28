@@ -125,7 +125,7 @@ class TipsterAiApi {
     private static function save(): void {
         $numbers = ['ai_picks_per_day'=>20, 'ai_free_count'=>20, 'ai_gen_limit'=>500, 'ai_chat_limit'=>1000, 'ai_month_cap'=>1000000, 'ai_match_budget'=>100000];
         foreach ($numbers as $k => $max) if (isset($_POST[$k])) TipsterDB::setSetting($k, max(0, min($max, (int)$_POST[$k])));
-        foreach (['ai_enabled','ai_basketball','ai_web_search'] as $k) if (isset($_POST[$k])) TipsterDB::setSetting($k, $_POST[$k] === '1' ? '1' : '0');
+        foreach (['ai_enabled','ai_basketball','ai_web_search','ai_badges'] as $k) if (isset($_POST[$k])) TipsterDB::setSetting($k, $_POST[$k] === '1' ? '1' : '0');
         foreach (['ai_gen_period','ai_chat_period'] as $k) if (in_array($_POST[$k] ?? '', ['day','week','month'], true)) TipsterDB::setSetting($k, $_POST[$k]);
         if (in_array($_POST['ai_provider'] ?? '', ['claude','gemini'], true)) TipsterDB::setSetting('ai_provider', $_POST['ai_provider']);
         if (isset(TipsterAiClient::CLAUDE_MODELS[$_POST['ai_claude_model'] ?? ''])) TipsterDB::setSetting('ai_claude_model', $_POST['ai_claude_model']);

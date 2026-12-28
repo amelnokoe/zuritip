@@ -4,8 +4,8 @@ $member = TipsterAccess::uid() && TipsterAccess::isVip();
 $picks = TipsterAi::picks((bool)$member);
 $ratings = [];
 foreach (TipsterAi::ratings((bool)$member) as $r) {
-    $t = TipsterDB::row("SELECT home,away,tip_val FROM `".TipsterAi::p()."tips` WHERE id=?", [(int)$r['tipId']]);
-    if ($t) $ratings[] = $r + ['home'=>$t->home, 'away'=>$t->away, 'pick'=>$t->tip_val];
+    $t = TipsterDB::row("SELECT home,away,tip_val,sport FROM `".TipsterAi::p()."tips` WHERE id=?", [(int)$r['tipId']]);
+    if ($t) $ratings[] = $r + ['sport'=>$t->sport, 'home'=>$t->home, 'away'=>$t->away, 'pick'=>$t->tip_val];
 }
 require TIPSTER_ROOT.'/templates/partials/header.php';
 $card = static function(array $x) { ?>
@@ -15,7 +15,7 @@ $card = static function(array $x) { ?>
       <h2><?php echo tp_icon('lock',16); ?> <?php tp_et('VIP members only'); ?></h2>
     <?php else: ?>
       <div class="cms-meta"><?php if (!empty($x['league'])) { tp_e($x['league']); echo ' · '; tp_e(date('D j M H:i', strtotime($x['kickoff']))); echo ' · '; } echo (int)$x['probability']; ?>% <?php tp_et('AI rating'); ?><?php if ($x['edited']) echo ' · '.tp_h(tp_t('Adjusted by Naval Stakes')); ?></div>
-      <h2><?php tp_e($x['home'].' v '.$x['away']); ?></h2>
+      <h2><?php if (!isset($x['sport'])) $x['sport'] = 'football'; echo TipsterBadges::img($x['sport'], $x['home'], 24); tp_e($x['home']); ?> v <?php echo TipsterBadges::img($x['sport'], $x['away'], 24); tp_e($x['away']); ?></h2>
       <p><strong><?php tp_e($x['pick']); ?></strong><br><?php tp_e($x['reason']); ?></p>
     <?php endif; ?>
   </div>
