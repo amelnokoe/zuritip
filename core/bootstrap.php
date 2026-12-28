@@ -131,5 +131,5 @@ function tp_brand(): string { return 'Built by KSN Studio. Powered by iCode'; }
 /** Lucide icon from the local sprite (public/icons/sprite.svg). */
 function tp_icon(string $name, int $size = 18, string $class = ''): string {
     $name = preg_replace('/[^a-z0-9\-]/', '', strtolower($name));
-    return '<svg class="tp-i '.htmlspecialchars($class,ENT_QUOTES).'" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false"><use href="'.tp_url('public/icons/sprite.svg').'#'.$name.'"/></svg>';
+    return '<svg class="tp-i '.htmlspecialchars($class,ENT_QUOTES).'" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false"><use href="'.tp_asset('public/icons/sprite.svg').'#'.$name.'"/></svg>';
 }

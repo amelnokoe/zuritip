@@ -331,3 +331,39 @@ p{text-wrap:pretty}
 /* the outlined word: the fill is painted over the stroke, hiding where letter shapes overlap */
 .tp-hero h1{letter-spacing:-.02em}
 .tp-hero h1 .outline{-webkit-text-stroke:clamp(2.5px,.36vw,4px) var(--gold);paint-order:stroke fill;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+
+/* ── Page width ── nav, content and footer share one 1320px column */
+:root{--page:1320px;--gutter:clamp(16px,3vw,40px)}
+.tp-section,.tp-upsell{max-width:var(--page);padding-inline:var(--gutter)}
+.tp-nav{padding-inline:max(var(--gutter),(100% - var(--page))/2 + var(--gutter))!important}
+.tp-footer{padding-inline:max(var(--gutter),(100% - var(--page))/2 + var(--gutter))}
+
+/* ── Tips table ── short values never break; match and tip take the spare room */
+@media(min-width:781px){
+  .tp-table th,.tp-table-head th{white-space:nowrap;padding-inline:clamp(8px,1vw,18px)}
+  .tp-table td{padding-inline:clamp(8px,1vw,18px)}
+  .tp-table td:first-child,.tp-table td[data-label="Odds"],.tp-table td[data-label="Conf"],.tp-table td[data-label="Stake"],.tp-table td[data-label="Kickoff"],.tp-table td[data-label="Result"]{width:1%;white-space:nowrap}
+  .tp-table td[data-label="Tip"]{width:30%}
+  .tp-table .match-name{text-wrap:balance;line-height:1.5}
+  .tp-table .badge-tip{display:inline-block;border-radius:12px;line-height:1.4;text-wrap:balance}
+}
+.tp-table td:first-child>span,.tp-table .tip-ko>div,.tp-table .stake,.tp-table [class^="res-"]{white-space:nowrap}
+/* tablets and small laptops: tighter figures so all eight columns fit */
+@media(min-width:781px) and (max-width:1023px){
+  .tp-table td,.tp-table .match-name,.tp-table .badge-tip{font-size:13px}
+  .tp-table th,.tp-table-head th{letter-spacing:.6px;padding-inline:7px}
+  .tp-table td{padding-inline:7px}
+  .tp-table .tip-odds{font-size:20px}
+}
+@media(min-width:781px) and (max-width:1023px){
+  .tp-table td[data-label="Tip"]{width:auto}
+  .tp-table td:nth-child(2){min-width:190px}
+  .tp-table .badge-tip{padding-inline:10px}
+}
+/* team names read as one sentence: "Home vs Away", wrapping like text */
+.tp-table .match-name{display:block;line-height:1.55;text-wrap:balance}
+.tp-table .match-name a{display:inline-flex;vertical-align:-2px;min-height:0;min-width:0}
+.tp-table .match-name .badge-banker{margin-right:6px}
+@media(min-width:1024px){.tp-table td:nth-child(2){min-width:260px}}
+/* phone cards: the match always has its own line */
+@media(max-width:780px){.tp-table tr:not(.locked-row) td:nth-child(2){display:block;width:100%;margin-right:0;margin-bottom:8px}}
