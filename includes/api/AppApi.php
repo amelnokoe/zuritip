@@ -47,7 +47,7 @@ class TipsterAppApi {
     /**
      * Adds `post`, the slip a tip belongs to, grouped as TipsterTips::slips() groups them:
      * by booking code and posting day, else tips posted within 15 minutes of each other.
-     * It is the newest tip's id, so the booking code itself is never sent.
+     * It is the newest tip's id. The booking code goes on each tip the viewer may see (tip()).
      */
     private static function tips(array $rows, bool $member): array {
         $posts = []; $loose = []; $out = [];
@@ -90,6 +90,7 @@ class TipsterAppApi {
             'stake'      => ucfirst((string)($t->stake ?: 'medium')),
             'banker'     => (bool)$t->is_banker,
             'score'      => ($t->home_score === null || $t->away_score === null) ? null : [(int)$t->home_score, (int)$t->away_score],
+            'code'       => trim((string)($t->booking_code ?? '')),
         ];
     }
 
