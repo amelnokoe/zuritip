@@ -85,6 +85,7 @@
 @media(max-width:768px){.adm-sidebar{display:none}.adm-main{margin-left:0}.adm-grid-2,.adm-grid-3{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/glass.css'); ?>">
+<link rel="stylesheet" href="<?php echo tp_asset('public/css/admin-ui.css'); ?>">
 <?php echo TipsterHooks::capture('admin_head'); ?>
 </head>
 <body>

@@ -18,7 +18,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   <div class="adm-page-title" style="display:flex;align-items:center;gap:10px"><img src="<?php echo tp_asset('public/img/naval-ai.png'); ?>" alt="" width="40" height="40" style="border-radius:50%">Post with AI</div>
   <div id="dr-msg" class="adm-alert" role="status" style="display:none"></div>
 
-  <form class="adm-card" id="dr-read" style="margin-bottom:18px">
+  <form class="adm-card" id="dr-read" data-panel="Photo or notes" style="margin-bottom:18px">
     <div class="adm-card-title" style="margin-bottom:6px">From a photo or your notes</div>
     <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Take a picture of your handwritten picks, or paste them. The AI copies them into rows below. Nothing is posted until you check and publish.</p>
     <div class="adm-field"><label class="adm-label" for="dr-photo">Photo</label><input class="adm-input" type="file" id="dr-photo" name="photo" accept="image/*"></div>
@@ -28,7 +28,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   </form>
 
   <?php foreach ($drafts as $d): ?>
-  <form class="adm-card" data-draft="<?php echo $d['id']; ?>" style="margin-bottom:18px">
+  <form class="adm-card" data-panel="Photo or notes" data-draft="<?php echo $d['id']; ?>" style="margin-bottom:18px">
     <div class="adm-card-title" style="margin-bottom:10px">Draft <?php echo $d['id']; ?> <span class="adm-badge adm-badge-gold">Not published</span> <span style="font-size:12px;color:var(--white4);font-weight:400">from <?php echo $d['source']==='assistant'?'your AI assistant':($d['source']==='photo'?'a photo':'your notes'); ?>, <?php tp_e(date('D j M H:i', strtotime($d['created']))); ?></span></div>
     <?php foreach ($d['tips'] as $t): [$c, $bad] = TipsterDrafts::clean($t); ?>
     <div data-row data-keep="<?php echo tp_h(json_encode($t)); ?>" style="border-top:1px solid rgba(255,255,255,.07);padding:10px 0">
@@ -45,7 +45,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   <?php endforeach; ?>
 
   <?php if ($owner): ?>
-  <div class="adm-card">
+  <div class="adm-card" data-panel="Connect an assistant">
     <div class="adm-card-title" style="margin-bottom:6px">Connect your own AI assistant</div>
     <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Speak or send a photo to your assistant, check what it reads back, say yes, and it is posted. It can only see recent tips and add new ones. <?php echo TipsterMcp::connected() ? 'A key is active'.($used ? ', last used '.tp_h($used) : ', not used yet').'.' : 'No key yet.'; ?></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">

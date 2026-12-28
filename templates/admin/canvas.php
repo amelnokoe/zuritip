@@ -17,7 +17,7 @@ if ($editId) {
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+  <div class="adm-split">
     <!-- TIP FORM -->
     <div class="adm-card">
       <div id="adm-canvas-msg" class="adm-alert" style="margin-bottom:16px"></div>
@@ -147,7 +147,7 @@ if ($editId) {
     </div>
 
     <!-- TODAY'S TIPS SIDEBAR -->
-    <div>
+    <div class="adm-sticky">
       <div class="adm-card">
         <div class="adm-card-header">
           <div class="adm-card-title">Today's Tips</div>

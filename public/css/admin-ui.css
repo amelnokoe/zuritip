@@ -1,0 +1,57 @@
+/* One tidy layer over the admin: spacing, form fields, tabs, sticky panels. */
+.adm-main{min-width:0}
+.adm-content{width:100%;max-width:1320px;padding:28px 28px 48px}
+.adm-card + .adm-card,.adm-card + form.adm-card,form.adm-card + .adm-card{margin-top:0}
+.adm-content > .adm-card{margin-bottom:18px}
+.adm-content [hidden]{display:none!important}
+.adm-card-title{margin-bottom:2px}
+.adm-field{margin-bottom:18px;min-width:0}
+.adm-field small{display:block;margin-top:6px;line-height:1.45}
+.adm-label{margin-bottom:7px}
+.adm-grid-2,.adm-grid-3{gap:0 18px}
+.adm-content input.adm-input,.adm-content select.adm-input,.adm-content select.adm-select,.adm-content input.adm-select{min-height:42px}
+.adm-content .adm-input,.adm-content .adm-select,.adm-content .adm-textarea{color-scheme:dark}
+.adm-content select.adm-input,.adm-content select.adm-select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.adm-content select option{background:#18181f;color:#fafafa}
+.adm-content .adm-textarea{resize:vertical;min-height:84px;line-height:1.55}
+.adm-content input[type=checkbox]:not(.adm-toggle input),.adm-content input[type=radio]{width:16px;height:16px;accent-color:var(--gold);vertical-align:-3px;margin-right:4px}
+.adm-content input[type=file]{color:var(--white3);font-size:13px;max-width:100%}
+.adm-content input[type=file]::file-selector-button{background:rgba(255,255,255,.07);color:var(--white2);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 12px;margin-right:10px;font:700 12px var(--font-body);cursor:pointer}
+.adm-content .adm-btn{min-height:36px;justify-content:center}
+.adm-content .adm-btn-sm{min-height:30px}
+.adm-content .adm-btn:focus-visible,.adm-tabbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.adm-content .adm-btn:disabled{opacity:.5;cursor:default}
+.adm-content .adm-alert{margin-bottom:16px}
+.adm-table-wrap{overflow-x:auto}
+
+.adm-tabbar{display:flex;gap:6px;overflow-x:auto;position:sticky;top:56px;z-index:30;margin:0 0 18px;padding:10px 0;background:rgba(9,9,11,.94);backdrop-filter:blur(10px);scrollbar-width:none}
+.adm-tabbar::-webkit-scrollbar{display:none}
+.adm-tabbar button{flex:none;min-height:36px;padding:8px 16px;border-radius:100px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:var(--white3);font:700 12.5px var(--font-body);cursor:pointer}
+.adm-tabbar button:hover{color:var(--white)}
+.adm-tabbar button.active{background:var(--golddim);border-color:var(--goldline);color:var(--gold)}
+.adm-sticky .adm-tabbar{position:static;padding-top:0;background:none;backdrop-filter:none}
+
+.adm-find{max-width:320px;margin:0 0 12px}
+.adm-more{display:flex;margin:12px auto 0}
+
+.adm-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.adm-sticky{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;scrollbar-width:thin}
+.adm-savebar{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:12px 0;background:linear-gradient(to top,#111117 75%,rgba(17,17,23,0))}
+
+@media(max-width:980px){
+  .adm-split{grid-template-columns:minmax(0,1fr)}
+  .adm-sticky{position:static;max-height:none;overflow:visible}
+}
+@media(max-width:768px){
+  .adm-content{padding:18px 14px 40px}
+  .adm-card{padding:16px}
+  .adm-content input.adm-input,.adm-content select,.adm-content textarea{font-size:16px}
+}
+
+.adm-rows tbody tr{cursor:pointer}
+.adm-shade{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6)}
+.adm-shade[hidden],.adm-drawer[hidden]{display:none}
+.adm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:201;width:min(440px,100%);overflow-y:auto;background:#111117;border-left:1px solid rgba(255,255,255,.1);padding:22px;box-shadow:-24px 0 60px rgba(0,0,0,.45)}
+.adm-drawer .adm-input,.adm-drawer .adm-textarea{color-scheme:dark;width:100%}
+.adm-drawer .adm-textarea{resize:vertical;line-height:1.55}

@@ -23,8 +23,8 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
       <?php if ($revisions): ?><div class="adm-card" style="margin-top:16px"><div class="adm-card-title" style="margin-bottom:10px">Earlier versions</div>
         <?php foreach ($revisions as $rv): ?><div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px"><span><?php tp_e($rv->created_at); ?> — <?php tp_e($rv->title); ?></span><button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-restore="<?php echo (int)$rv->id; ?>">Restore</button></div><?php endforeach; ?></div><?php endif; ?>
     </div>
-    <div>
-      <div class="adm-card">
+    <div class="adm-sticky" data-tabs>
+      <div class="adm-card" data-panel="Publish">
         <div class="adm-card-title" style="margin-bottom:12px">Publish</div>
         <div class="adm-field"><label class="adm-label">Status</label><select class="adm-select" name="status"><option value="draft" <?php echo $v('status','draft')==='draft'?'selected':''; ?>>Draft</option><option value="published" <?php echo $v('status')==='published'?'selected':''; ?>>Published</option></select></div>
         <div class="adm-field"><label class="adm-label">Publish at (optional — future date schedules it)</label><input class="adm-input" type="datetime-local" name="published_at" value="<?php echo $v('published_at') ? date('Y-m-d\TH:i', strtotime($v('published_at'))) : ''; ?>"></div>
@@ -35,8 +35,9 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="adm-btn adm-btn-gold" id="cms-save"><?php echo tp_icon('check',14); ?> Save</button>
           <?php if ($row): ?><a class="adm-btn adm-btn-ghost" target="_blank" rel="noopener" href="<?php echo tp_url(($isPost?'blog/':'').$row->slug); ?>">View</a><button type="button" class="adm-btn adm-btn-red" id="cms-del"><?php echo tp_icon('trash-2',14); ?></button><?php endif; ?></div>
       </div>
-      <div class="adm-card" style="margin-top:16px">
+      <div class="adm-card" data-panel="SEO">
         <div class="adm-card-title" style="margin-bottom:12px">Search &amp; sharing (SEO)</div>
+        <button type="button" class="adm-btn adm-btn-gold" style="width:100%;margin-bottom:14px" onclick="document.getElementById('cms-save').click()">Save page</button>
         <div class="adm-field"><label class="adm-label">Focus keyword</label><input class="adm-input" name="focus_keyword" maxlength="120" value="<?php tp_e($v('focus_keyword')); ?>" placeholder="e.g. football betting tips"></div>
         <div id="seo-serp" style="padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:12px;font-family:arial,sans-serif"><div id="serp-t" style="color:#8ab4f8;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="serp-u" style="color:#34a853;font-size:12px"></div><div id="serp-d" style="color:#bdc1c6;font-size:13px"></div></div>
         <div class="adm-field"><label class="adm-label">SEO title</label><input class="adm-input" name="seo_title" maxlength="120" value="<?php tp_e($v('seo_title')); ?>" placeholder="defaults to the title"></div>
@@ -45,7 +46,7 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
         <div class="adm-field"><label class="adm-label">Social image URL</label><input class="adm-input" name="og_image" value="<?php tp_e($v('og_image')); ?>" placeholder="/uploads/cms/…"></div>
         <label class="cms-chk"><input type="checkbox" name="noindex" value="1" <?php echo $v('noindex')?'checked':''; ?>> Hide from search engines and the sitemap</label>
       </div>
-      <div class="adm-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">SEO analysis</div><span id="seo-score" class="adm-badge adm-badge-gray">—</span></div><div id="seo-checks" style="font-size:12px;color:var(--white3)">Analysing…</div>
+      <div class="adm-card" data-panel="SEO" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">SEO analysis</div><span id="seo-score" class="adm-badge adm-badge-gray">—</span></div><div id="seo-checks" style="font-size:12px;color:var(--white3)">Analysing…</div>
       </div>
     </div>
   </form>

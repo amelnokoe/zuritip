@@ -12,7 +12,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   </div>
   <div id="ai-msg" class="adm-alert" role="status" style="display:none"></div>
 
-  <div class="adm-card" style="margin-bottom:18px">
+  <div class="adm-card" data-panel="Overview" style="margin-bottom:18px">
     <div class="adm-card-title" style="margin-bottom:6px">This month</div>
     <p style="margin:0;font-size:13px;color:var(--white3)"><?php echo (int)$month->n; ?> of <?php echo TipsterAi::int('ai_month_cap', 2000); ?> AI requests used · <?php echo number_format((int)$month->i); ?> tokens in, <?php echo number_format((int)$month->o); ?> out. AI picks, last 30 days: <?php echo (int)$record->w; ?> won, <?php echo (int)$record->l; ?> lost.</p>
     <p style="margin:8px 0 0;font-size:13px;color:var(--white3)">Match data requests today: <?php echo TipsterAiSports::used(); ?> of <?php echo TipsterAiSports::budget(); ?> allowed. The free plan gives 100 a day and only yesterday, today and tomorrow.</p>
@@ -21,7 +21,8 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   </div>
 
   <?php if ($owner): ?>
-  <form class="adm-card" data-save style="margin-bottom:18px">
+  <form class="adm-card" data-save data-panel="Setup|Limits" style="margin-bottom:18px">
+    <div data-panel="Setup">
     <div class="adm-card-title" style="margin-bottom:12px">Switch and provider</div>
     <div class="adm-grid-2">
       <div class="adm-field"><label class="adm-label">AI features</label><select class="adm-input" name="ai_enabled"><option value="0">Off</option><option value="1" <?php echo TipsterAi::on()?'selected':''; ?>>On</option></select></div>
@@ -42,13 +43,16 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
     </div>
     <p style="color:var(--white4);font-size:12px;margin:0 0 14px">Match data gives the fixtures and scores. Team news and form are searched on the web, which Claude bills at about $10 per 1,000 searches plus the text it reads.</p>
     <p style="color:var(--white4);font-size:12px;margin:0 0 14px">39 Premier League, 2 Champions League, 140 La Liga, 135 Serie A, 78 Bundesliga, 61 Ligue 1, 3 Europa League, 570 Ghana Premier League, 12 NBA. Check other numbers on the data service's dashboard.</p>
+    </div>
+    <div data-panel="Limits">
     <div class="adm-card-title" style="margin-bottom:12px">Who gets what</div>
     <div class="adm-grid-3">
       <?php $num('ai_picks_per_day', 5, 'AI picks published each day'); $num('ai_free_count', 1, 'Free members see'); $num('ai_month_cap', 2000, 'Most AI requests in a month'); ?>
       <?php $num('ai_gen_limit', 5, 'VIP generations'); $per('ai_gen_period'); ?><div></div>
       <?php $num('ai_chat_limit', 20, 'VIP chat messages'); $per('ai_chat_period'); ?>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    </div>
+    <div class="adm-savebar">
       <button type="submit" class="adm-btn adm-btn-gold">Save</button>
       <button type="button" class="adm-btn adm-btn-ghost" data-do="test" data-what="ai">Test the AI</button>
       <button type="button" class="adm-btn adm-btn-ghost" data-do="test" data-what="data">Test match data</button>
@@ -57,25 +61,37 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   </form>
   <?php endif; ?>
 
-  <div class="adm-card">
+  <div class="adm-card" data-panel="AI picks">
     <div class="adm-card-title" style="margin-bottom:6px">Published by the AI</div>
     <p style="color:var(--white4);font-size:12px;margin:0 0 10px">These publish on their own. Hide or change any of them. Changed ones show "Adjusted by Naval Stakes".</p>
+    <?php if ($rows): ?>
+    <div class="adm-table-wrap"><table class="adm-table adm-rows"><thead><tr><th>Match</th><th>Pick</th><th>Chance</th><th>Type</th><th>Kickoff</th><th>Status</th><th></th></tr></thead><tbody>
     <?php foreach ($rows as $r): ?>
-    <form data-pick="<?php echo (int)$r->id; ?>" style="border-top:1px solid rgba(255,255,255,.07);padding:12px 0;<?php echo $r->hidden?'opacity:.55':''; ?>">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-        <span class="adm-badge <?php echo $r->kind==='pick'?'adm-badge-gold':'adm-badge-gray'; ?>"><?php echo $r->kind==='pick'?'AI pick':'Rating of your tip'; ?></span>
-        <b style="flex:1;min-width:180px"><?php tp_e($r->home.' v '.$r->away); ?></b>
-        <span style="font-size:12px;color:var(--white4)"><?php tp_e(date('D j M H:i', strtotime($r->kickoff))); ?><?php echo $r->result!=='pending'?' · '.tp_h($r->result):''; ?><?php echo $r->edited?' · edited':''; ?></span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input class="adm-input" name="pick" value="<?php tp_e($r->pick); ?>" aria-label="Pick" style="flex:1;min-width:180px">
-        <input class="adm-input" name="probability" type="number" min="1" max="99" value="<?php echo (int)$r->probability; ?>" aria-label="Chance in percent" style="width:90px">
-      </div>
-      <textarea class="adm-textarea" name="reason" rows="2" aria-label="Reason" style="margin-top:8px"><?php tp_e($r->reason); ?></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px"><button type="submit" class="adm-btn adm-btn-sm adm-btn-ghost">Save changes</button><button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-hide="<?php echo $r->hidden?'0':'1'; ?>"><?php echo $r->hidden?'Show':'Hide'; ?></button></div>
-    </form>
-    <?php endforeach; if (!$rows): ?><p style="color:var(--white4);font-size:13px">Nothing yet. It fills in once the AI is on and the keys work.</p><?php endif; ?>
+      <tr data-open="<?php echo (int)$r->id; ?>"<?php echo $r->hidden?' style="opacity:.55"':''; ?>>
+        <td><b><?php tp_e($r->home.' v '.$r->away); ?></b></td><td><?php tp_e($r->pick); ?></td><td><?php echo (int)$r->probability; ?>%</td>
+        <td><span class="adm-badge <?php echo $r->kind==='pick'?'adm-badge-gold':'adm-badge-gray'; ?>"><?php echo $r->kind==='pick'?'AI pick':'Your tip'; ?></span></td>
+        <td style="white-space:nowrap"><?php tp_e(date('D j M H:i', strtotime($r->kickoff))); ?></td>
+        <td style="white-space:nowrap"><?php echo $r->hidden?'Hidden':tp_h(ucfirst($r->result)); ?><?php echo $r->edited?' · edited':''; ?></td>
+        <td><button type="button" class="adm-btn adm-btn-sm adm-btn-ghost">View</button></td>
+      </tr>
+    <?php endforeach; ?></tbody></table></div>
+    <?php else: ?><p style="color:var(--white4);font-size:13px">Nothing yet. It fills in once the AI is on and the keys work.</p><?php endif; ?>
   </div>
+
+  <?php foreach ($rows as $r): ?>
+  <form class="adm-drawer" data-pick="<?php echo (int)$r->id; ?>" aria-label="AI pick details" hidden>
+    <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span class="adm-badge <?php echo $r->kind==='pick'?'adm-badge-gold':'adm-badge-gray'; ?>"><?php echo $r->kind==='pick'?'AI pick':'Rating of your tip'; ?></span>
+      <button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-close>Close</button>
+    </div>
+    <div class="adm-card-title"><?php tp_e($r->home.' v '.$r->away); ?></div>
+    <p style="font-size:12px;color:var(--white4);margin:4px 0 18px"><?php tp_e(date('D j M H:i', strtotime($r->kickoff))); ?><?php echo $r->result!=='pending'?' · '.tp_h($r->result):''; ?><?php echo $r->edited?' · edited':''; ?></p>
+    <div class="adm-field"><label class="adm-label">Pick</label><input class="adm-input" name="pick" value="<?php tp_e($r->pick); ?>"></div>
+    <div class="adm-field"><label class="adm-label">Chance %</label><input class="adm-input" name="probability" type="number" min="1" max="99" value="<?php echo (int)$r->probability; ?>"></div>
+    <div class="adm-field"><label class="adm-label">Reason</label><textarea class="adm-textarea" name="reason" rows="6"><?php tp_e($r->reason); ?></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="adm-btn adm-btn-gold">Save changes</button><button type="button" class="adm-btn adm-btn-ghost" data-hide="<?php echo $r->hidden?'0':'1'; ?>"><?php echo $r->hidden?'Show on site':'Hide from site'; ?></button></div>
+  </form>
+  <?php endforeach; ?>
 </div>
 <script>
 (function(){
@@ -89,6 +105,15 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   function reload(){ setTimeout(function(){ location.reload(); }, 900); }
   document.querySelectorAll('[data-save]').forEach(function(f){ f.addEventListener('submit', function(e){ e.preventDefault(); send('save', new FormData(f), reload, f.querySelector('[type=submit]')); }); });
   document.querySelectorAll('[data-do]').forEach(function(b){ b.addEventListener('click', function(){ var d = new FormData(); d.append('what', b.dataset.what || ''); send(b.dataset.do, d, b.dataset.do === 'run' ? reload : null, b); }); });
+  // Details open in a side drawer. It sits on the body so nothing clips it.
+  var shade = document.createElement('div'), open = null; shade.className = 'adm-shade'; shade.hidden = true; document.body.appendChild(shade);
+  function close(){ if (open) open.hidden = true; open = null; shade.hidden = true; }
+  shade.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  document.querySelectorAll('.adm-drawer').forEach(function(f){ document.body.appendChild(f); f.querySelector('[data-close]').addEventListener('click', close); });
+  document.querySelectorAll('[data-open]').forEach(function(row){ row.addEventListener('click', function(){
+    close(); open = document.querySelector('.adm-drawer[data-pick="' + row.dataset.open + '"]'); open.hidden = false; shade.hidden = false; open.querySelector('[data-close]').focus();
+  }); });
   document.querySelectorAll('[data-pick]').forEach(function(f){
     f.addEventListener('submit', function(e){ e.preventDefault(); var d = new FormData(f); d.append('id', f.dataset.pick); send('pick', d, reload, f.querySelector('[type=submit]')); });
     var h = f.querySelector('[data-hide]'); h.addEventListener('click', function(){ var d = new FormData(); d.append('id', f.dataset.pick); d.append('hidden', h.dataset.hide); send('pick', d, reload, h); });
