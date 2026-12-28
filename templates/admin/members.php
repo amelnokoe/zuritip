@@ -28,6 +28,7 @@
         <td style="font-size:11px;color:var(--white4)"><?php echo htmlspecialchars(date('d/m/Y',strtotime($u->created_at))); ?></td>
         <td style="white-space:nowrap">
           <button class="adm-btn adm-btn-sm adm-btn-gold" onclick="grantVip(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')"><?php echo tp_icon('star', 14); ?> Grant VIP</button>
+          <?php if ($isActive): ?><button class="adm-btn adm-btn-sm adm-btn-red" onclick="revokeVip(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')"><?php echo tp_icon('ban', 14); ?> Remove VIP</button><?php endif; ?>
           <button class="adm-btn adm-btn-sm adm-btn-ghost" onclick="addWallet(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')"><?php echo tp_icon('wallet', 14); ?> Add Funds</button>
         </td>
       </tr>
@@ -43,6 +44,13 @@ function grantVip(uid, name) {
   if (!days || isNaN(days)) return;
   const fd = new FormData(); fd.append('user_id',uid); fd.append('days',days); fd.append('_csrf',TP.csrf);
   fetch(TP.apiBase+'/admin/grant-vip',{method:'POST',body:fd}).then(r=>r.json()).then(r=>{
+    alert(r.message); if(r.success) location.reload();
+  });
+}
+function revokeVip(uid, name) {
+  if (!confirm('Remove VIP from ' + name + '? They lose access straight away.')) return;
+  const fd = new FormData(); fd.append('user_id',uid); fd.append('_csrf',TP.csrf);
+  fetch(TP.apiBase+'/admin/revoke-vip',{method:'POST',body:fd}).then(r=>r.json()).then(r=>{
     alert(r.message); if(r.success) location.reload();
   });
 }

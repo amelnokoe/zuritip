@@ -20,6 +20,9 @@ set_exception_handler(function($e) {
 });
 
 /* ── Autoloader ─────────────────────────────────────────────────── */
+// One time zone everywhere: GMT, the same as Ghana. The database session is set to match in DB.php.
+date_default_timezone_set('UTC');
+
 spl_autoload_register(function($class) {
     static $map = null;
     if ($map === null) {
@@ -65,6 +68,9 @@ spl_autoload_register(function($class) {
             'TipsterPasswordReset' => '/includes/auth/PasswordReset.php',
             'TipsterPages'        => '/includes/cms/Pages.php',
             'TipsterAdmin'        => '/admin/Admin.php',
+            'TipsterResults'      => '/includes/Results.php',
+            'TipsterFeed'         => '/includes/feed/ScoreFeed.php',
+            'TipsterAccounts'     => '/includes/Accounts.php',
         ];
     }
     if (isset($map[$class])) require_once TIPSTER_ROOT.$map[$class];

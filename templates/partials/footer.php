@@ -33,8 +33,8 @@ window.TP = {
   isLogged: <?php echo TipsterAuth::isLoggedIn() ? 'true' : 'false'; ?>,
   isVip:    <?php echo TipsterAccess::isVip() ? 'true' : 'false'; ?>,
   symbol:   <?php echo json_encode(TipsterAccess::symbol()); ?>,
-  winRate:  <?php echo json_encode(TipsterDB::getSetting('win_rate',78)); ?>,
-  streak:   <?php echo json_encode(TipsterDB::getSetting('hot_streak',7)); ?>,
+  winRate:  <?php echo json_encode(TipsterResults::winRate()); ?>,
+  streak:   <?php echo json_encode(TipsterResults::streak()); ?>,
   sw:       <?php echo json_encode(tp_url('sw.js')); ?>
 };
 </script>

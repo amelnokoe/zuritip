@@ -54,9 +54,21 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <?php endif; ?>
 
   <!-- Stats row -->
+  <?php if (empty($user->email_verified_at) && empty($user->google_id) && $user->role === 'member'): ?>
+  <div class="tp-card" style="margin-bottom:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <?php echo tp_icon('mail', 18); ?><span style="flex:1;min-width:200px;font-size:13px">Please confirm your email address, so you can recover your account.</span>
+    <button type="button" class="tp-btn tp-btn-outline" id="tp-confirm-email">Send the link</button>
+  </div>
+  <script>
+  document.getElementById('tp-confirm-email').addEventListener('click',function(){
+    var b=this, d=new FormData(); d.append('_csrf', TP.csrf); b.disabled=true;
+    fetch(<?php echo json_encode(tp_url('api/account/confirm-email')); ?>,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ b.textContent=j.message; });
+  });
+  </script>
+  <?php endif; ?>
   <div class="tp-acct-stats">
     <div class="tp-acct-stat">
-      <div class="tp-acct-stat-num"><?php tp_e(TipsterDB::getSetting('win_rate',78)); ?>%</div>
+      <div class="tp-acct-stat-num"><?php $wr = TipsterResults::winRate(); echo $wr === null ? '—' : $wr.'%'; ?></div>
       <div class="tp-acct-stat-lbl"><?php tp_et('Platform Win Rate'); ?></div>
     </div>
     <div class="tp-acct-stat">
@@ -251,6 +263,27 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <?php endforeach; ?>
     <?php endif; ?>
   </div>
+
+  <?php if ($user->role === 'member'): ?>
+  <details class="tp-card" style="margin-top:24px">
+    <summary style="cursor:pointer;color:var(--white4);font-size:13px">Delete my account</summary>
+    <p style="font-size:13px;color:var(--white4);margin:12px 0">This removes your personal details and ends any VIP time. It cannot be undone. Payment records are kept for bookkeeping.</p>
+    <form id="tp-delete-form" style="display:flex;gap:8px;flex-wrap:wrap">
+      <?php echo TipsterCSRF::field(); ?>
+      <input class="tp-input" type="password" name="password" required autocomplete="current-password" placeholder="<?php echo !empty($user->google_id) ? 'Password, or type DELETE' : 'Your password'; ?>" style="max-width:260px">
+      <button type="submit" class="tp-btn tp-btn-outline">Delete account</button>
+    </form>
+    <div id="tp-delete-msg" role="status" style="font-size:13px;margin-top:8px"></div>
+  </details>
+  <script>
+  document.getElementById('tp-delete-form').addEventListener('submit',function(e){
+    e.preventDefault(); if(!confirm('Delete your account for good?')) return;
+    var m=document.getElementById('tp-delete-msg'); m.textContent='Working…';
+    fetch(<?php echo json_encode(tp_url('api/account/delete')); ?>,{method:'POST',body:new FormData(this),credentials:'same-origin'})
+      .then(function(r){return r.json();}).then(function(j){ m.textContent=j.message||''; if(j.success) location.href=j.redirect; });
+  });
+  </script>
+  <?php endif; ?>
 
   <!-- Logout -->
   <div style="margin-top:24px;text-align:right">

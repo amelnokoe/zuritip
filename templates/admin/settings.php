@@ -3,7 +3,7 @@
 <div class="adm-content">
   <div class="adm-page-title">Settings</div>
   <div class="adm-tabs">
-    <?php foreach(['brand'=>tp_icon('tag',14).' Brand','pricing'=>tp_icon('coins',14).' Pricing','payments'=>tp_icon('credit-card',14).' Payments','signin'=>tp_icon('key-round',14).' Sign-in','email'=>tp_icon('mail',14).' Email','email-tpl'=>tp_icon('mail',14).' Email Templates'] as $k=>$v): ?>
+    <?php foreach(['brand'=>tp_icon('tag',14).' Brand','pricing'=>tp_icon('coins',14).' Pricing','payments'=>tp_icon('credit-card',14).' Payments','signin'=>tp_icon('key-round',14).' Sign-in','email'=>tp_icon('mail',14).' Email','email-tpl'=>tp_icon('mail',14).' Email Templates','scores'=>tp_icon('radio',14).' Scores'] as $k=>$v): ?>
     <a href="?tab=<?php tp_e($k); ?>" class="adm-tab <?php echo ($tab??'brand')===$k?'active':''; ?>"><?php echo $v; ?></a>
     <?php endforeach; ?>
   </div>
@@ -42,11 +42,34 @@
         </div>
       </div>
       <div class="adm-field"><label class="adm-label">Admin Email</label><input class="adm-input" name="admin_email" type="email" value="<?php tp_e($cfg['admin_email']??''); ?>"></div>
-      <div class="adm-field"><label class="adm-label">Win Rate Display (%)</label><input class="adm-input" name="win_rate" type="number" min="0" max="100" value="<?php tp_e($cfg['win_rate']??'78'); ?>"></div>
-      <div class="adm-field"><label class="adm-label">Win Streak Counter</label><input class="adm-input" name="hot_streak" type="number" min="0" value="<?php tp_e($cfg['hot_streak']??'7'); ?>"></div>
+      <div class="adm-field"><label class="adm-label">Win rate and streak</label><div style="font-size:13px;color:var(--white4)">Counted from your marked results: <?php $wr = TipsterResults::winRate(); echo $wr === null ? 'no settled tips yet' : $wr.'% over 30 days'; ?>, <?php echo TipsterResults::streak(); ?> wins in a row.</div></div>
+      <div class="adm-field"><label class="adm-label">One-day free VIP for new members</label><select class="adm-select" name="trial_enabled"><option value="0">Off</option><option value="1" <?php echo ($cfg['trial_enabled']??'0')==='1'?'selected':''; ?>>On</option></select></div>
     </div>
-    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['site_name','currency','logo_url','admin_email','win_rate','hot_streak'])">Save Brand Settings</button>
+    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['site_name','currency','logo_url','admin_email','trial_enabled'])">Save Brand Settings</button>
   </div>
+
+  <!-- SCORES -->
+  <?php elseif ($tab==='scores'): $hasKey = TipsterFeed::configured(); ?>
+  <div class="adm-card">
+    <div class="adm-card-title" style="margin-bottom:8px">Live scores</div>
+    <p style="font-size:13px;color:var(--white4);margin-bottom:18px">Scores come from API-Football (api-football.com). Create your own account there and paste the key below. Tips posted with a picked match and market can then be marked won, lost or void for you.</p>
+    <div class="adm-field"><label class="adm-label">API key</label><input class="adm-input" name="feed_api_key" type="password" autocomplete="off" placeholder="<?php echo $hasKey ? 'Saved. Leave blank to keep it.' : 'Paste your key'; ?>"></div>
+    <div class="adm-field"><label class="adm-label">Mark results automatically</label><select class="adm-select" name="auto_results" style="max-width:220px"><option value="0">Off: I mark them myself</option><option value="1" <?php echo ($cfg['auto_results']??'0')==='1'?'selected':''; ?>>On</option></select>
+      <div style="font-size:12px;color:var(--white5);margin-top:6px">Needs a cPanel cron job that opens <code>/cron/run?key=…</code> every 15 minutes, with your cron key.<?php echo !empty($cfg['cron_last_run']) ? ' Last run: '.tp_h($cfg['cron_last_run']).' GMT.' : ' It has not run yet.'; ?></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['feed_api_key','auto_results'])">Save</button>
+      <button type="button" class="adm-btn adm-btn-ghost" data-feed="test">Test connection</button>
+      <button type="button" class="adm-btn adm-btn-ghost" data-feed="run">Check results now</button>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('[data-feed]').forEach(function(b){ b.addEventListener('click',function(){
+    var d=new FormData(), m=document.getElementById('adm-settings-msg'); d.append('_csrf',TP.csrf); b.disabled=true;
+    fetch(TP.apiBase+'/admin/feed/'+b.dataset.feed,{method:'POST',body:d}).then(function(r){return r.json();}).then(function(r){
+      b.disabled=false; m.className='adm-alert '+(r.success?'success':'error'); m.style.display='block'; m.textContent=r.message;
+    });
+  }); });
+  </script>
 
   <!-- PRICING -->
   <?php elseif ($tab==='pricing'): ?>
