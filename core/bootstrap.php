@@ -32,6 +32,7 @@ spl_autoload_register(function($class) {
             'TipsterDB'           => '/includes/db/DB.php',
             'TipsterMigrator'     => '/includes/db/Migrator.php',
             'TipsterAuth'         => '/includes/auth/Auth.php',
+            'TipsterAppApi'       => '/includes/api/AppApi.php',
             'TipsterPinGate'      => '/includes/auth/PinGate.php',
             'TipsterLicense'      => '/includes/license/License.php',
             'TipsterDomains'      => '/includes/license/Domains.php',

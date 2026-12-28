@@ -101,6 +101,13 @@ class TipsterApp {
         $R::add('POST', '/api/admin/modules/{action}',   ['TipsterAdmin','ajaxModules']);
         $R::add('POST', '/api/admin/support/{action}',   ['TipsterSupport','ajax']);
 
+        // Mobile app API (docs/APP-API.md). Signed in with a token header, not the web session.
+        $R::add('GET',  '/api/app/v1/feed',           ['TipsterAppApi','feed']);
+        $R::add('POST', '/api/app/v1/register',       ['TipsterAppApi','register']);
+        $R::add('POST', '/api/app/v1/login',          ['TipsterAppApi','login']);
+        $R::add('POST', '/api/app/v1/logout',         ['TipsterAppApi','logout']);
+        $R::add('POST', '/api/app/v1/delete-account', ['TipsterAppApi','deleteAccount']);
+
         // Payment webhooks / callbacks
         $R::add('POST', '/webhook/paystack',    ['TipsterPaystack','webhook']);
         $R::add('POST', '/webhook/flutterwave', ['TipsterFlutterwave','webhook']);
