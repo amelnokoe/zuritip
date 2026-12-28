@@ -114,6 +114,7 @@ class TipsterAppApi {
             'name'=>$username, 'username'=>$username, 'email'=>$email, 'password'=>password_hash($pass, PASSWORD_DEFAULT),
             'role'=>'member', 'status'=>'active', 'wallet'=>0, 'created_at'=>tp_now(),
         ]);
+        TipsterAccounts::newMember((int)$uid);
         try { TipsterMailer::sendWelcome($uid); } catch (\Throwable $e) {}
         self::signedIn(TipsterDB::row("SELECT * FROM `{$p}users` WHERE id=?", [$uid]));
     }
@@ -157,17 +158,8 @@ class TipsterAppApi {
         $key = 'delete:'.$user->id;
         if (TipsterAuth::tooManyAttempts($key)) self::fail('Too many failed attempts. Try again in 15 minutes.', 429);
         if (!password_verify($in['password'] ?? '', $user->password)) { TipsterAuth::recordAttempt($key); self::fail('Incorrect password.', 403); }
-        if ($user->role !== 'member') self::fail('Staff accounts can only be removed by the site administrator.', 403);
-        if ((float)$user->wallet > 0) self::fail('Your wallet still holds money. Please contact support before deleting your account.', 409);
-        $p = self::pfx();
-        $id = (int)$user->id;
-        TipsterDB::update("{$p}users", [
-            'name'=>'Deleted member', 'username'=>null, 'email'=>"deleted-{$id}@invalid.invalid", 'phone'=>null, 'google_id'=>null,
-            'password'=>password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), 'status'=>'deleted', 'vip_expiry'=>null,
-            'totp_secret'=>null, 'totp_enabled'=>0, 'totp_recovery'=>null, 'share_image'=>null, 'auth_epoch'=>(int)($user->auth_epoch ?? 0) + 1,
-        ], ['id'=>$id]);
-        TipsterDB::delete("{$p}sessions", ['user_id'=>$id]);
-        TipsterDB::audit('app.account_deleted', "user #{$id}");
+        if ($why = TipsterAccounts::deleteBlocker($user)) self::fail($why, $user->role !== 'member' ? 403 : 409);
+        TipsterAccounts::erase($user, 'app');
         tp_json(['success'=>true]);
     }
 

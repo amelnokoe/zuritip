@@ -295,8 +295,9 @@ document.querySelectorAll('.lock-cta').forEach(btn => {
 
 /* ── STAT COUNTERS ──────────────────────────────────── */
 setTimeout(() => {
-    counter(document.getElementById('tp-cnt-wr'),  parseInt(TP.winRate) || 78, '%');
-    counter(document.getElementById('tp-cnt-sk'),  parseInt(TP.streak) || 7, '');
+    const wr = document.getElementById('tp-cnt-wr');
+    if (TP.winRate === null) { if (wr) wr.textContent = '—'; } else counter(wr, parseInt(TP.winRate), '%');
+    counter(document.getElementById('tp-cnt-sk'),  parseInt(TP.streak) || 0, '');
     const te = document.getElementById('tp-cnt-tips');
     if (te) counter(te, parseInt(te.dataset.count || 0), '');
 }, 500);

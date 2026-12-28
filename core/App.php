@@ -61,6 +61,12 @@ class TipsterApp {
         $R::add('POST', '/api/account/share-image/remove', ['TipsterShare','ajaxRemove']);
         $R::add('GET', '/auth/google',          ['TipsterGoogle','start']);
         $R::add('GET', '/auth/google/callback', ['TipsterGoogle','callback']);
+        $R::add('GET', '/reset-password', $tpl('auth/reset.php'));
+        $R::add('GET', '/verify-email', function () { $ok = TipsterAccounts::verify((string)tp_get('token')); tp_redirect(tp_url(($ok ? 'account?email=confirmed' : 'account?email=expired'))); });
+        $R::add('POST', '/api/auth/forgot',   ['TipsterAccounts','ajaxForgot']);
+        $R::add('POST', '/api/auth/reset',    ['TipsterAccounts','ajaxReset']);
+        $R::add('POST', '/api/account/delete', ['TipsterAccounts','ajaxDelete']);
+        $R::add('POST', '/api/account/confirm-email', ['TipsterAccounts','ajaxResendConfirm']);
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing
@@ -89,6 +95,8 @@ class TipsterApp {
         $R::add('POST', '/api/admin/confirm-tx',    ['TipsterAdmin','ajaxConfirmTx']);
         $R::add('POST', '/api/admin/reject-tx',     ['TipsterAdmin','ajaxRejectTx']);
         $R::add('POST', '/api/admin/grant-vip',     ['TipsterAdmin','ajaxGrantVip']);
+        $R::add('POST', '/api/admin/revoke-vip',    ['TipsterAdmin','ajaxRevokeVip']);
+        $R::add('POST', '/api/admin/feed/{action}', ['TipsterAdmin','ajaxFeed']);
         $R::add('POST', '/api/admin/add-wallet',    ['TipsterAdmin','ajaxAddWallet']);
         $R::add('POST', '/api/admin/save-settings', ['TipsterAdmin','ajaxSaveSettings']);
         $R::add('POST', '/api/admin/delete-tip',    ['TipsterAdmin','ajaxDeleteTip']);

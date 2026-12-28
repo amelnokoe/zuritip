@@ -245,7 +245,7 @@ class TipsterAdmin {
         TipsterCSRF::verify();
         TipsterAuth::requirePerm('settings');
         $allowed = [
-            'site_name','logo_url','currency','win_rate','hot_streak',
+            'site_name','logo_url','currency','trial_enabled','auto_results','feed_api_key',
             'price_daily','price_weekly','price_monthly',
             'pm_paystack_enabled','paystack_public_key','paystack_secret_key',
             'pm_flutter_enabled','flutter_public_key','flutter_secret_key','flutter_webhook_secret',
@@ -262,7 +262,7 @@ class TipsterAdmin {
         ];
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
-                if ($key === 'google_client_secret' && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
+                if (in_array($key, ['google_client_secret','feed_api_key'], true) && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
                 if (is_string($_POST[$key])) TipsterDB::setSetting($key, trim($_POST[$key]));
             }
         }
@@ -319,6 +319,39 @@ class TipsterAdmin {
         tp_json(['success'=>true,'message'=>"VIP granted for {$days} days."]);
     }
 
+    public static function ajaxRevokeVip(): void {
+        TipsterCSRF::verify();
+        TipsterAuth::requirePerm('members');
+        $uid = intval($_POST['user_id'] ?? 0);
+        if (!$uid) tp_json(['success'=>false,'message'=>'Invalid user.']);
+        TipsterDB::update(TipsterConfig::get('db_prefix','tp_').'users', ['vip_expiry'=>null], ['id'=>$uid]);
+        TipsterDB::audit('vip.revoke', "user #{$uid}");
+        tp_json(['success'=>true,'message'=>'VIP removed.']);
+    }
+
+    /* ── AJAX: score feed ────────────────────────────── */
+    public static function ajaxFeed(array $params = []): void {
+        TipsterCSRF::verify();
+        $action = $params['action'] ?? '';
+        if ($action === 'fixtures') {
+            TipsterAuth::requirePerm('tips');
+            $date = tp_post('date');
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) tp_json(['success'=>false,'message'=>'Choose a date.']);
+            if (!TipsterFeed::configured()) tp_json(['success'=>false,'message'=>'Add the score provider key in Settings, Scores, first.']);
+            $list = TipsterFeed::byDate($date);
+            if ($list === null) tp_json(['success'=>false,'message'=>TipsterFeed::lastError()]);
+            $q = mb_strtolower(trim(tp_post('q')));
+            if ($q !== '') $list = array_filter($list, static fn($f) => str_contains(mb_strtolower($f['home'].' '.$f['away'].' '.$f['league'].' '.$f['country']), $q));
+            usort($list, static fn($x, $y) => $x['kickoff'] <=> $y['kickoff']);
+            $out = array_map(static fn($f) => ['id'=>$f['id'],'home'=>$f['home'],'away'=>$f['away'],'league'=>trim($f['country'].' '.$f['league']),'kickoff'=>date('Y-m-d\\TH:i', $f['kickoff'])], array_slice(array_values($list), 0, 60));
+            tp_json(['success'=>true,'fixtures'=>$out,'total'=>count($list)]);
+        }
+        TipsterAuth::requirePerm('settings');
+        if ($action === 'test') tp_json(TipsterFeed::test());
+        if ($action === 'run') { $msg = TipsterResults::run(); tp_json(['success'=>true,'message'=>TipsterFeed::lastError() ?: $msg]); }
+        tp_json(['success'=>false,'message'=>'Unknown action.'], 404);
+    }
+
     /* ── AJAX: Add wallet ────────────────────────────── */
     public static function ajaxAddWallet(): void {
         TipsterCSRF::verify();
@@ -340,7 +373,12 @@ class TipsterAdmin {
         $id = intval($_POST['id'] ?? 0);
         if (!$id) tp_json(['success'=>false,'message'=>'Invalid ID.']);
         $p = TipsterConfig::get('db_prefix','tp_');
+        $tip = TipsterDB::row("SELECT * FROM `{$p}tips` WHERE id=?", [$id]);
+        if (!$tip) tp_json(['success'=>false,'message'=>'Tip not found.']);
+        // Removing a tip after kickoff would change the public record.
+        if (TipsterTips::started($tip)) tp_json(['success'=>false,'message'=>'This match has kicked off, so the tip stays on record. Mark it void instead.']);
         TipsterDB::delete("{$p}tips",['id'=>$id]);
+        TipsterDB::audit('tip.delete', "tip #{$id} {$tip->home} vs {$tip->away}: {$tip->tip_val}");
         tp_json(['success'=>true,'message'=>'Tip deleted.']);
     }
 }

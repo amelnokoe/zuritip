@@ -25,6 +25,22 @@ if ($editId) {
         <?php echo TipsterCSRF::field(); ?>
         <?php if ($editTip): ?><input type="hidden" name="id" value="<?php echo $editTip->id; ?>"><?php endif; ?>
 
+        <div class="adm-section-title">Pick a match <span style="font-weight:400;color:var(--white5)">optional, football only; needed for automatic results</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <input class="adm-input" type="date" id="fx-date" value="<?php echo date('Y-m-d'); ?>" style="max-width:170px">
+          <input class="adm-input" id="fx-q" placeholder="Team, league or country" style="flex:1;min-width:180px">
+          <button type="button" class="adm-btn adm-btn-ghost" id="fx-find"><?php echo tp_icon('search', 14); ?> Find</button>
+        </div>
+        <div id="fx-list" style="max-height:240px;overflow:auto;margin-bottom:12px;font-size:13px"></div>
+        <input type="hidden" name="fixture_id" id="fx-id" value="<?php tp_e($editTip->fixture_id ?? ''); ?>">
+        <div class="adm-grid-3">
+          <div class="adm-field"><label class="adm-label">Market</label><select class="adm-select" name="market" id="fx-market"><option value="">Other (mark by hand)</option>
+            <?php foreach (TipsterResults::markets() as $k=>$m): ?><option value="<?php tp_e($k); ?>" <?php echo ($editTip->market ?? '')===$k?'selected':''; ?>><?php tp_e($m['label']); ?></option><?php endforeach; ?>
+          </select></div>
+          <div class="adm-field"><label class="adm-label">Pick</label><select class="adm-select" name="pick_side" id="fx-side" data-value="<?php tp_e($editTip->pick_side ?? ''); ?>"></select></div>
+          <div class="adm-field"><label class="adm-label">Line</label><input class="adm-input" name="line" id="fx-line" type="number" step="0.25" min="0" value="<?php tp_e($editTip->line ?? ''); ?>" placeholder="e.g. 2.5"></div>
+        </div>
+
         <div class="adm-section-title">Sport & Match Info</div>
         <div class="adm-grid-3">
           <div class="adm-field">
@@ -182,6 +198,45 @@ if ($editId) {
 </div>
 
 <script>
+(function(){
+  var markets = <?php echo json_encode(TipsterResults::markets()); ?>, $ = function(i){return document.getElementById(i);};
+  var market=$('fx-market'), side=$('fx-side'), line=$('fx-line'), list=$('fx-list'), tip=document.querySelector('[name=tip_val]');
+  function sides(){
+    var m=markets[market.value]; side.innerHTML='';
+    side.disabled=!m; line.disabled=!m||!m.line;
+    if(m) Object.keys(m.sides).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=m.sides[k]; if(k===side.dataset.value) o.selected=true; side.appendChild(o); });
+  }
+  function words(){
+    var m=markets[market.value]; if(!m) return;
+    tip.value = m.label+': '+(m.sides[side.value]||'')+(m.line && line.value!=='' ? ' '+parseFloat(line.value) : '');
+  }
+  sides();
+  market.addEventListener('change',function(){ side.dataset.value=''; sides(); words(); });
+  side.addEventListener('change',words); line.addEventListener('input',words);
+  // A different match typed by hand must not stay tied to the picked one.
+  ['canvas-home','canvas-away'].forEach(function(i){ $(i).addEventListener('input',function(){ $('fx-id').value=''; }); });
+  function find(){
+    var fd=new FormData(); fd.append('_csrf',TP.csrf); fd.append('date',$('fx-date').value); fd.append('q',$('fx-q').value);
+    list.textContent='Searching…';
+    fetch(TP.apiBase+'/admin/feed/fixtures',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(r){
+      list.textContent='';
+      if(!r.success){ list.textContent=r.message; return; }
+      if(!r.fixtures.length){ list.textContent='No matches found.'; return; }
+      r.fixtures.forEach(function(f){
+        var b=document.createElement('button'); b.type='button'; b.className='adm-btn adm-btn-ghost'; b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:4px';
+        b.textContent=f.kickoff.slice(11)+'  '+f.home+' v '+f.away+'  ('+f.league+')';
+        b.addEventListener('click',function(){
+          $('fx-id').value=f.id; $('canvas-home').value=f.home; $('canvas-away').value=f.away; $('canvas-sport').value='football';
+          document.querySelector('[name=kickoff]').value=f.kickoff; list.textContent='Picked: '+f.home+' v '+f.away;
+        });
+        list.appendChild(b);
+      });
+      if(r.total>r.fixtures.length){ var n=document.createElement('div'); n.textContent='Showing '+r.fixtures.length+' of '+r.total+'. Type a team or league to narrow the list.'; list.appendChild(n); }
+    }).catch(function(){ list.textContent='Search failed.'; });
+  }
+  $('fx-find').addEventListener('click',find);
+  $('fx-q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); find(); } });
+})();
 document.getElementById('adm-tip-form').addEventListener('submit', function(e) {
   e.preventDefault();
   const isEdit = !!<?php echo $editTip ? 'true' : 'false'; ?>;

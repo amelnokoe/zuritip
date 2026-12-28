@@ -22,6 +22,9 @@ try { $log[] = 'Expired sessions removed: '.TipsterDB::query("DELETE FROM `{$p}s
 try { TipsterDB::query("DELETE FROM `{$p}login_attempts` WHERE created_at < ?", [date('Y-m-d H:i:s', time()-86400)]); } catch (\Throwable $e) {}
 try { TipsterDB::query("DELETE FROM `{$p}audit_log` WHERE created_at < ?", [date('Y-m-d H:i:s', time()-86400*365)]); } catch (\Throwable $e) {}
 
+// Automatic results, only when the owner has switched it on
+if (TipsterDB::getSetting('auto_results','0') === '1') { try { $log[] = 'Results: '.TipsterResults::run(); } catch (\Throwable $e) { $log[] = 'Results error: '.$e->getMessage(); } }
+
 // 3. License re-validation (renews the signed token; weekly)
 try { $r = TipsterLicense::refresh(false); $log[] = 'License: '.$r['message']; } catch (\Throwable $e) { $log[] = 'License refresh error'; }
 

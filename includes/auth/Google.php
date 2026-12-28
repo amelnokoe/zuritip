@@ -80,6 +80,7 @@ class TipsterGoogle {
                 ]);
                 $user = TipsterDB::row("SELECT * FROM `{$p}users` WHERE id=?", [$uid]);
                 try { TipsterMailer::sendWelcome($uid); } catch (\Throwable $e) {}
+                TipsterAccounts::newMember((int)$uid);
             }
         }
         if ($user->status !== 'active') self::back('google_blocked');

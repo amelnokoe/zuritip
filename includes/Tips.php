@@ -48,6 +48,17 @@ class TipsterTips {
             'away_score'   => strlen($_POST['away_score']??'') ? intval($_POST['away_score']) : null,
         ];
 
+        // Picked from the match list: keep what is needed to mark it automatically.
+        $market = tp_post('market'); $side = tp_post('pick_side');
+        $line = strlen($_POST['line'] ?? '') ? round((float)$_POST['line'], 2) : null;
+        $fixture = intval($_POST['fixture_id'] ?? 0);
+        if (array_key_exists('market', $_POST)) {
+            $def = TipsterResults::markets()[$market] ?? null;
+            if ($def && (!isset($def['sides'][$side]) || ($def['line'] && $line === null))) tp_json(['success'=>false,'message'=>'Choose the pick and the line for this market.']);
+            $data += ['fixture_id'=>($def && $fixture) ? $fixture : null, 'market'=>$def ? $market : null, 'pick_side'=>$def ? $side : null, 'line'=>($def && $def['line']) ? $line : null];
+        }
+        foreach (['home_score','away_score'] as $k) if ($data[$k] !== null && ($data[$k] < 0 || $data[$k] > 999)) tp_json(['success'=>false,'message'=>'Scores must be between 0 and 999.']);
+
         // League
         $lgId = intval($_POST['league_id'] ?? 0);
         if ($lgId) {
@@ -58,7 +69,21 @@ class TipsterTips {
         if ($update) {
             $id = intval($_POST['id'] ?? 0);
             if (!$id) tp_json(['success'=>false,'message'=>'Tip ID required.']);
+            $old = TipsterDB::row("SELECT * FROM `{$p}tips` WHERE id=?", [$id]);
+            if (!$old) tp_json(['success'=>false,'message'=>'Tip not found.']);
+            if (self::started($old)) {
+                foreach (['home','away','sport','tip_val','odds','kickoff','access','is_banker','market','pick_side','line','fixture_id'] as $k) {
+                    if (!array_key_exists($k, $data)) continue;
+                    $same = in_array($k, ['odds','line'], true) ? (float)$old->$k === (float)$data[$k]
+                          : ($k === 'kickoff' ? substr((string)$old->$k, 0, 16) === substr((string)$data[$k], 0, 16) : (string)$old->$k === (string)$data[$k]);
+                    if (!$same) tp_json(['success'=>false,'message'=>'This match has kicked off, so the tip is locked. Only the result and score can change.']);
+                }
+            }
+            $changes = [];
+            foreach (['result','home_score','away_score'] as $k) if ((string)$old->$k !== (string)$data[$k]) $changes[] = "{$k}: ".($old->$k ?? '-').' > '.($data[$k] ?? '-');
+            if ((string)$old->result !== $data['result']) $data['settled_by'] = $data['result'] === 'pending' ? null : 'manual';
             TipsterDB::update("{$p}tips", $data, ['id'=>$id]);
+            if ($changes) TipsterDB::audit($old->result !== 'pending' ? 'tip.correction' : 'tip.result', "tip #{$id} ".implode(', ', $changes));
             tp_json(['success'=>true,'message'=>"Tip updated: {$home} vs {$away}",'id'=>$id]);
         } else {
             $data['published_at'] = tp_now();
@@ -68,6 +93,9 @@ class TipsterTips {
             tp_json(['success'=>true,'message'=>"Tip posted: {$home} vs {$away}",'id'=>$id]);
         }
     }
+
+    /** True once the match has kicked off: from then on the pick itself cannot change. */
+    public static function started(object $tip): bool { return $tip->kickoff && strtotime($tip->kickoff) <= time(); }
 
     /* ── Fetch tips ─────────────────────────────────── */
     public static function getToday(string $access = 'all', int $limit = 50): array {

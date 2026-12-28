@@ -36,6 +36,7 @@ $gBtn = function (string $label) { ?>
           <div class="tp-pass-row"><input class="pa-input" id="login-pass" type="password" placeholder="<?php tp_et('Your password'); ?>" required autocomplete="current-password"><button type="button" class="tp-pass-toggle" aria-label="<?php tp_et('Show password'); ?>"><?php echo tp_icon('eye', 18); ?></button></div>
         </div>
         <label class="pa-check"><input type="checkbox" id="login-rem"> <span><?php tp_et('Remember me'); ?></span></label>
+        <p style="text-align:right;margin:-4px 0 10px;font-size:13px"><a href="<?php echo tp_url('reset-password'); ?>"><?php tp_et('Forgot password?'); ?></a></p>
         <button type="submit" class="pa-btn" id="tp-login-btn"><?php tp_et('Log in'); ?></button>
         <div id="tp-login-msg" class="tp-alert" style="display:none"></div>
       </form>
