@@ -25,12 +25,13 @@
 .adm-content .adm-alert{margin-bottom:16px}
 .adm-table-wrap{overflow-x:auto}
 
-.adm-tabbar{display:flex;gap:6px;overflow-x:auto;position:sticky;top:56px;z-index:30;margin:0 0 18px;padding:10px 0;background:rgba(9,9,11,.94);backdrop-filter:blur(10px);scrollbar-width:none}
+.adm-tabbar{display:flex;gap:6px;overflow-x:auto;position:sticky;top:56px;z-index:30;margin:0 0 18px;padding:10px 0;scrollbar-width:none}
+.adm-tabbar.stuck{background:rgba(9,9,11,.94);backdrop-filter:blur(10px)}
 .adm-tabbar::-webkit-scrollbar{display:none}
 .adm-tabbar button{flex:none;min-height:36px;padding:8px 16px;border-radius:100px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:var(--white3);font:700 12.5px var(--font-body);cursor:pointer}
 .adm-tabbar button:hover{color:var(--white)}
 .adm-tabbar button.active{background:var(--golddim);border-color:var(--goldline);color:var(--gold)}
-.adm-sticky .adm-tabbar{position:static;padding-top:0;background:none;backdrop-filter:none}
+.adm-sticky .adm-tabbar{position:static;padding-top:0}
 
 .adm-find{max-width:320px;margin:0 0 12px}
 .adm-more{display:flex;margin:12px auto 0}

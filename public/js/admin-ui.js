@@ -36,6 +36,9 @@
     });
     var first = g.panels[0]; while (first.parentNode !== g.box) first = first.parentNode;
     g.box.insertBefore(bar, first);
+    // A backing only while the bar is stuck under the header, so content does not show through it.
+    var stuck = function () { bar.classList.toggle('stuck', window.scrollY > 0 && getComputedStyle(bar).position === 'sticky' && bar.getBoundingClientRect().top <= 57); };
+    window.addEventListener('scroll', stuck, { passive: true }); stuck();
     var wanted = decodeURIComponent((location.hash.match(/tab=([^&]+)/) || [])[1] || '');
     show(wanted || store.get(key) || g.names[0]);
     // A required field on a closed tab must not fail silently.
