@@ -10,6 +10,7 @@ site: no existing page, table or column changes.
 | `POST /login` | `login`, `password`, and `code` / `pin` if asked | `token`, `user` |
 | `POST /logout` | | |
 | `POST /delete-account` | `password` | |
+| `POST /web-link` | | A link that opens the pricing page signed in. Works once, for one minute. Staff get the plain page. |
 
 * Send the token in the `X-App-Token` header. Tokens last 60 days; only a keyed hash is stored, in the sessions table.
 * A VIP tip reaches a non-member as league, sport, time and result only, with `"locked": true`.

@@ -179,6 +179,46 @@ class TipsterAppApi {
         tp_json(['success'=>true]);
     }
 
+    /**
+     * A link that opens the pricing page already signed in, so a member does not log in twice to pay.
+     * It works once, for one minute. Staff get the plain page: an app sign-in lasts 60 days and must
+     * not turn into a way into the dashboard.
+     */
+    public static function webLink(): void {
+        $user = self::user();
+        if (!$user) self::fail('Please sign in again.', 401);
+        if (TipsterRoles::isRole((string)$user->role)) tp_json(['success'=>true, 'url'=>tp_url('pricing')]);
+        if (TipsterAuth::tooManyAttempts('web-link:'.$user->id)) self::fail('Too many requests. Please wait a few minutes.', 429);
+        TipsterAuth::recordAttempt('web-link:'.$user->id);
+        $nonce = bin2hex(random_bytes(32));
+        TipsterDB::insert(self::pfx().'sessions', [
+            'user_id'=>$user->id, 'token'=>self::hashLink($nonce), 'ip'=>tp_client_ip(), 'ua'=>'Naval Stakes app link',
+            'expires_at'=>date('Y-m-d H:i:s', time() + 60), 'created_at'=>tp_now(),
+        ]);
+        tp_json(['success'=>true, 'url'=>tp_url('app-login').'?t='.$nonce]);
+    }
+
+    /** The browser end of webLink(). It only ever leads to the pricing page. */
+    public static function openWebLink(): void {
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        $nonce = $_GET['t'] ?? '';
+        $p = self::pfx();
+        if (is_string($nonce) && preg_match('/^[a-f0-9]{64}$/', $nonce)) {
+            $hash = self::hashLink($nonce);
+            $row = TipsterDB::row("SELECT user_id FROM `{$p}sessions` WHERE token=? AND expires_at>?", [$hash, tp_now()]);
+            // Whoever deletes the row uses the link; a second opening finds nothing.
+            if ($row && TipsterDB::query("DELETE FROM `{$p}sessions` WHERE token=?", [$hash])->rowCount() === 1) {
+                $user = TipsterDB::row("SELECT * FROM `{$p}users` WHERE id=? AND status='active'", [$row->user_id]);
+                if ($user && !TipsterRoles::isRole((string)$user->role)) {
+                    session_regenerate_id(true);
+                    TipsterAuth::startSession($user);
+                }
+            }
+        }
+        tp_redirect(tp_url('pricing'));
+    }
+
     /** A tipster's share picture, sent by the app as base64. It is checked and redrawn before it is kept. */
     public static function shareImage(): void {
         $user = self::user();
@@ -237,6 +277,8 @@ class TipsterAppApi {
 
     /** Keyed hash, so an app token can never be replayed as the website's "remember me" cookie. */
     private static function hashToken(string $token): string { return hash_hmac('sha256', $token, 'tipster-app-token'); }
+
+    private static function hashLink(string $nonce): string { return hash_hmac('sha256', $nonce, 'tipster-web-link'); }
 
     private static function token(): string {
         $t = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';

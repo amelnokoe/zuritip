@@ -129,6 +129,8 @@ class TipsterApp {
         $R::add('POST', '/api/app/v1/2fa',            ['TipsterAppApi','twoFactor']);
         $R::add('POST', '/api/app/v1/share-image',    ['TipsterAppApi','shareImage']);
         $R::add('POST', '/api/app/v1/delete-account', ['TipsterAppApi','deleteAccount']);
+        $R::add('POST', '/api/app/v1/web-link',       ['TipsterAppApi','webLink']);
+        $R::add('GET',  '/app-login',                 ['TipsterAppApi','openWebLink']);
 
         // Payment webhooks / callbacks
         $R::add('POST', '/webhook/paystack',    ['TipsterPaystack','webhook']);
