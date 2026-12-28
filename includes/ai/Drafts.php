@@ -33,6 +33,9 @@ class TipsterDrafts {
             'banker'       => !empty($in['banker']) && $in['banker'] !== 'false',
             'booking_code' => self::text($in['booking_code'] ?? '', 120),
         ];
+        $market = self::text($in['market'] ?? '', 80);
+        $bare = static fn(string $v) => preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($v));
+        if ($market !== '' && $bare($market) !== '' && !str_contains($bare($t['tip']), $bare($market))) $t['tip'] = self::text($t['tip'] === '' ? $market : "$market: {$t['tip']}", 120);
         $errors = [];
         if ($t['home'] === '' || $t['away'] === '') $errors[] = 'both team names';
         if ($t['tip'] === '') $errors[] = 'the pick';
@@ -124,7 +127,7 @@ class TipsterDrafts {
     public static function admin(array $params = []): void {
         TipsterCSRF::verify();
         $action = $params['action'] ?? '';
-        TipsterAuth::requirePerm(in_array($action, ['key','revoke','mode'], true) ? 'settings' : 'tips');
+        TipsterAuth::requirePerm(in_array($action, ['key','revoke','mode','apply','undo'], true) ? 'settings' : 'tips');
         $uid = (int)TipsterAccess::uid();
         $say = static fn(bool $ok, string $m, array $more = []) => tp_json(['success'=>$ok, 'message'=>$m] + $more);
         if ($action === 'read') {
@@ -152,6 +155,7 @@ class TipsterDrafts {
         if ($action === 'discard') { $ok = self::discard((int)($_POST['id'] ?? 0)); $say($ok, $ok ? 'Draft removed.' : 'That draft is not open.'); }
         if ($action === 'key') { $key = TipsterMcp::newKey($uid); $say(true, 'New key made. Copy it now: it is not shown again.', ['key'=>$key]); }
         if ($action === 'revoke') { TipsterMcp::revoke(); $say(true, 'Disconnected. The old key no longer works.'); }
+        if ($action === 'apply' || $action === 'undo') { [$ok, $m] = TipsterMcpTools::$action((int)($_POST['id'] ?? 0), TipsterAuth::currentUser()); $say($ok, $m); }
         if ($action === 'mode') { TipsterDB::setSetting('mcp_publish', ($_POST['mode'] ?? '') === 'admin' ? 'admin' : 'chat'); $say(true, 'Saved.'); }
         $say(false, 'Unknown action.');
     }

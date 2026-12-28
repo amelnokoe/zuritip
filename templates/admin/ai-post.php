@@ -5,7 +5,10 @@ $drafts = TipsterDrafts::open();
 $url = tp_url('mcp');
 $adminOnly = TipsterDB::getSetting('mcp_publish','chat') === 'admin';
 $used = (string)TipsterDB::getSetting('mcp_last_used','');
+$signed = TipsterMcpAuth::signedIn();
+$changes = TipsterMcpTools::recent();
 $steps = [
+  'ChatGPT (sign-in, no key)' => "1. On a computer open chatgpt.com, then Settings > Apps & connectors, and turn on developer mode under Advanced.\n2. Press Create. Name: Naval Stakes. URL: $url\n3. Authentication: OAuth. Save, sign in to Naval Stakes and press Allow.\n4. In a new chat add Naval Stakes from the + menu.",
   'Claude: phone, desktop or claude.ai' => "1. Open claude.ai in a browser, then Settings > Connectors > Add custom connector.\n2. Name: Naval Stakes\n3. URL: $url\n4. Sign-in method: API key. Send as: Authorization: Bearer. Paste the key.\n5. Save. In a new chat turn Naval Stakes on. It then works in the phone app too, where you can speak to it.",
   'Claude Code' => "claude mcp add --transport http naval-stakes $url --header \"Authorization: Bearer YOUR_KEY\"",
   'Codex' => "Add to ~/.codex/config.toml:\n\n[mcp_servers.naval_stakes]\nurl = \"$url\"\nhttp_headers = { \"Authorization\" = \"Bearer YOUR_KEY\" }",
@@ -47,13 +50,13 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   <?php if ($owner): ?>
   <div class="adm-card" data-panel="Connect an assistant">
     <div class="adm-card-title" style="margin-bottom:6px">Connect your own AI assistant</div>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Speak or send a photo to your assistant, check what it reads back, say yes, and it is posted. It can only see recent tips and add new ones. <?php echo TipsterMcp::connected() ? 'A key is active'.($used ? ', last used '.tp_h($used) : ', not used yet').'.' : 'No key yet.'; ?></p>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Speak or send a photo to your assistant, check what it reads back, say yes, and it is posted. It can post tips, answer questions about your numbers, and change basic site details, the logo and pages. It shows every change before making it. <?php echo TipsterMcp::connected() ? 'A key is active'.($used ? ', last used '.tp_h($used) : ', not used yet').'.' : 'No key yet.'; ?><?php if ($signed) echo ' Signed in: '.tp_h(implode(', ', $signed)).'.'; ?></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <button type="button" class="adm-btn adm-btn-gold" data-key><?php echo TipsterMcp::connected()?'Make a new key':'Make a key'; ?></button>
-      <?php if (TipsterMcp::connected()): ?><button type="button" class="adm-btn adm-btn-ghost" data-revoke>Disconnect</button><?php endif; ?>
+      <?php if (TipsterMcp::connected() || $signed): ?><button type="button" class="adm-btn adm-btn-ghost" data-revoke>Disconnect</button><?php endif; ?>
     </div>
     <div id="dr-key" style="display:none;margin-bottom:14px"><p style="margin:0 0 6px;font-size:13px">Your key, shown only now. Treat it like a password.</p><div style="display:flex;gap:8px"><input class="adm-input" readonly aria-label="Your new key"><button type="button" class="adm-btn adm-btn-ghost" data-copy="key">Copy</button></div><p style="margin:6px 0 0;font-size:12px;color:var(--white4)">It is already filled into the steps below until you leave this page.</p></div>
-    <div class="adm-field"><label class="adm-label" for="dr-mode">Who can press publish</label><select class="adm-input" id="dr-mode"><option value="chat">The assistant, after I say yes in the chat</option><option value="admin" <?php echo $adminOnly?'selected':''; ?>>Only me, here in the admin</option></select></div>
+    <div class="adm-field"><label class="adm-label" for="dr-mode">Who can press publish</label><select class="adm-input" id="dr-mode"><option value="chat">The assistant, after I say yes in the chat (tips and changes)</option><option value="admin" <?php echo $adminOnly?'selected':''; ?>>Only me, here in the admin</option></select></div>
     <?php foreach ($steps as $name => $text): ?>
     <div style="border-top:1px solid rgba(255,255,255,.07);padding:12px 0">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px"><?php tp_e($name); ?></b><button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-copy="step">Copy</button></div>
@@ -63,8 +66,18 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
     <div style="border-top:1px solid rgba(255,255,255,.07);padding:12px 0 0">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">First message to send it</b><button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-copy="step">Copy</button></div>
       <pre style="margin:0;white-space:pre-wrap;font-size:12px;color:var(--white2)"><?php tp_e($say); ?></pre>
-      <p style="margin:10px 0 0;font-size:12px;color:var(--white4)">ChatGPT's app cannot use a key like this; use one of the assistants above.</p>
     </div>
+  </div>
+  <div class="adm-card" data-panel="Changes">
+    <div class="adm-card-title" style="margin-bottom:6px">Changes by your assistant</div>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Site details, logo and pages it has prepared or changed. Undo puts them back.</p>
+    <?php if (!$changes): ?><p style="margin:0;font-size:13px;color:var(--white4)">None yet.</p><?php endif; ?>
+    <?php foreach ($changes as $c): ?>
+    <div style="border-top:1px solid rgba(255,255,255,.07);padding:12px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between">
+      <details style="min-width:0;flex:1"><summary style="cursor:pointer;font-size:13px"><?php tp_e(mb_substr(strtok($c->summary, "\n"), 0, 110)); ?> <span class="adm-badge<?php echo $c->status==='proposed'?' adm-badge-gold':''; ?>"><?php echo ['proposed'=>'Not applied','applied'=>'Applied','undone'=>'Undone'][$c->status] ?? ''; ?></span></summary><pre style="margin:8px 0 0;white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--white3)"><?php tp_e($c->summary); ?></pre></details>
+      <?php if ($c->status !== 'undone'): ?><button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-change="<?php echo $c->status==='proposed'?'apply':'undo'; ?>" data-id="<?php echo (int)$c->id; ?>"><?php echo $c->status==='proposed'?'Apply':'Undo'; ?></button><?php endif; ?>
+    </div>
+    <?php endforeach; ?>
   </div>
   <?php endif; ?>
 </div>
@@ -107,6 +120,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
     f.querySelectorAll('[data-drop]').forEach(function(b){ b.addEventListener('click', function(){ b.closest('[data-row]').remove(); }); });
     f.querySelector('[data-discard]').addEventListener('click', function(){ if (confirm('Delete this draft?')) send('discard', form({ id: f.dataset.draft }), reload); });
   });
+  document.querySelectorAll('[data-change]').forEach(function(b){ b.addEventListener('click', function(){ if (confirm(b.textContent + ' this change?')) send(b.dataset.change, form({ id: b.dataset.id }), reload, b); }); });
   var key = document.querySelector('[data-key]');
   if (key) {
     key.addEventListener('click', function(){

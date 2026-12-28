@@ -69,6 +69,13 @@ class TipsterApp {
         $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);
         $R::add('POST', '/api/ai/chat',              ['TipsterAiApi','webChat']);
         $R::add('ANY',  '/mcp',                      ['TipsterMcp','handle']);
+        $R::add('GET',  '/.well-known/oauth-protected-resource/mcp',   ['TipsterMcpAuth','resource']);
+        $R::add('GET',  '/.well-known/oauth-authorization-server/mcp', ['TipsterMcpAuth','server']);
+        $R::add('GET',  '/.well-known/openid-configuration/mcp',       ['TipsterMcpAuth','server']);
+        $R::add('GET',  '/mcp/.well-known/openid-configuration',       ['TipsterMcpAuth','server']);
+        $R::add('POST', '/mcp/register',             ['TipsterMcpAuth','register']);
+        $R::add('ANY',  '/mcp/authorize',            ['TipsterMcpAuth','authorize']);
+        $R::add('POST', '/mcp/token',                ['TipsterMcpAuth','token']);
         $R::add('POST', '/api/admin/drafts/{action}', ['TipsterDrafts','admin']);
         $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
         $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);

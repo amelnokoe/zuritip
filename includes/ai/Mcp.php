@@ -3,8 +3,8 @@ if (!defined('TIPSTER_ROOT')) exit;
 
 /**
  * Connection for the owner's AI assistant (Model Context Protocol over HTTPS, at /mcp).
- * One secret key, stored only as a hash. It can read recent tips and add new ones through
- * a draft and a confirmation. It cannot reach members, payments, settings or edit what is live.
+ * A secret key (stored only as a hash) or a sign-in (TipsterMcpAuth). Posting tips and the extra
+ * tools (TipsterMcpTools) all go through a preview and a confirmation.
  */
 class TipsterMcp {
     const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
@@ -17,7 +17,7 @@ class TipsterMcp {
         TipsterDB::audit('mcp.key_created');
         return $key;
     }
-    public static function revoke(): void { TipsterDB::setSetting('mcp_key_hash', ''); TipsterDB::audit('mcp.key_revoked'); }
+    public static function revoke(): void { TipsterDB::setSetting('mcp_key_hash', ''); TipsterMcpAuth::revokeAll(); TipsterDB::audit('mcp.key_revoked'); }
     public static function connected(): bool { return TipsterDB::getSetting('mcp_key_hash','') !== ''; }
 
     private static function send(int $code, ?array $body = null): void {
@@ -37,8 +37,9 @@ class TipsterMcp {
     /** The account the key acts for, if the key is right and that account may still post tips. */
     private static function owner(): ?object {
         $hash = (string)TipsterDB::getSetting('mcp_key_hash',''); $key = self::bearer();
-        if ($hash === '' || $key === '' || !hash_equals($hash, hash('sha256', $key))) return null;
-        $u = TipsterDB::row("SELECT * FROM `".TipsterAi::p()."users` WHERE id=?", [(int)TipsterDB::getSetting('mcp_owner','0')]);
+        if ($key === '') return null;
+        if ($hash !== '' && hash_equals($hash, hash('sha256', $key))) $u = TipsterDB::row("SELECT * FROM `".TipsterAi::p()."users` WHERE id=?", [(int)TipsterDB::getSetting('mcp_owner','0')]);
+        else $u = TipsterMcpAuth::user($key);
         return $u && ($u->status ?? 'active') === 'active' && TipsterRoles::can((string)$u->role, 'tips') ? $u : null;
     }
 
@@ -52,10 +53,10 @@ class TipsterMcp {
         $user = self::owner();
         if (!$user) {
             if (self::bearer() !== '') TipsterAuth::recordAttempt($guard);
-            header('WWW-Authenticate: Bearer realm="Naval Stakes"');
+            header('WWW-Authenticate: Bearer resource_metadata="'.TipsterMcpAuth::resourceUrl().'", scope="admin"');
             self::send(401, ['error'=>'A valid Naval Stakes key is needed.']);
         }
-        $raw = (string)file_get_contents('php://input', false, null, 0, 200000);
+        $raw = (string)file_get_contents('php://input', false, null, 0, 3000000);
         $m = json_decode($raw, true);
         if (!is_array($m) || !isset($m['method']) || !is_string($m['method'])) self::error(null, -32700, 'Send one JSON-RPC message.', 400);
         $id = $m['id'] ?? null; $method = $m['method']; $params = (array)($m['params'] ?? []);
@@ -68,12 +69,12 @@ class TipsterMcp {
         if ($method === 'initialize') {
             $v = (string)($params['protocolVersion'] ?? '');
             $ok(['protocolVersion'=>in_array($v, self::VERSIONS, true) ? $v : '2025-06-18', 'capabilities'=>['tools'=>new stdClass], 'serverInfo'=>['name'=>'naval-stakes', 'title'=>'Naval Stakes', 'version'=>'1.0'],
-                 'instructions'=>'Use these tools to add the tipster\'s picks to Naval Stakes. Always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT.']);
+                 'instructions'=>'Use these tools to run Naval Stakes: post picks, answer questions about the numbers, and make basic changes to site details, logo and pages. Changes: propose, show, apply only after a clear yes. For picks, always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT.']);
         }
         if ($method === 'ping') $ok([]);
-        if ($method === 'tools/list') $ok(['tools'=>self::tools()]);
+        if ($method === 'tools/list') $ok(['tools'=>array_merge(self::tools(), TipsterMcpTools::tools($user))]);
         if ($method === 'tools/call') {
-            [$text, $failed] = self::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user);
+            [$text, $failed] = TipsterMcpTools::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user) ?? self::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user);
             $ok(['content'=>[['type'=>'text', 'text'=>$text]], 'isError'=>$failed]);
         }
         self::error($id, -32601, 'Method not found.');
@@ -84,7 +85,7 @@ class TipsterMcp {
         $s = static fn(string $d) => ['type'=>'string', 'description'=>$d];
         $tip = $obj([
             'sport'=>['type'=>'string', 'enum'=>['football','basketball']], 'home'=>$s('Home team'), 'away'=>$s('Away team'), 'league'=>$s('League or competition, if known'),
-            'tip'=>$s('The pick, for example "Porto to win" or "Over 2.5 goals"'), 'odds'=>['type'=>'number', 'description'=>'Decimal odds exactly as the person gave them'],
+            'market'=>$s('The heading the pick sits under, for example "1st Half Fouls Over/Under", when there is one'), 'tip'=>$s('The pick, for example "Porto to win" or "Over 2.5 goals"'), 'odds'=>['type'=>'number', 'description'=>'Decimal odds exactly as the person gave them'],
             'kickoff'=>$s('YYYY-MM-DD HH:MM in GMT'), 'access'=>['type'=>'string', 'enum'=>['free','vip'], 'description'=>'vip is for paying members only'],
             'stake'=>['type'=>'string', 'enum'=>['low','medium','high']], 'confidence'=>['type'=>'integer', 'minimum'=>0, 'maximum'=>100], 'banker'=>['type'=>'boolean'], 'booking_code'=>$s('Bet slip booking code, if given'),
         ], ['home','away','tip','odds','kickoff','access']);

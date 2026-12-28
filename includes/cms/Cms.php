@@ -117,6 +117,12 @@ class TipsterCms {
         return $dup ? null : $slug;
     }
 
+    /** Saves a page from a list of fields, by the same rules as the editor. */
+    public static function saveFrom(array $fields): array {
+        $keep = $_POST; $_POST = array_map('strval', $fields);
+        try { return self::save(); } finally { $_POST = $keep; }
+    }
+
     private static function save(): array {
         $id = (int)tp_post('id'); $T = self::t('cms_pages');
         $type = tp_post('type') === 'post' ? 'post' : 'page';
