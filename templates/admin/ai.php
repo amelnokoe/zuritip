@@ -30,7 +30,7 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
   </div>
 
   <?php if ($owner): ?>
-  <form class="adm-card" data-save data-panel="Setup|Limits" style="margin-bottom:18px">
+  <form class="adm-card" data-save data-panel="Setup|Limits|About" style="margin-bottom:18px">
     <div data-panel="Setup">
     <div class="adm-card-title" style="margin-bottom:12px">Switch and provider</div>
     <div class="adm-grid-2">
@@ -60,6 +60,11 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
       <?php $num('ai_gen_limit', 5, 'VIP generations'); $per('ai_gen_period'); ?><div></div>
       <?php $num('ai_chat_limit', 20, 'VIP chat messages'); $per('ai_chat_period'); ?>
     </div>
+    </div>
+    <div data-panel="About">
+    <div class="adm-card-title" style="margin-bottom:12px">About NavalStakes</div>
+    <p style="color:var(--white4);font-size:12px;margin:0 0 12px">Naval AI gives this answer when someone asks about NavalStakes. Clear the box and save to go back to the standard text.</p>
+    <div class="adm-field"><textarea class="adm-textarea" name="ai_about" rows="20" maxlength="3000" aria-label="About NavalStakes"><?php tp_e(TipsterAiEngine::about()); ?></textarea></div>
     </div>
     <div class="adm-savebar">
       <button type="submit" class="adm-btn adm-btn-gold">Save</button>
