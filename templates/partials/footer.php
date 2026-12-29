@@ -10,7 +10,7 @@ $__social = array_filter((array)($__m['links'] ?? []), static fn($v) => is_strin
     <div class="ft-brand">
       <a href="<?php echo tp_url(); ?>"><?php if ($__logo = tp_logo_url()): ?><img src="<?php tp_e($__logo); ?>" alt="<?php tp_e($__site); ?>" width="132" height="44"><?php else: ?><strong><?php tp_e($__site); ?></strong><?php endif; ?></a>
       <p><?php tp_et('Football and basketball predictions, analysis and VIP tips.'); ?></p>
-      <?php if ($__social): ?><div class="ft-social"><?php foreach ($__social as $k => $v): ?><a href="<?php tp_e($v); ?>" target="_blank" rel="noopener"><?php echo tp_icon($k === 'telegram' ? 'send' : 'external-link', 15); ?> <?php tp_e($k === 'x' ? 'X' : ucfirst($k)); ?></a><?php endforeach; ?></div><?php endif; ?>
+      <?php if ($__social): ?><div class="ft-social"><?php foreach ($__social as $k => $v): ?><a href="<?php tp_e($v); ?>" target="_blank" rel="noopener"<?php if ($k === 'x'): ?> aria-label="X"<?php endif; ?>><?php echo tp_icon(['telegram'=>'send','x'=>'x-social','twitter'=>'x-social'][$k] ?? 'external-link', 15); ?><?php if ($k !== 'x'): ?> <?php tp_e(ucfirst($k)); endif; ?></a><?php endforeach; ?></div><?php endif; ?>
     </div>
     <nav class="ft-col" aria-label="Explore">
       <h2><?php tp_et('Explore'); ?></h2>
