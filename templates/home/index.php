@@ -43,7 +43,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <h1><?php tp_et('WIN'); ?><br><span class="outline"><?php tp_et('MORE.'); ?></span><br><?php tp_et('BET SMART.'); ?></h1>
   <p class="tp-hero-sub">Expert predictions from professional analysts. Real-time odds, VIP banker tips &amp; confidence ratings across 60+ leagues worldwide.</p>
   <div class="tp-hero-actions">
-    <a href="<?php echo tp_url('tips'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('zap', 17); ?> <?php tp_et('Today\'s Tips'); ?></a>
+    <a href="<?php echo tp_url('tips'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('calendar', 17); ?> <?php tp_et('Today\'s Tips'); ?></a>
     <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-outline tp-btn-lg"><?php tp_et('View VIP Plans'); ?> →</a>
   </div>
 </section>

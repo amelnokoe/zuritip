@@ -91,7 +91,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;color:var(--white);margin-bottom:6px"><?php tp_et('UNLOCK VIP ACCESS'); ?></div>
       <div style="font-size:13px;color:var(--white4)">Banker tips, confidence ratings &amp; expert predictions.</div>
     </div>
-    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap', 15); ?> <?php tp_et('View Plans'); ?> →</a>
+    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('crown', 15); ?> <?php tp_et('View Plans'); ?> →</a>
   </div>
   <?php endif; ?>
 

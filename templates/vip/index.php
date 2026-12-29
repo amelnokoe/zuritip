@@ -28,7 +28,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="color:var(--gold);margin-bottom:20px"><?php echo tp_icon('lock', 56); ?></div>
       <h2 style="font-family:var(--font-display);font-size:42px;letter-spacing:2px;color:var(--white);margin-bottom:12px"><?php tp_et('VIP TIPS ARE LOCKED'); ?></h2>
       <p style="color:var(--white4);font-size:15px;max-width:480px;margin:0 auto 32px;line-height:1.7"><?php tp_et('Unlock banker tips, confidence ratings, stake levels and expert VIP predictions for today.'); ?></p>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('zap', 17); ?> <?php tp_et('Unlock VIP Access'); ?> →</a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('crown', 17); ?> <?php tp_et('Unlock VIP Access'); ?> →</a>
       <p style="color:var(--white5);font-size:12px;margin-top:16px"><?php tp_et('No wallet?'); ?> <a href="<?php echo tp_url('topup'); ?>" style="color:var(--gold)"><?php tp_et('Top up here'); ?> →</a></p>
     </div>
   </div>

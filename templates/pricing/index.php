@@ -44,7 +44,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <?php else: ?>
         <button class="tp-btn tp-btn-gold tp-subscribe" style="width:100%;justify-content:center"
           data-plan="<?php tp_e($pl['id']); ?>" data-price="<?php tp_e($pl['price']); ?>" data-name="<?php tp_e($pl['name']); ?>">
-          <?php echo tp_icon('zap', 15); ?> Subscribe — <?php tp_e($sym.$pl['price']); ?>
+          <?php echo tp_icon('crown', 15); ?> Subscribe — <?php tp_e($sym.$pl['price']); ?>
         </button>
         <?php endif; ?>
       <?php else: ?>

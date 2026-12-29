@@ -20,7 +20,7 @@ class TipsterPayment {
         $mode = self::mode();
         $all = [
             'paystack'    => ['id'=>'paystack',    'label'=>'Paystack',     'icon'=>'credit-card', 'color'=>'#00c3f7', 'enabled'=>true],
-            'flutterwave' => ['id'=>'flutterwave', 'label'=>'Flutterwave',  'icon'=>'zap',         'color'=>'#f5a623', 'enabled'=>self::on('pm_flutter_enabled')],
+            'flutterwave' => ['id'=>'flutterwave', 'label'=>'Flutterwave',  'icon'=>'credit-card', 'color'=>'#f5a623', 'enabled'=>self::on('pm_flutter_enabled')],
             'momo'        => ['id'=>'momo',        'label'=>'MTN MoMo',     'icon'=>'smartphone',  'color'=>'#f59e0b', 'enabled'=>self::on('pm_momo_enabled'), 'number'=>TipsterDB::getSetting('pm_momo_number',''), 'name'=>TipsterDB::getSetting('pm_momo_name','')],
             'airtel'      => ['id'=>'airtel',      'label'=>'Airtel Money', 'icon'=>'radio',       'color'=>'#ef4444', 'enabled'=>self::on('pm_airtel_enabled'), 'number'=>TipsterDB::getSetting('pm_airtel_number',''), 'name'=>TipsterDB::getSetting('pm_airtel_name','')],
             'chipper'     => ['id'=>'chipper',     'label'=>'Chipper Cash', 'icon'=>'send',        'color'=>'#7c3aed', 'enabled'=>self::on('pm_chipper_enabled'), 'number'=>TipsterDB::getSetting('pm_chipper_number',''), 'name'=>TipsterDB::getSetting('pm_chipper_name',''), 'steps'=>(string)(TipsterDB::getSetting('pm_chipper_steps','') ?: self::STEPS_CHIPPER)],

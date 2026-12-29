@@ -99,7 +99,7 @@
     $fw_enabled = !empty($cfg['pm_flutter_enabled']); ?>
     <div class="adm-card" data-panel="Paystack &amp; Flutterwave">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title"><?php echo tp_icon('zap', 15); ?> Flutterwave</div>
+        <div class="adm-card-title"><?php echo tp_icon('credit-card', 15); ?> Flutterwave</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_flutter_enabled" value="1" <?php echo $fw_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
       </div>
       <div class="adm-grid-2">

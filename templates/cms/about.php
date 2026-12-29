@@ -18,7 +18,7 @@ $__icon  = static function (string $t): string {
     <h1><?php tp_e($row->title); ?></h1>
     <div class="ab-lead"><?php echo $__md($__lead); ?></div>
     <div class="ab-actions">
-      <a class="tp-btn tp-btn-gold" href="<?php echo tp_url('tips'); ?>"><?php echo tp_icon('zap',15); ?> <?php tp_et('Today\'s Tips'); ?></a>
+      <a class="tp-btn tp-btn-gold" href="<?php echo tp_url('tips'); ?>"><?php echo tp_icon('calendar',15); ?> <?php tp_et('Today\'s Tips'); ?></a>
       <a class="tp-btn ab-ghost" href="<?php echo tp_url('pricing'); ?>"><?php tp_et('View VIP Plans'); ?> <?php echo tp_icon('arrow-right',15); ?></a>
     </div>
   </header>

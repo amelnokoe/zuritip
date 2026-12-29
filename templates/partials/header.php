@@ -103,7 +103,7 @@ $_lic       = TipsterLicense::current();
       <a href="#" class="tp-btn tp-btn-outline tp-btn-sm tp-logout"><?php tp_et('Logout'); ?></a>
     <?php else: ?>
       <a href="<?php echo tp_url('auth?tab=login'); ?>" class="tp-btn tp-btn-outline tp-btn-sm"><?php tp_et('Login'); ?></a>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-sm"><?php echo tp_icon('zap',15); ?> <?php tp_et('Get VIP'); ?></a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-sm"><?php echo tp_icon('crown',15); ?> <?php tp_et('Get VIP'); ?></a>
     <?php endif; ?>
     <?php echo TipsterI18n::switcher('tp-lang--top'); ?>
     <button class="tp-burger" type="button" aria-label="Open menu" aria-expanded="false" data-tp-menu><?php echo tp_icon('menu',22); ?></button>
@@ -147,7 +147,7 @@ $_lic       = TipsterLicense::current();
     <?php if ($_user): ?>
       <a href="#" class="tp-btn tp-btn-outline tp-logout"><?php echo tp_icon('log-out',17); ?> <?php tp_et('Logout'); ?></a>
     <?php else: ?>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap',17); ?> <?php tp_et('Get VIP'); ?></a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('crown',17); ?> <?php tp_et('Get VIP'); ?></a>
       <a href="<?php echo tp_url('auth?tab=login'); ?>" class="tp-btn tp-btn-outline"><?php echo tp_icon('log-in',17); ?> <?php tp_et('Login / Register'); ?></a>
     <?php endif; ?>
   </div>
