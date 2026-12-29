@@ -19,12 +19,22 @@
   var log = el('div', 'nc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
   panel.append(head, log);
 
-  /* Text only, except that source addresses become short links. */
+  /* Text only, except that addresses become short links named after the page. */
+  var PAGES = { '': 'Home', tips: 'Today’s tips', 'vip-tips': 'VIP tips', pricing: 'VIP plans', topup: 'Add money', auth: 'Sign in', 'reset-password': 'Reset password',
+    account: 'My account', ai: 'AI picks', contact: 'Contact us', about: 'About', terms: 'Terms', privacy: 'Privacy Policy', 'responsible-gambling': 'Responsible gambling' };
+  function label(url) {
+    try {
+      var u = new URL(url), host = u.hostname.replace(/^www\./, ''), path = u.pathname.replace(/^\/|\/$/g, '');
+      if (host === 't.me') return 'Telegram';
+      if (host === 'x.com') return 'X';
+      return (host === location.hostname.replace(/^www\./, '') && PAGES[path]) || host;
+    } catch (e) { return url; }
+  }
   function write(m, text) {
     m.textContent = '';
-    text.split(/(https?:\/\/[^\s]+)/).forEach(function (part, i) {
-      if (!(i % 2)) { m.append(part); return; }
-      var a = link(part.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], part, 'nc-src'); a.target = '_blank'; a.rel = 'noopener nofollow'; m.append(a);
+    text.split(/(https?:\/\/[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'"*])/).forEach(function (part, i) {
+      if (!(i % 2)) { m.append(part.replace(/\*\*/g, '')); return; }
+      var a = link(label(part), part, 'nc-src'); if (a.hostname !== location.hostname) { a.target = '_blank'; a.rel = 'noopener nofollow'; } m.append(a);
     });
   }
   function say(role, text) { var m = el('div', 'nc-msg nc-msg--' + role); write(m, text); log.append(m); log.scrollTop = log.scrollHeight; return m; }
