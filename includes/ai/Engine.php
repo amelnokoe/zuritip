@@ -54,6 +54,8 @@ TEXT;
         ];
         $terms = TipsterCms::bySlug('terms');
         if ($terms && TipsterCms::isLive($terms)) $lines[] = 'Terms and Conditions, published at '.tp_url('terms').'. Answer questions about refunds, age, accounts and rules from them:'."\n".mb_substr((string)$terms->body, 0, 12000);
+        $privacy = TipsterCms::bySlug('privacy');
+        if ($privacy && TipsterCms::isLive($privacy)) $lines[] = 'Privacy Policy, published at '.tp_url('privacy').'. Answer questions about personal data and cookies from it:'."\n".mb_substr((string)$privacy->body, 0, 12000);
         $more = trim((string)TipsterDB::getSetting('ai_facts', ''));
         return implode("\n", $lines).($more !== '' ? "\n".$more : '');
     }

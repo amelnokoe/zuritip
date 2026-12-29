@@ -51,7 +51,7 @@ class TipsterCms {
         ];
         if (!$tp_page['image']) unset($tp_page['image']);
         if (!$tp_page['canonical']) unset($tp_page['canonical']);
-        require TIPSTER_ROOT.'/templates/cms/page.php';
+        require TIPSTER_ROOT.'/templates/cms/'.($kind === 'page' && $row->slug === 'about' ? 'about' : 'page').'.php';
     }
 
     public static function blogIndex(): void {
