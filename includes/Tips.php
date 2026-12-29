@@ -99,25 +99,32 @@ class TipsterTips {
     }
 
     /**
-     * One page of public tips. A page only ever holds tips posted on one day (newest day first),
-     * so new tips never mix with old ones and no tip ever drops off the site.
+     * One page of public tips. Page 1 is only the newest post; every older post moves back a page.
+     * A post is the tips sharing a booking code (same posting day); tips without a code belong
+     * together when posted within 15 minutes of each other. No tip ever drops off the site.
      */
-    public static function slips(array $filters, int $page, int $size = 10): array {
+    public static function slips(array $filters, int $page, int $size = 30): array {
         $p = TipsterConfig::get('db_prefix','tp_');
         $conds = ['1=1']; $args = [];
         foreach (['access', 'sport'] as $k) if (!empty($filters[$k])) { $conds[] = "$k=?"; $args[] = $filters[$k]; }
         $where = implode(' AND ', $conds);
-        $days = TipsterDB::rows("SELECT DATE(published_at) d, COUNT(*) c FROM `{$p}tips` WHERE $where GROUP BY DATE(published_at) ORDER BY d DESC", $args);
-        $total = 0; foreach ($days as $day) $total += (int)ceil($day->c / $size);
-        $page = max(1, min($page, max(1, $total))); $tips = []; $seen = 0;
-        foreach ($days as $day) {
-            $n = (int)ceil($day->c / $size);
-            if ($page <= $seen + $n) {
-                $offset = ($page - $seen - 1) * $size;
-                $tips = TipsterDB::rows("SELECT * FROM `{$p}tips` WHERE $where AND DATE(published_at)=? ORDER BY kickoff ASC, id ASC LIMIT $size OFFSET $offset", array_merge($args, [$day->d]));
-                break;
-            }
-            $seen += $n;
+        $rows = TipsterDB::rows("SELECT id, booking_code, published_at FROM `{$p}tips` WHERE $where ORDER BY published_at DESC, id DESC", $args);
+        $posts = []; $loose = 0; $last = 0;
+        foreach ($rows as $r) {
+            $code = strtoupper(trim((string)$r->booking_code));
+            $at = (int)strtotime((string)$r->published_at);
+            if ($code !== '') $key = 'c|'.$code.'|'.substr((string)$r->published_at, 0, 10);
+            else { if (!$loose || $last - $at > 900) $loose++; $last = $at; $key = 'n|'.$loose; }
+            $posts[$key][] = (int)$r->id;
+        }
+        $pages = [];
+        foreach ($posts as $ids) foreach (array_chunk($ids, $size) as $chunk) $pages[] = $chunk;
+        $total = count($pages);
+        $page = max(1, min($page, max(1, $total))); $tips = [];
+        if ($total) {
+            $ids = $pages[$page - 1];
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            $tips = TipsterDB::rows("SELECT * FROM `{$p}tips` WHERE id IN ($marks) ORDER BY kickoff ASC, id ASC", $ids);
         }
         return ['tips'=>$tips, 'page'=>$page, 'total'=>$total, 'label'=>$total - $page + 1];
     }
