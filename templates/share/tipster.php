@@ -3,7 +3,7 @@ if (!defined('TIPSTER_ROOT')) exit;
 $p = TipsterConfig::get('db_prefix','tp_');
 $poster = ctype_digit((string)($tipsterId ?? '')) ? TipsterShare::poster((int)$tipsterId) : null;
 if (!$poster) { http_response_code(404); require TIPSTER_ROOT.'/templates/404/index.php'; return; }
-$site = TipsterDB::getSetting('site_name','Zuri Tip');
+$site = TipsterDB::getSetting('site_name','Naval Stakes');
 $tips = TipsterDB::rows("SELECT * FROM `{$p}tips` WHERE posted_by=? ORDER BY published_at DESC LIMIT 20", [(int)$poster->id]);
 $tp_page = array_merge([
     'title'       => $poster->name.' — Tips on '.$site,

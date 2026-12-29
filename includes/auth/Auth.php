@@ -59,7 +59,7 @@ class TipsterAuth {
         session_regenerate_id(true);
         self::startSession($user);
         try { TipsterMailer::sendWelcome($uid); } catch (\Throwable $e) {}
-        tp_json(['success'=>true,'message'=>'Account created! Welcome.','redirect'=>tp_url('account')]);
+        tp_json(['success'=>true,'message'=>'Account created! Welcome.','redirect'=>tp_url('account?welcome=1')]);
     }
 
     /* ── Login (username OR email) ────────────────────── */

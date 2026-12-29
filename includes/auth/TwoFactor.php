@@ -23,7 +23,7 @@ class TipsterTwoFactor {
         return null;
     }
     public static function uri(string $secret, string $account): string {
-        $issuer = TipsterDB::getSetting('site_name', 'Zuri Tip');
+        $issuer = TipsterDB::getSetting('site_name', 'Naval Stakes');
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$account).'?secret='.$secret.'&issuer='.rawurlencode($issuer).'&algorithm=SHA1&digits=6&period=30';
     }
 
@@ -49,6 +49,27 @@ class TipsterTwoFactor {
         $list = json_decode((string)$u->totp_recovery, true) ?: []; $h = self::rhash($input);
         foreach ($list as $i => $x) if (hash_equals($x, $h)) { unset($list[$i]); TipsterDB::update($T, ['totp_recovery'=>json_encode(array_values($list))], ['id'=>$u->id]); TipsterDB::audit('2fa.recovery_used', "user #{$u->id}"); return true; }
         return false;
+    }
+
+    /* ── Setup from the app, which has no web session ─── */
+    /** Keeps the new key, switched off, until a code from it proves the phone has it. */
+    public static function start(object $u): array {
+        $s = self::newSecret();
+        TipsterDB::update(self::pfx().'users', ['totp_secret'=>self::seal($s), 'totp_enabled'=>0], ['id'=>$u->id]);
+        return ['secret'=>trim(chunk_split($s, 4, ' ')), 'uri'=>self::uri($s, $u->email)];
+    }
+    /** Switches it on and returns the recovery codes, or null when the code is wrong. */
+    public static function confirm(object $u, string $input): ?array {
+        $secret = self::open((string)$u->totp_secret);
+        if ($secret === null || self::match($secret, $input, 0) === null) return null;
+        $codes = self::makeRecovery();
+        TipsterDB::update(self::pfx().'users', ['totp_enabled'=>1, 'totp_last'=>intdiv(time(), 30), 'totp_recovery'=>json_encode(array_map([self::class,'rhash'], $codes))], ['id'=>$u->id]);
+        TipsterDB::audit('2fa.enable', "user #{$u->id}");
+        return $codes;
+    }
+    public static function turnOff(object $u): void {
+        TipsterDB::update(self::pfx().'users', ['totp_secret'=>null, 'totp_enabled'=>0, 'totp_recovery'=>null], ['id'=>$u->id]);
+        TipsterDB::audit('2fa.disable', "user #{$u->id}");
     }
 
     /* ── Login step 2 ────────────────────────────────── */

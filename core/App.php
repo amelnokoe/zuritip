@@ -61,6 +61,27 @@ class TipsterApp {
         $R::add('POST', '/api/account/share-image/remove', ['TipsterShare','ajaxRemove']);
         $R::add('GET', '/auth/google',          ['TipsterGoogle','start']);
         $R::add('GET', '/auth/google/callback', ['TipsterGoogle','callback']);
+        $R::add('GET', '/reset-password', $tpl('auth/reset.php'));
+        $R::add('POST', '/api/auth/forgot', ['TipsterPasswordReset','ajaxForgot']);
+        $R::add('POST', '/api/auth/reset',  ['TipsterPasswordReset','ajaxReset']);
+        $R::add('POST', '/api/contact', ['TipsterContact','ajaxSend']);
+        $R::add('POST', '/api/admin/page-switch', ['TipsterPages','ajaxToggle']);
+        $R::add('GET',  '/ai',                       $tpl('ai/index.php'));
+        $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);
+        $R::add('POST', '/api/ai/chat',              ['TipsterAiApi','webChat']);
+        $R::add('ANY',  '/mcp',                      ['TipsterMcp','handle']);
+        $R::add('GET',  '/.well-known/oauth-protected-resource/mcp',   ['TipsterMcpAuth','resource']);
+        $R::add('GET',  '/.well-known/oauth-authorization-server/mcp', ['TipsterMcpAuth','server']);
+        $R::add('GET',  '/.well-known/openid-configuration/mcp',       ['TipsterMcpAuth','server']);
+        $R::add('GET',  '/mcp/.well-known/openid-configuration',       ['TipsterMcpAuth','server']);
+        $R::add('POST', '/mcp/register',             ['TipsterMcpAuth','register']);
+        $R::add('ANY',  '/mcp/authorize',            ['TipsterMcpAuth','authorize']);
+        $R::add('POST', '/mcp/token',                ['TipsterMcpAuth','token']);
+        $R::add('POST', '/api/admin/drafts/{action}', ['TipsterDrafts','admin']);
+        $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
+        $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);
+        $R::add('POST', '/api/app/v1/ai/generate',   ['TipsterAiApi','generate']);
+        $R::add('POST', '/api/app/v1/ai/chat',       ['TipsterAiApi','chat']);
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing
@@ -100,6 +121,17 @@ class TipsterApp {
         $R::add('POST', '/api/admin/logo',               ['TipsterAdmin','ajaxLogo']);
         $R::add('POST', '/api/admin/modules/{action}',   ['TipsterAdmin','ajaxModules']);
         $R::add('POST', '/api/admin/support/{action}',   ['TipsterSupport','ajax']);
+
+        // Mobile app API (docs/APP-API.md). Signed in with a token header, not the web session.
+        $R::add('GET',  '/api/app/v1/feed',           ['TipsterAppApi','feed']);
+        $R::add('POST', '/api/app/v1/register',       ['TipsterAppApi','register']);
+        $R::add('POST', '/api/app/v1/login',          ['TipsterAppApi','login']);
+        $R::add('POST', '/api/app/v1/logout',         ['TipsterAppApi','logout']);
+        $R::add('POST', '/api/app/v1/2fa',            ['TipsterAppApi','twoFactor']);
+        $R::add('POST', '/api/app/v1/share-image',    ['TipsterAppApi','shareImage']);
+        $R::add('POST', '/api/app/v1/delete-account', ['TipsterAppApi','deleteAccount']);
+        $R::add('POST', '/api/app/v1/web-link',       ['TipsterAppApi','webLink']);
+        $R::add('GET',  '/app-login',                 ['TipsterAppApi','openWebLink']);
 
         // Payment webhooks / callbacks
         $R::add('POST', '/webhook/paystack',    ['TipsterPaystack','webhook']);

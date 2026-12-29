@@ -4,7 +4,17 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+
+# Always use https on the live domain (the certificate covers navalstakes.com, not www)
+RewriteCond %{HTTP_HOST} ^(www\.)?navalstakes\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://navalstakes.com%{REQUEST_URI} [R=308,L]
 # NOTE: no RewriteBase on purpose — per-directory rewriting resolves relative to this folder.
+
+# Pass the Authorization header to PHP (the AI connection at /mcp signs in with it)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
 # Never serve internals directly
 RewriteRule ^(config|storage|includes|core|vendor|templates|installer|addons|modules)(/|$) - [F,L]

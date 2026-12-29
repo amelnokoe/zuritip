@@ -116,10 +116,10 @@ class TipsterBackup {
     /* ── Restore ────────────────────────────────────── */
     public static function restoreDb(string $name): array {
         $path = self::path($name); if (!$path) return ['success'=>false,'message'=>'Backup not found.'];
-        $m = self::manifest($path); if (!$m) return ['success'=>false,'message'=>'Not a valid Zuri Tip backup.'];
+        $m = self::manifest($path); if (!$m) return ['success'=>false,'message'=>'Not a valid Naval Stakes backup.'];
         if (($m['type'] ?? '') === 'code') return ['success'=>false,'message'=>'This is a code snapshot; it has no database.'];
         if (($m['prefix'] ?? '') !== self::pfx()) return ['success'=>false,'message'=>'This backup uses table prefix “'.($m['prefix'] ?? '?').'”, but this install uses “'.self::pfx().'”. Restore refused to avoid mixing data.'];
-        if ((int)($m['db_version'] ?? 0) > TipsterMigrator::LATEST) return ['success'=>false,'message'=>'This backup comes from a newer version of Zuri Tip than the code installed. Update the code first.'];
+        if ((int)($m['db_version'] ?? 0) > TipsterMigrator::LATEST) return ['success'=>false,'message'=>'This backup comes from a newer version of Naval Stakes than the code installed. Update the code first.'];
         $z = new ZipArchive(); if ($z->open($path) !== true) return ['success'=>false,'message'=>'Cannot open the backup.'];
         $in = $z->getStream('dump.sql'); if (!$in) { $z->close(); return ['success'=>false,'message'=>'dump.sql missing in the backup.']; }
 

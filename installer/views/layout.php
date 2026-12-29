@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Zuri Tip — Setup</title>
+<title>Naval Stakes — Setup</title>
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/fonts.css'); ?>">
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/glass.css'); ?>">
 <style>
@@ -54,7 +54,7 @@ details{margin:6px 0 16px}summary{cursor:pointer;font-size:13px;color:var(--whit
 <body>
 <div class="wz">
   <div class="wz-header">
-    <div class="wz-logo"><span><?php echo tp_icon('target', 22); ?></span> Zuri Tip</div>
+    <div class="wz-logo"><img src="public/icons/naval-logo.png" alt="Naval Stakes" style="height:64px;width:auto"></div>
     <div class="wz-subtitle">Setup wizard · <?php echo $envName === 'xampp' ? 'XAMPP / localhost detected' : ($envName === 'cpanel' ? 'cPanel / shared hosting detected' : 'Web server detected'); ?></div>
   </div>
 
@@ -71,7 +71,7 @@ details{margin:6px 0 16px}summary{cursor:pointer;font-size:13px;color:var(--whit
     <?php require TIPSTER_ROOT.'/installer/views/'.($step === 5 ? 'done' : 'step'.$step).'.php'; ?>
   </div>
 
-  <div class="wz-foot">Zuri Tip v<?php echo TIPSTER_VER; ?> · <?php tp_e(tp_brand()); ?></div>
+  <div class="wz-foot">Naval Stakes v<?php echo TIPSTER_VER; ?> · <?php tp_e(tp_brand()); ?></div>
 </div>
 </body>
 </html>

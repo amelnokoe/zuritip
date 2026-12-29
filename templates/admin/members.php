@@ -3,7 +3,7 @@
 <div class="adm-content">
   <div class="adm-page-title">Members</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-    <?php foreach(['vip'=>'⭐ VIP Only','all'=>'All Members'] as $k=>$v): ?>
+    <?php foreach(['vip'=>'VIP Only','all'=>'All Members'] as $k=>$v): ?>
     <a href="?filter=<?php tp_e($k); ?>" class="adm-btn <?php echo ($filter??'vip')===$k?'adm-btn-gold':'adm-btn-ghost'; ?>"><?php tp_e($v); ?></a>
     <?php endforeach; ?>
   </div>
@@ -20,15 +20,15 @@
         <td style="color:var(--gold);font-weight:700"><?php tp_e(TipsterAccess::symbol().number_format($u->wallet,2)); ?></td>
         <td>
           <?php if ($isActive): ?>
-          <span class="adm-badge adm-badge-gold">⭐ <?php echo htmlspecialchars(date('d/m/Y',strtotime($u->vip_expiry))); ?></span>
+          <span class="adm-badge adm-badge-gold"><?php echo tp_icon('star', 11); ?> <?php echo htmlspecialchars(date('d/m/Y',strtotime($u->vip_expiry))); ?></span>
           <?php else: ?>
           <span class="adm-badge adm-badge-gray">Free</span>
           <?php endif; ?>
         </td>
         <td style="font-size:11px;color:var(--white4)"><?php echo htmlspecialchars(date('d/m/Y',strtotime($u->created_at))); ?></td>
         <td style="white-space:nowrap">
-          <button class="adm-btn adm-btn-sm adm-btn-gold" onclick="grantVip(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')">⭐ Grant VIP</button>
-          <button class="adm-btn adm-btn-sm adm-btn-ghost" onclick="addWallet(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')">💳 Add Funds</button>
+          <button class="adm-btn adm-btn-sm adm-btn-gold" onclick="grantVip(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')"><?php echo tp_icon('star', 14); ?> Grant VIP</button>
+          <button class="adm-btn adm-btn-sm adm-btn-ghost" onclick="addWallet(<?php echo $u->id; ?>,'<?php tp_e(addslashes($u->name)); ?>')"><?php echo tp_icon('wallet', 14); ?> Add Funds</button>
         </td>
       </tr>
       <?php endforeach; ?>

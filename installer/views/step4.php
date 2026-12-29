@@ -19,6 +19,6 @@
     <div class="wz-field" style="margin-top:12px"><label class="wz-label">License API URL</label><input class="wz-input" name="zynkara_api" placeholder="<?php tp_e(TipsterLicense::defaultApi()); ?>"></div>
     <div class="wz-field"><label class="wz-label">Server public key (base64)</label><input class="wz-input" name="zynkara_public_key" placeholder="leave empty to use the built-in key" style="font-family:var(--font-mono);font-size:12px"></div>
   </details>
-  <button type="submit" class="wz-btn">Install Zuri Tip</button>
+  <button type="submit" class="wz-btn">Install Naval Stakes</button>
   <a class="wz-btn wz-btn-outline" href="<?php echo tp_url('install/3'); ?>">Back</a>
 </form>

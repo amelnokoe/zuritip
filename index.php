@@ -6,7 +6,7 @@
  */
 if (version_compare(PHP_VERSION, '8.0.0', '<')) {
     http_response_code(500);
-    exit('Zuri Tip requires PHP 8.0 or newer. Your server runs PHP '.PHP_VERSION.'.');
+    exit('Naval Stakes requires PHP 8.0 or newer. Your server runs PHP '.PHP_VERSION.'.');
 }
 
 define('TIPSTER_ROOT',    __DIR__);

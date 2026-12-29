@@ -60,8 +60,8 @@ class TipsterAccess {
     public static function plans(): array {
         return [
             'daily'   => ['id'=>'daily',  'name'=>'Daily VIP',  'price'=>floatval(TipsterDB::getSetting('price_daily',5)),   'days'=>1,  'icon'=>'sun',   'features'=>['All VIP tips 24h','Confidence ratings','Stake levels','Banker tips']],
-            'weekly'  => ['id'=>'weekly', 'name'=>'Weekly VIP', 'price'=>floatval(TipsterDB::getSetting('price_weekly',25)),  'days'=>7,  'icon'=>'star',  'popular'=>true,'features'=>['All VIP tips 7 days','Confidence ratings','Stake levels','Banker tips','Priority alerts']],
-            'monthly' => ['id'=>'monthly','name'=>'Monthly VIP','price'=>floatval(TipsterDB::getSetting('price_monthly',75)), 'days'=>30, 'icon'=>'gem',   'features'=>['All VIP tips 30 days','Confidence ratings','Stake levels','Banker tips','WhatsApp alerts','Priority support']],
+            'weekly'  => ['id'=>'weekly', 'name'=>'Weekly VIP', 'price'=>floatval(TipsterDB::getSetting('price_weekly',25)),  'days'=>7,  'icon'=>'calendar',  'popular'=>true,'features'=>['All VIP tips 7 days','Confidence ratings','Stake levels','Banker tips','Priority alerts']],
+            'monthly' => ['id'=>'monthly','name'=>'Monthly VIP','price'=>floatval(TipsterDB::getSetting('price_monthly',75)), 'days'=>30, 'icon'=>'crown',   'features'=>['All VIP tips 30 days','Confidence ratings','Stake levels','Banker tips','WhatsApp alerts','Priority support']],
         ];
     }
 

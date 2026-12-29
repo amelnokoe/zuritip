@@ -23,8 +23,8 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
       <?php if ($revisions): ?><div class="adm-card" style="margin-top:16px"><div class="adm-card-title" style="margin-bottom:10px">Earlier versions</div>
         <?php foreach ($revisions as $rv): ?><div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px"><span><?php tp_e($rv->created_at); ?> — <?php tp_e($rv->title); ?></span><button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-restore="<?php echo (int)$rv->id; ?>">Restore</button></div><?php endforeach; ?></div><?php endif; ?>
     </div>
-    <div>
-      <div class="adm-card">
+    <div class="adm-sticky" data-tabs>
+      <div class="adm-card" data-panel="Publish">
         <div class="adm-card-title" style="margin-bottom:12px">Publish</div>
         <div class="adm-field"><label class="adm-label">Status</label><select class="adm-select" name="status"><option value="draft" <?php echo $v('status','draft')==='draft'?'selected':''; ?>>Draft</option><option value="published" <?php echo $v('status')==='published'?'selected':''; ?>>Published</option></select></div>
         <div class="adm-field"><label class="adm-label">Publish at (optional — future date schedules it)</label><input class="adm-input" type="datetime-local" name="published_at" value="<?php echo $v('published_at') ? date('Y-m-d\TH:i', strtotime($v('published_at'))) : ''; ?>"></div>
@@ -35,8 +35,9 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="adm-btn adm-btn-gold" id="cms-save"><?php echo tp_icon('check',14); ?> Save</button>
           <?php if ($row): ?><a class="adm-btn adm-btn-ghost" target="_blank" rel="noopener" href="<?php echo tp_url(($isPost?'blog/':'').$row->slug); ?>">View</a><button type="button" class="adm-btn adm-btn-red" id="cms-del"><?php echo tp_icon('trash-2',14); ?></button><?php endif; ?></div>
       </div>
-      <div class="adm-card" style="margin-top:16px">
+      <div class="adm-card" data-panel="SEO">
         <div class="adm-card-title" style="margin-bottom:12px">Search &amp; sharing (SEO)</div>
+        <button type="button" class="adm-btn adm-btn-gold" style="width:100%;margin-bottom:14px" onclick="document.getElementById('cms-save').click()">Save page</button>
         <div class="adm-field"><label class="adm-label">Focus keyword</label><input class="adm-input" name="focus_keyword" maxlength="120" value="<?php tp_e($v('focus_keyword')); ?>" placeholder="e.g. football betting tips"></div>
         <div id="seo-serp" style="padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:12px;font-family:arial,sans-serif"><div id="serp-t" style="color:#8ab4f8;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="serp-u" style="color:#34a853;font-size:12px"></div><div id="serp-d" style="color:#bdc1c6;font-size:13px"></div></div>
         <div class="adm-field"><label class="adm-label">SEO title</label><input class="adm-input" name="seo_title" maxlength="120" value="<?php tp_e($v('seo_title')); ?>" placeholder="defaults to the title"></div>
@@ -45,7 +46,7 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
         <div class="adm-field"><label class="adm-label">Social image URL</label><input class="adm-input" name="og_image" value="<?php tp_e($v('og_image')); ?>" placeholder="/uploads/cms/…"></div>
         <label class="cms-chk"><input type="checkbox" name="noindex" value="1" <?php echo $v('noindex')?'checked':''; ?>> Hide from search engines and the sitemap</label>
       </div>
-      <div class="adm-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">SEO analysis</div><span id="seo-score" class="adm-badge adm-badge-gray">—</span></div><div id="seo-checks" style="font-size:12px;color:var(--white3)">Analysing…</div>
+      <div class="adm-card" data-panel="SEO" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">SEO analysis</div><span id="seo-score" class="adm-badge adm-badge-gray">—</span></div><div id="seo-checks" style="font-size:12px;color:var(--white3)">Analysing…</div>
       </div>
     </div>
   </form>
@@ -64,7 +65,7 @@ $v = fn($k,$d='') => $row ? ($row->$k ?? $d) : $d; $isPost = $type === 'post'; ?
     call('save',fd,function(r){ show(r); if(r.success && !f.elements.id.value){ location.href=TP.base+'/admin/cms-edit?id='+r.id; } }); };
   var del=document.getElementById('cms-del'); if(del) del.onclick=function(){ if(!confirm('Delete this permanently?')) return; var fd=new FormData(); fd.append('id',f.elements.id.value); call('delete',fd,function(r){ if(r.success) location.href=TP.base+'/admin/cms'; else show(r); }); };
   function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
-  var anT=null; function analyse(){ var fd=new FormData(f); fd.delete('files'); call('seo-analyze',fd,function(r){ if(!r.success) return; var b=document.getElementById('seo-score'); b.textContent=r.score+'/100'; b.className='adm-badge '+(r.grade==='good'?'adm-badge-green':(r.grade==='ok'?'adm-badge-gold':'adm-badge-red')); document.getElementById('seo-checks').innerHTML=r.checks.map(function(c){ return '<div style="padding:4px 0;border-top:1px solid rgba(255,255,255,.05)"><span style="color:'+(c.status==='ok'?'#4ade80':(c.status==='warn'?'#f5a623':'#f87171'))+'">'+(c.status==='ok'?'●':(c.status==='warn'?'▲':'✖'))+'</span> <b>'+esc(c.label)+'</b><div style="color:var(--white4)">'+esc(c.detail)+'</div></div>'; }).join(''); }); }
+  var anT=null; function analyse(){ var fd=new FormData(f); fd.delete('files'); call('seo-analyze',fd,function(r){ if(!r.success) return; var b=document.getElementById('seo-score'); b.textContent=r.score+'/100'; b.className='adm-badge '+(r.grade==='good'?'adm-badge-green':(r.grade==='ok'?'adm-badge-gold':'adm-badge-red')); document.getElementById('seo-checks').innerHTML=r.checks.map(function(c){ return '<div style="padding:4px 0;border-top:1px solid rgba(255,255,255,.05)"><span style="color:'+(c.status==='ok'?'#4ade80':(c.status==='warn'?'#f5a623':'#f87171'))+'">'+'<svg class="tp-i" width="14" height="14"><use href="<?php echo tp_url('public/icons/sprite.svg'); ?>#'+(c.status==='ok'?'circle-check':(c.status==='warn'?'alert-triangle':'circle-x'))+'"/></svg>'+'</span> <b>'+esc(c.label)+'</b><div style="color:var(--white4)">'+esc(c.detail)+'</div></div>'; }).join(''); }); }
   function serp(){ var t=(f.elements.seo_title.value||f.elements.title.value||'Page title'), d=f.elements.seo_description.value||'Add a meta description…'; document.getElementById('serp-t').textContent=t.slice(0,60)+(t.length>60?'…':''); document.getElementById('serp-d').textContent=d.slice(0,160)+(d.length>160?'…':''); document.getElementById('serp-u').textContent=location.host+'/'+((f.elements.slug&&f.elements.slug.value)||'…'); }
   ['title','slug','body','seo_title','seo_description','focus_keyword'].forEach(function(n){ var el=f.elements[n]; if(el) el.addEventListener('input',function(){ serp(); clearTimeout(anT); anT=setTimeout(analyse,700); }); }); serp(); analyse();
   var pv=document.getElementById('cms-prev'), pb=document.getElementById('cms-prev-btn');

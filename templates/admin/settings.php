@@ -3,7 +3,7 @@
 <div class="adm-content">
   <div class="adm-page-title">Settings</div>
   <div class="adm-tabs">
-    <?php foreach(['brand'=>'🎨 Brand','pricing'=>'💰 Pricing','payments'=>'💳 Payments','signin'=>'🔐 Sign-in','email'=>'📧 Email','email-tpl'=>'✉️ Email Templates'] as $k=>$v): ?>
+    <?php foreach(['brand'=>tp_icon('tag',14).' Brand','pricing'=>tp_icon('coins',14).' Pricing','payments'=>tp_icon('credit-card',14).' Payments','signin'=>tp_icon('key-round',14).' Sign-in','email'=>tp_icon('mail',14).' Email','email-tpl'=>tp_icon('mail',14).' Email Templates'] as $k=>$v): ?>
     <a href="?tab=<?php tp_e($k); ?>" class="adm-tab <?php echo ($tab??'brand')===$k?'active':''; ?>"><?php echo $v; ?></a>
     <?php endforeach; ?>
   </div>
@@ -14,7 +14,7 @@
   <div class="adm-card">
     <div class="adm-card-title" style="margin-bottom:20px">Brand & Identity</div>
     <div class="adm-grid-2">
-      <div class="adm-field"><label class="adm-label">Site Name</label><input class="adm-input" name="site_name" value="<?php tp_e($cfg['site_name']??'Zuri Tip'); ?>"></div>
+      <div class="adm-field"><label class="adm-label">Site Name</label><input class="adm-input" name="site_name" value="<?php tp_e($cfg['site_name']??'Naval Stakes'); ?>"></div>
       <div class="adm-field"><label class="adm-label">Currency</label>
         <select class="adm-select" name="currency">
           <?php foreach(['GHS'=>'GHS — Ghana Cedi','NGN'=>'NGN — Nigerian Naira','KES'=>'KES — Kenya Shilling','ZAR'=>'ZAR — South African Rand','USDT'=>'USDT — Crypto','USD'=>'USD — US Dollar'] as $k=>$v): ?>
@@ -68,25 +68,38 @@
   <?php elseif ($tab==='payments'): ?>
   <div style="display:flex;flex-direction:column;gap:18px">
 
-    <?php // Paystack
-    $ps_enabled = !empty($cfg['pm_paystack_enabled']); ?>
-    <div class="adm-card">
+    <?php // How members pay
+    $ready = TipsterPayment::paystackReady(); $mode = TipsterPayment::mode(); ?>
+    <div class="adm-card" data-panel="How members pay">
+      <div class="adm-card-title" style="margin-bottom:8px">How members pay</div>
+      <p style="color:var(--white4);font-size:12px;margin:0 0 12px">This applies to the website and the app. Manual means members send the money themselves and you confirm it under Transactions.<?php if (!$ready): ?> <b>Paystack stays off until its secret key is saved below.</b><?php endif; ?></p>
+      <div class="adm-field"><select class="adm-input" name="pay_mode" aria-label="How members pay" style="max-width:320px">
+        <option value="manual" <?php echo $mode==='manual'?'selected':''; ?>>Manual only</option>
+        <option value="paystack" <?php echo $mode==='paystack'?'selected':''; ?> <?php echo $ready?'':'disabled'; ?>>Paystack only</option>
+        <option value="both" <?php echo $mode==='both'?'selected':''; ?> <?php echo $ready?'':'disabled'; ?>>Both: Paystack and manual</option>
+      </select></div>
+      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['pay_mode'])">Save</button>
+    </div>
+
+    <?php // Paystack ?>
+    <div class="adm-card" data-panel="Paystack &amp; Flutterwave">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title">💳 Paystack</div>
-        <label class="adm-toggle"><input type="checkbox" name="pm_paystack_enabled" value="1" <?php echo $ps_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
+        <div class="adm-card-title"><?php echo tp_icon('credit-card', 15); ?> Paystack</div>
+        <span class="adm-badge <?php echo $ready?'adm-badge-green':'adm-badge-gray'; ?>"><?php echo $ready?'Key saved':'No key yet'; ?></span>
       </div>
       <div class="adm-grid-2">
         <div class="adm-field"><label class="adm-label">Public Key</label><input class="adm-input" name="paystack_public_key" value="<?php tp_e($cfg['paystack_public_key']??''); ?>" placeholder="pk_live_..."></div>
-        <div class="adm-field"><label class="adm-label">Secret Key</label><input class="adm-input" name="paystack_secret_key" type="password" value="<?php tp_e($cfg['paystack_secret_key']??''); ?>" placeholder="sk_live_..."></div>
+        <div class="adm-field"><label class="adm-label">Secret Key</label><input class="adm-input" name="paystack_secret_key" type="password" autocomplete="off" value="<?php tp_e($cfg['paystack_secret_key']??''); ?>" placeholder="sk_live_..."></div>
       </div>
-      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['pm_paystack_enabled','paystack_public_key','paystack_secret_key'])">Save Paystack</button>
+      <p style="color:var(--white4);font-size:12px;margin:0 0 12px">In Paystack, under Settings, API Keys &amp; Webhooks, set the webhook URL to <code style="user-select:all"><?php tp_e(tp_url('webhook/paystack')); ?></code></p>
+      <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['paystack_public_key','paystack_secret_key']); setTimeout(function(){location.reload()},1500)">Save Paystack keys</button>
     </div>
 
     <?php // Flutterwave
     $fw_enabled = !empty($cfg['pm_flutter_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Paystack &amp; Flutterwave">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title">🦋 Flutterwave</div>
+        <div class="adm-card-title"><?php echo tp_icon('credit-card', 15); ?> Flutterwave</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_flutter_enabled" value="1" <?php echo $fw_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
       </div>
       <div class="adm-grid-2">
@@ -99,9 +112,9 @@
 
     <?php // MTN MoMo
     $mo_enabled = !empty($cfg['pm_momo_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Mobile money">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title">📱 MTN MoMo (Manual)</div>
+        <div class="adm-card-title"><?php echo tp_icon('smartphone', 15); ?> MTN MoMo (Manual)</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_momo_enabled" value="1" <?php echo $mo_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
       </div>
       <div class="adm-grid-2">
@@ -114,9 +127,9 @@
 
     <?php // Airtel Money
     $ai_enabled = !empty($cfg['pm_airtel_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Mobile money">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title">📡 Airtel Money (Manual)</div>
+        <div class="adm-card-title"><?php echo tp_icon('radio', 15); ?> Airtel Money (Manual)</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_airtel_enabled" value="1" <?php echo $ai_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
       </div>
       <div class="adm-grid-2">
@@ -128,7 +141,7 @@
 
     <?php // USDT
     $usdt_enabled = !empty($cfg['pm_usdt_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Other methods">
       <div class="adm-card-header" style="margin-bottom:14px">
         <div class="adm-card-title">₮ USDT Crypto</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_usdt_enabled" value="1" <?php echo $usdt_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
@@ -148,7 +161,7 @@
 
     <?php // Chipper Cash
     $c_chipper = !empty($cfg['pm_chipper_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Other methods">
       <div class="adm-card-header" style="margin-bottom:14px">
         <div class="adm-card-title">Chipper Cash (manual)</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_chipper_enabled" value="1" <?php echo $c_chipper?'checked':''; ?>><span class="adm-toggle-track"></span></label>
@@ -164,7 +177,7 @@
 
     <?php // Eversend
     $c_eversend = !empty($cfg['pm_eversend_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Other methods">
       <div class="adm-card-header" style="margin-bottom:14px">
         <div class="adm-card-title">Eversend (manual)</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_eversend_enabled" value="1" <?php echo $c_eversend?'checked':''; ?>><span class="adm-toggle-track"></span></label>
@@ -180,12 +193,12 @@
 
     <?php // Bank Transfer
     $bk_enabled = !empty($cfg['pm_bank_enabled']); ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="Other methods">
       <div class="adm-card-header" style="margin-bottom:14px">
-        <div class="adm-card-title">🏦 Bank Transfer</div>
+        <div class="adm-card-title"><?php echo tp_icon('landmark', 15); ?> Bank Transfer</div>
         <label class="adm-toggle"><input type="checkbox" name="pm_bank_enabled" value="1" <?php echo $bk_enabled?'checked':''; ?>><span class="adm-toggle-track"></span></label>
       </div>
-      <div class="adm-field"><label class="adm-label">Bank Details (shown to users)</label><textarea class="adm-textarea" name="pm_bank_details" rows="4" placeholder="Bank: GCB Bank&#10;Account: 1234567890&#10;Name: Zuri Tip Ltd"><?php tp_e($cfg['pm_bank_details']??''); ?></textarea></div>
+      <div class="adm-field"><label class="adm-label">Bank Details (shown to users)</label><textarea class="adm-textarea" name="pm_bank_details" rows="4" placeholder="Bank: GCB Bank&#10;Account: 1234567890&#10;Name: Naval Stakes Ltd"><?php tp_e($cfg['pm_bank_details']??''); ?></textarea></div>
       <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['pm_bank_enabled','pm_bank_details'])">Save Bank</button>
     </div>
 
@@ -207,10 +220,19 @@
     <p style="font-size:12px;color:var(--white5);margin-bottom:14px">Members with a matching verified Google email are linked to their existing account; new people get an account with a username made from their email. Accounts with two-factor authentication still enter their code after Google.</p>
     <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['google_enabled','google_client_id','google_client_secret'])">Save sign-in settings</button>
   </div>
+  <div class="adm-card">
+    <div class="adm-card-header" style="margin-bottom:14px"><div class="adm-card-title">Contact form protection (Cloudflare Turnstile)</div></div>
+    <p style="font-size:13px;color:var(--white4);margin-bottom:14px">Optional. In the Cloudflare dashboard → Turnstile, add a widget for this domain and paste its two keys here. The check appears on the Contact page once both are saved. Clear the site key to turn it off.</p>
+    <div class="adm-grid-2">
+      <div class="adm-field"><label class="adm-label">Site key</label><input class="adm-input" name="turnstile_site_key" value="<?php tp_e($cfg['turnstile_site_key']??''); ?>" autocomplete="off"></div>
+      <div class="adm-field"><label class="adm-label">Secret key</label><input class="adm-input" name="turnstile_secret_key" type="password" value="" placeholder="<?php echo !empty($cfg['turnstile_secret_key'])?'Saved — leave blank to keep':''; ?>" autocomplete="new-password"></div>
+    </div>
+    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['turnstile_site_key','turnstile_secret_key'])">Save Turnstile keys</button>
+  </div>
   <!-- EMAIL CONFIG -->
   <?php elseif ($tab==='email'): ?>
   <div class="adm-card">
-    <div class="adm-card-title" style="margin-bottom:20px">📧 SMTP Email Configuration</div>
+    <div class="adm-card-title" style="margin-bottom:20px"><?php echo tp_icon('mail', 15); ?> SMTP Email Configuration</div>
     <div style="background:rgba(245,166,35,.06);border:1px solid var(--goldline);border-radius:8px;padding:14px;font-size:13px;color:var(--white4);margin-bottom:20px">
       Leave blank to use PHP <code>mail()</code> as fallback. For better deliverability, configure SMTP below.
     </div>
@@ -233,12 +255,12 @@
   <?php elseif ($tab==='email-tpl'): ?>
   <div style="display:flex;flex-direction:column;gap:18px">
     <?php foreach ([
-      'welcome'           => ['🎉 Welcome Email', 'Sent when user registers'],
-      'subscription'      => ['⭐ Subscription Active', 'Sent when VIP plan is activated'],
-      'topup_confirmed'   => ['💳 Wallet Credited', 'Sent when wallet is topped up'],
-      'expiry_reminder'   => ['⏰ VIP Expiry Reminder', 'Sent 1 day before VIP expires (via cron)'],
+      'welcome'           => ['Welcome Email', 'Sent when user registers'],
+      'subscription'      => ['Subscription Active', 'Sent when VIP plan is activated'],
+      'topup_confirmed'   => ['Wallet Credited', 'Sent when wallet is topped up'],
+      'expiry_reminder'   => ['VIP Expiry Reminder', 'Sent 1 day before VIP expires (via cron)'],
     ] as $key=>[$title,$sub]): ?>
-    <div class="adm-card">
+    <div class="adm-card" data-panel="<?php tp_e($title); ?>">
       <div class="adm-card-title" style="margin-bottom:4px"><?php tp_e($title); ?></div>
       <div style="font-size:12px;color:var(--white5);margin-bottom:16px"><?php tp_e($sub); ?></div>
       <div class="adm-field"><label class="adm-label">Subject</label><input class="adm-input" name="email_<?php tp_e($key); ?>_subject" value="<?php tp_e($cfg['email_'.$key.'_subject']??''); ?>" placeholder="Email subject line..."></div>

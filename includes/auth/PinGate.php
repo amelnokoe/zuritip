@@ -24,6 +24,11 @@ final class TipsterPinGate {
         catch (\Throwable $e) { return false; }
     }
 
+    /** Staff land on the dashboard, except when an assistant connection is waiting for their Allow. */
+    private static function staffTarget(string $next, string $default): string {
+        return strpos($next, '/mcp/authorize?') !== false ? tp_safe_next($next, $default) : $default;
+    }
+
     /** Finish password/Google/2FA authentication, or hold it pending for PIN. */
     public static function loginJson(object $user, bool $remember = false, string $next = ''): void {
         if (self::hasPin((int)$user->id)) {
@@ -34,7 +39,7 @@ final class TipsterPinGate {
         session_regenerate_id(true);
         TipsterAuth::startSession($user, $remember ? 30 : 1);
         $default = TipsterRoles::isRole((string)$user->role) ? tp_url('admin') : tp_url('account');
-        $redirect = TipsterRoles::isRole((string)$user->role) ? $default : tp_safe_next($next,$default);
+        $redirect = TipsterRoles::isRole((string)$user->role) ? self::staffTarget($next,$default) : tp_safe_next($next,$default);
         tp_json(['success'=>true,'message'=>'Welcome back, '.explode(' ',$user->name)[0].'!','redirect'=>$redirect]);
     }
 
@@ -47,7 +52,7 @@ final class TipsterPinGate {
         session_regenerate_id(true);
         TipsterAuth::startSession($user, $remember ? 30 : 1);
         $default = TipsterRoles::isRole((string)$user->role) ? tp_url('admin') : tp_url('account');
-        tp_redirect(TipsterRoles::isRole((string)$user->role) ? $default : ($next !== '' ? tp_safe_next($next,$default) : $default));
+        tp_redirect(TipsterRoles::isRole((string)$user->role) ? self::staffTarget($next,$default) : ($next !== '' ? tp_safe_next($next,$default) : $default));
     }
 
     /** POST /api/auth/pin — verify pending login PIN or issue a one-use action grant. */
@@ -92,7 +97,7 @@ final class TipsterPinGate {
             session_regenerate_id(true);
             TipsterAuth::startSession($user, !empty($pending['rem']) ? 30 : 1);
             $default = TipsterRoles::isRole((string)$user->role) ? tp_url('admin') : tp_url('account');
-            $redirect = TipsterRoles::isRole((string)$user->role) ? $default : tp_safe_next((string)($pending['next'] ?? ''),$default);
+            $redirect = TipsterRoles::isRole((string)$user->role) ? self::staffTarget((string)($pending['next'] ?? ''),$default) : tp_safe_next((string)($pending['next'] ?? ''),$default);
             tp_json(['success'=>true,'message'=>'Security PIN verified. Welcome back!','redirect'=>$redirect]);
         }
         $_SESSION['tp_pin_grants'][$scope] = ['uid'=>$uid,'exp'=>time()+300,'nonce'=>bin2hex(random_bytes(16))];

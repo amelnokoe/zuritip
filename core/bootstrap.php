@@ -32,6 +32,7 @@ spl_autoload_register(function($class) {
             'TipsterDB'           => '/includes/db/DB.php',
             'TipsterMigrator'     => '/includes/db/Migrator.php',
             'TipsterAuth'         => '/includes/auth/Auth.php',
+            'TipsterAppApi'       => '/includes/api/AppApi.php',
             'TipsterPinGate'      => '/includes/auth/PinGate.php',
             'TipsterLicense'      => '/includes/license/License.php',
             'TipsterDomains'      => '/includes/license/Domains.php',
@@ -61,6 +62,19 @@ spl_autoload_register(function($class) {
             'TipsterUpdater'      => '/includes/system/Updater.php',
             'TipsterMarkdown'     => '/includes/cms/Markdown.php',
             'TipsterInstaller'    => '/installer/Installer.php',
+            'TipsterPasswordReset' => '/includes/auth/PasswordReset.php',
+            'TipsterPages'        => '/includes/cms/Pages.php',
+            'TipsterContact'      => '/includes/cms/Contact.php',
+            'TipsterAi'           => '/includes/ai/Store.php',
+            'TipsterAiClient'     => '/includes/ai/Client.php',
+            'TipsterDrafts'       => '/includes/ai/Drafts.php',
+            'TipsterMcp'          => '/includes/ai/Mcp.php',
+            'TipsterMcpAuth'      => '/includes/ai/Oauth.php',
+            'TipsterMcpTools'     => '/includes/ai/Tools.php',
+            'TipsterBadges'       => '/includes/ai/Badges.php',
+            'TipsterAiSports'     => '/includes/ai/Sports.php',
+            'TipsterAiEngine'     => '/includes/ai/Engine.php',
+            'TipsterAiApi'        => '/includes/ai/Api.php',
             'TipsterAdmin'        => '/admin/Admin.php',
         ];
     }
@@ -97,7 +111,7 @@ function tp_json($data, int $code = 200): void {
     exit;
 }
 /** Logo address usable anywhere: absolute URLs stay, uploaded files (relative path) get the site URL. */
-function tp_logo_url(): string { $l = trim((string)TipsterDB::getSetting('logo_url','')); if ($l === '') return ''; return preg_match('#^https?://#i', $l) ? $l : tp_url(ltrim($l, '/')); }
+function tp_logo_url(): string { $l = trim((string)TipsterDB::getSetting('logo_url','')); if ($l === '') return tp_url('public/icons/naval-logo.png'); return preg_match('#^https?://#i', $l) ? $l : tp_url(ltrim($l, '/')); }
 function tp_redirect(string $url): void { header('Location: '.$url); exit; }
 function tp_url(string $path = ''): string { return TIPSTER_URL.'/'.ltrim($path,'/'); }
 function tp_asset(string $path): string {
@@ -130,5 +144,5 @@ function tp_brand(): string { return 'Built by KSN Studio. Powered by iCode'; }
 /** Lucide icon from the local sprite (public/icons/sprite.svg). */
 function tp_icon(string $name, int $size = 18, string $class = ''): string {
     $name = preg_replace('/[^a-z0-9\-]/', '', strtolower($name));
-    return '<svg class="tp-i '.htmlspecialchars($class,ENT_QUOTES).'" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false"><use href="'.tp_url('public/icons/sprite.svg').'#'.$name.'"/></svg>';
+    return '<svg class="tp-i '.htmlspecialchars($class,ENT_QUOTES).'" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false"><use href="'.tp_asset('public/icons/sprite.svg').'#'.$name.'"/></svg>';
 }

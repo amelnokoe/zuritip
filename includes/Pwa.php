@@ -4,7 +4,7 @@ if (!defined('TIPSTER_ROOT')) exit;
 /** PWA plumbing (manifest + service worker) and basic SEO endpoints (robots.txt, sitemap.xml). */
 class TipsterPwa {
     public static function manifest(): void {
-        $name  = TipsterDB::getSetting('site_name','Zuri Tip');
+        $name  = TipsterDB::getSetting('site_name','Naval Stakes');
         $short = TipsterDB::getSetting('pwa_short_name','') ?: mb_substr($name, 0, 12);
         $theme = TipsterDB::getSetting('pwa_theme_color','#07080d');
         $scope = (TIPSTER_BASE ?: '').'/';

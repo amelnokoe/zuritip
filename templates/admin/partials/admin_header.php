@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?></title>
+<title>Admin — <?php tp_e(TipsterDB::getSetting('site_name','Naval Stakes')); ?></title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07080d">
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/fonts.css'); ?>">
 <style>
@@ -85,6 +85,7 @@
 @media(max-width:768px){.adm-sidebar{display:none}.adm-main{margin-left:0}.adm-grid-2,.adm-grid-3{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="<?php echo tp_asset('public/css/glass.css'); ?>">
+<link rel="stylesheet" href="<?php echo tp_asset('public/css/admin-ui.css'); ?>">
 <?php echo TipsterHooks::capture('admin_head'); ?>
 </head>
 <body>
@@ -96,7 +97,7 @@ $_u = TipsterAuth::currentUser();
 ?>
 <aside class="adm-sidebar">
   <div class="adm-logo">
-    <div class="adm-logo-text"><?php echo tp_icon('target',20); ?> <?php tp_e(TipsterDB::getSetting('site_name','Zuri Tip')); ?></div>
+    <div class="adm-logo-text"><img src="<?php tp_e(tp_logo_url()); ?>" alt="Naval Stakes" style="height:48px;width:auto"></div>
     <div class="adm-logo-sub">Admin Control Panel</div>
   </div>
   <nav class="adm-nav">
@@ -105,6 +106,8 @@ $_u = TipsterAuth::currentUser();
     <div class="adm-nav-section">Tips</div>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('canvas'); ?>" class="<?php echo adm_active('/canvas'); ?>"><?php echo tp_icon('pencil'); ?> Canvas / Post Tips</a><?php endif; ?>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/tips'); ?>" class="<?php echo adm_active('/admin/tips'); ?>"><?php echo tp_icon('list-checks'); ?> Manage Tips</a><?php endif; ?>
+<?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/ai-post'); ?>" class="<?php echo adm_active('/admin/ai-post'); ?>"><?php echo tp_icon('camera'); ?> Post with AI</a><?php endif; ?>
+<?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/ai'); ?>" class="<?php echo preg_match('#/admin/ai(\?|$)#', $_SERVER['REQUEST_URI'] ?? '') ? 'active' : ''; ?>"><?php echo tp_icon('naval-ai'); ?> Naval AI</a><?php endif; ?>
 <?php if (TipsterAuth::can('cms')): ?>    <a href="<?php echo tp_url('admin/cms'); ?>" class="<?php echo adm_active('/admin/cms'); ?>"><?php echo tp_icon('file-text'); ?> Pages &amp; Blog</a><?php endif; ?>
 <?php if (TipsterAuth::can('seo')): ?>    <a href="<?php echo tp_url('admin/seo'); ?>" class="<?php echo adm_active('/admin/seo'); ?>"><?php echo tp_icon('search'); ?> SEO</a><?php endif; ?>
 <?php if (TipsterAuth::can('cms')): ?>    <a href="<?php echo tp_url('admin/media'); ?>" class="<?php echo adm_active('/admin/media'); ?>"><?php echo tp_icon('camera'); ?> Media</a><?php endif; ?>

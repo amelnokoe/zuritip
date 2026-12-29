@@ -26,7 +26,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div class="tp-acct-email"><?php tp_e($user->email); ?></div>
       <div class="tp-acct-badges">
         <?php if($isVip): ?>
-        <span class="tp-badge tp-badge-vip">⭐ <?php tp_et('VIP Member'); ?></span>
+        <span class="tp-badge tp-badge-vip"><?php echo tp_icon('crown', 12); ?> <?php tp_et('VIP Member'); ?></span>
         <span class="tp-badge tp-badge-vip" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2);color:#34d399">Expires <?php echo htmlspecialchars(date('d M Y',$expiryTs)); ?></span>
         <?php else: ?>
         <span class="tp-badge tp-badge-free"><?php tp_et('Free Member'); ?></span>
@@ -45,7 +45,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- VIP expiry bar -->
   <?php if($isVip): ?>
   <div class="tp-expiry-strip">
-    <div style="font-size:12px;font-weight:700;color:var(--white3)">⭐ <?php tp_et('VIP Access'); ?></div>
+    <div style="font-size:12px;font-weight:700;color:var(--white3)"><?php echo tp_icon('crown', 12); ?> <?php tp_et('VIP Access'); ?></div>
     <div style="flex:1;height:6px;background:var(--ink5);border-radius:100px;overflow:hidden">
       <div class="tp-exp-fill" style="width:<?php echo $pctLeft; ?>%"></div>
     </div>
@@ -72,13 +72,13 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- Quick actions -->
   <div class="tp-quick-grid">
     <?php foreach ([
-      [tp_url('vip-tips'),'⭐','VIP Tips'],
-      [tp_url('tips'),'⚽','Free Tips'],
-      [tp_url('topup'),'💳','Top Up'],
-      [tp_url('pricing'),'💎','VIP Plans'],
+      [tp_url('vip-tips'),'crown','VIP Tips'],
+      [tp_url('tips'),'football','Free Tips'],
+      [tp_url('topup'),'wallet','Top Up'],
+      [tp_url('pricing'),'wallet-cards','VIP Plans'],
     ] as [$url,$icon,$lbl]): ?>
     <a href="<?php tp_e($url); ?>" class="tp-quick-btn">
-      <span class="q-icon"><?php tp_e($icon); ?></span>
+      <span class="q-icon"><?php echo tp_icon($icon, 24); ?></span>
       <span class="q-label"><?php tp_e($lbl); ?></span>
     </a>
     <?php endforeach; ?>
@@ -91,55 +91,154 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;color:var(--white);margin-bottom:6px"><?php tp_et('UNLOCK VIP ACCESS'); ?></div>
       <div style="font-size:13px;color:var(--white4)">Banker tips, confidence ratings &amp; expert predictions.</div>
     </div>
-    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold">⚡ <?php tp_et('View Plans'); ?> →</a>
+    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('crown', 15); ?> <?php tp_et('View Plans'); ?> →</a>
   </div>
   <?php endif; ?>
+
+  <!-- Member card -->
+  <?php $welcome = tp_get('welcome') === '1';
+    $card = ['no'=>(int)$user->id, 'name'=>(string)($user->username ?: $user->name),
+      'tier'=>TipsterShare::eligible($user) ? 'Tipster' : (TipsterAccess::isVip((int)$user->id) ? 'VIP member' : 'Member'),
+      'since'=>date('F Y', strtotime($user->created_at)), 'site'=>(string)TipsterDB::getSetting('site_name','Naval Stakes'),
+      'host'=>(string)parse_url(tp_url(), PHP_URL_HOST), 'logo'=>tp_logo_url()]; ?>
+  <div class="tp-card" id="ns-card" style="margin-bottom:24px" data-card="<?php tp_e(json_encode($card)); ?>">
+    <div class="tp-card-title"><?php echo tp_icon('id-card', 15); ?> <?php echo $welcome ? 'Welcome. Your card is ready' : 'Your member card'; ?></div>
+    <p style="font-size:13px;color:var(--white4);margin-bottom:14px">It is yours alone: number <?php echo (int)$user->id; ?>, with its own pattern. Save it or share it.</p>
+    <div class="ns-card-shot"><canvas role="img" aria-label="<?php tp_e($card['tier'].' card for '.$card['name']); ?>"></canvas></div>
+    <div class="ns-card-actions">
+      <a class="tp-btn tp-btn-gold" data-card-download download="naval-stakes-card.png" hidden><?php echo tp_icon('download', 15); ?> Download</a>
+      <button type="button" class="tp-btn tp-btn-outline" data-card-share hidden><?php echo tp_icon('send', 15); ?> Share</button>
+      <?php if (TipsterShare::eligible($user)): ?><button type="button" class="tp-btn tp-btn-outline" data-card-use="<?php echo tp_url('api/account/share-image'); ?>" hidden><?php echo tp_icon('check', 15); ?> Use as my share image</button><?php endif; ?>
+    </div>
+    <div role="status" style="font-size:13px;margin-top:8px"></div>
+  </div>
+  <script src="<?php echo tp_asset('public/js/card.js'); ?>" defer></script>
 
   <?php if (TipsterShare::eligible($user)): $me = TipsterShare::poster((int)$user->id); $img = TipsterShare::imageUrl($me); $profile = TipsterShare::profileUrl((int)$user->id); ?>
   <!-- Social share image -->
   <div class="tp-card" style="margin-bottom:24px" id="share-image">
-    <div class="tp-card-title">📣 <?php tp_et('Your social share image'); ?></div>
+    <div class="tp-card-title"><?php echo tp_icon('send', 15); ?> <?php tp_et('Your social share image'); ?></div>
     <p style="font-size:13px;color:var(--white4);margin-bottom:14px">Shown when your tips or your profile are shared on WhatsApp, Facebook, X or Telegram. Upload your logo or a photo.</p>
-    <?php if ($img): ?><img src="<?php tp_e($img); ?>" alt="Your share image" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px"><?php else: ?><p style="font-size:13px;color:var(--white3);margin-bottom:14px">No image yet — shares use the site's default.</p><?php endif; ?>
-    <form id="share-form" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
-      <?php echo TipsterCSRF::field(); ?>
-      <label style="font-size:13px"><input type="radio" name="kind" value="logo" checked> Logo (shown whole, centred)</label>
-      <label style="font-size:13px"><input type="radio" name="kind" value="image"> Photo or banner (fills the frame, 1200 × 630 looks best)</label>
-      <label style="font-size:13px">Background behind a logo:
-        <select name="background"><option value="dark">Dark</option><option value="light">White</option></select></label>
-      <input type="file" name="share_image" accept="image/jpeg,image/png,image/webp" required>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="submit" class="tp-btn tp-btn-gold">Upload</button>
-        <?php if ($img): ?><button type="button" class="tp-btn tp-btn-outline" id="share-remove">Remove</button><?php endif; ?>
-      </div>
-      <div id="share-msg" role="status" style="font-size:13px"></div>
-    </form>
+    <div class="tp-share">
+      <form id="share-form" enctype="multipart/form-data" class="tp-share-form">
+        <?php echo TipsterCSRF::field(); ?>
+        <fieldset class="tp-share-set"><legend>Style</legend>
+          <label class="tp-share-opt"><input type="radio" name="kind" value="logo" checked><span><b>Logo</b><small>Shown whole, centred</small></span></label>
+          <label class="tp-share-opt"><input type="radio" name="kind" value="image"><span><b>Photo or banner</b><small>Fills the frame, 1200 × 630 looks best</small></span></label>
+        </fieldset>
+        <fieldset class="tp-share-set tp-share-bg"><legend>Background behind a logo</legend>
+          <label class="tp-share-opt"><input type="radio" name="background" value="dark" checked><span><i style="background:#07080d"></i><b>Dark</b></span></label>
+          <label class="tp-share-opt"><input type="radio" name="background" value="light"><span><i style="background:#fff"></i><b>White</b></span></label>
+        </fieldset>
+        <label class="tp-share-file"><input type="file" name="share_image" accept="image/jpeg,image/png,image/webp" required>
+          <?php echo tp_icon('upload', 18); ?><span><b id="share-name">Choose an image</b><small>JPG, PNG or WebP, up to 4 MB</small></span></label>
+        <div class="tp-share-actions">
+          <button type="submit" class="tp-btn tp-btn-gold">Upload</button>
+          <?php if ($img): ?><button type="button" class="tp-btn tp-btn-outline" id="share-remove">Remove</button><?php endif; ?>
+        </div>
+        <div id="share-msg" role="status" style="font-size:13px"></div>
+      </form>
+      <figure class="tp-share-preview">
+        <div class="tp-share-frame">
+          <img id="share-current" src="<?php tp_e($img ?: TipsterShare::siteImage()); ?>" alt="Current share image">
+          <canvas id="share-canvas" width="1200" height="630" aria-label="Preview of your share image" hidden></canvas>
+        </div>
+        <figcaption>
+          <strong><?php tp_e($user->name.' on '.TipsterDB::getSetting('site_name','Naval Stakes')); ?></strong>
+          <span><?php tp_e((string)parse_url(tp_url(), PHP_URL_HOST)); ?></span>
+          <em id="share-state"><?php echo $img ? 'Current image' : 'No image yet: shares use the site’s default'; ?></em>
+        </figcaption>
+      </figure>
+    </div>
     <p style="font-size:12px;color:var(--white4);margin:16px 0 8px">Your public profile: <a style="color:var(--gold)" href="<?php tp_e($profile); ?>"><?php tp_e($profile); ?></a></p>
-    <?php echo TipsterShare::buttons($profile, $user->name.' on '.TipsterDB::getSetting('site_name','Zuri Tip')); ?>
+    <?php echo TipsterShare::buttons($profile, $user->name.' on '.TipsterDB::getSetting('site_name','Naval Stakes')); ?>
   </div>
   <script>
   (function(){
     var f=document.getElementById('share-form'), m=document.getElementById('share-msg'), r=document.getElementById('share-remove');
     function send(url, body){ m.textContent='Working…'; fetch(url,{method:'POST',body:body,credentials:'same-origin'}).then(function(x){return x.json();}).then(function(j){ m.textContent=j.message||''; if(j.success) location.reload(); }).catch(function(){ m.textContent='Upload failed. Try a smaller image.'; }); }
-    f.addEventListener('submit',function(e){ e.preventDefault(); send(<?php echo json_encode(tp_url('api/account/share-image')); ?>, new FormData(f)); });
+    f.addEventListener('submit',function(e){ e.preventDefault(); send(<?php echo json_encode(tp_url('api/account/share-image')); ?>, (function(){ bgSet.disabled=false; var d=new FormData(f); draw(); return d; })()); });
+    /* live preview: composed the same way the server draws the saved image (1200 x 630) */
+    var input=f.querySelector('[type=file]'), cv=document.getElementById('share-canvas'), cur=document.getElementById('share-current'),
+        state=document.getElementById('share-state'), label=document.getElementById('share-name'), bgSet=f.querySelector('.tp-share-bg'), pic=null, before=state.textContent;
+    function draw(){
+      var kind=f.querySelector('[name=kind]:checked').value;
+      bgSet.disabled = kind==='image';
+      if(!pic){ cv.hidden=true; cur.hidden=false; state.textContent=before; return; }
+      var c=cv.getContext('2d'), W=1200, H=630, w=pic.naturalWidth, h=pic.naturalHeight;
+      c.fillStyle = f.querySelector('[name=background]:checked') && f.querySelector('[name=background]:checked').value==='light' ? '#fff' : '#07080d';
+      c.fillRect(0,0,W,H); c.imageSmoothingQuality='high';
+      var k = kind==='image' ? Math.max(W/w,H/h) : Math.min(780/w,460/h);
+      c.drawImage(pic,(W-w*k)/2,(H-h*k)/2,w*k,h*k);
+      cv.hidden=false; cur.hidden=true; state.textContent='Preview, not saved yet';
+    }
+    f.addEventListener('change',function(e){
+      if(e.target!==input){ draw(); return; }
+      var file=input.files[0]; pic=null; m.textContent='';
+      label.textContent = file ? file.name : 'Choose an image';
+      if(!file){ draw(); return; }
+      if(file.size>4*1024*1024){ m.textContent='The image must be 4 MB or smaller.'; draw(); return; }
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ pic=img; draw(); URL.revokeObjectURL(url); };
+      img.onerror=function(){ m.textContent='That image could not be read.'; draw(); URL.revokeObjectURL(url); };
+      img.src=url;
+    });
     if(r) r.addEventListener('click',function(){ var d=new FormData(); d.append('_csrf', f.querySelector('[name=_csrf]').value); send(<?php echo json_encode(tp_url('api/account/share-image/remove')); ?>, d); });
   })();
   </script>
   <?php endif; ?>
 
+  <!-- Two-factor sign-in -->
+  <?php $tfa = TipsterTwoFactor::enabled($user); ?>
+  <div class="tp-card ns-tfa" style="margin-bottom:24px" id="two-factor">
+    <div class="tp-card-title"><?php echo tp_icon('shield-check', 15); ?> Two-factor sign-in <span class="tp-badge <?php echo $tfa ? 'tp-badge-vip' : 'tp-badge-free'; ?>"><?php echo $tfa ? 'On' : 'Off'; ?></span></div>
+    <p class="ns-tfa-text">Optional. Asks for a 6-digit code from an authenticator app when you sign in, so a stolen password is not enough.</p>
+    <?php if (!$tfa): ?>
+      <button type="button" class="tp-btn tp-btn-gold" id="tfa-begin">Set up two-factor</button>
+      <div id="tfa-setup" hidden>
+        <ol class="ns-tfa-text"><li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, or iPhone Passwords) and choose to add a setup key.</li>
+          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key" data-tap-copy title="Tap to copy"></code> <a id="tfa-uri" href="#">Open in app</a></li>
+          <li>Type the 6-digit code it shows.</li></ol>
+        <div class="ns-tfa-row"><input class="tp-input" id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="6-digit code"><button type="button" class="tp-btn tp-btn-gold" id="tfa-enable">Turn on</button></div>
+      </div>
+    <?php else: ?>
+      <p class="ns-tfa-text">Recovery codes left: <b><?php echo count(json_decode((string)$user->totp_recovery, true) ?: []); ?></b> of 8.</p>
+      <div class="ns-tfa-row">
+        <input class="tp-input" type="password" id="tfa-pw" autocomplete="current-password" placeholder="Your password" aria-label="Your password">
+        <input class="tp-input" id="tfa-code" maxlength="11" placeholder="Current code" aria-label="Current code">
+        <button type="button" class="tp-btn tp-btn-outline" id="tfa-regen">New recovery codes</button>
+        <button type="button" class="tp-btn tp-btn-outline" id="tfa-off">Turn off</button>
+      </div>
+    <?php endif; ?>
+    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre data-tap-copy title="Tap to copy"></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
+    <div role="status" id="tfa-msg" class="ns-tfa-text"></div>
+  </div>
+  <script>
+  (function(){
+    var $=function(i){return document.getElementById(i);}, msg=$('tfa-msg'), token=<?php echo json_encode(TipsterCSRF::token()); ?>, base=<?php echo json_encode(tp_url('api/account/2fa/')); ?>;
+    function post(a,o,cb){ var d=new FormData(); d.append('_csrf',token); for(var k in o) d.append(k,o[k]); msg.textContent='Working…';
+      fetch(base+a,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ msg.textContent=j.message||''; if(j.success) cb(j); }).catch(function(){ msg.textContent='Something went wrong. Please try again.'; }); }
+    function codes(j){ var box=$('tfa-codes'); box.querySelector('pre').textContent=j.recovery.join('\n'); box.hidden=false; box.querySelector('button').onclick=function(){ location.reload(); }; }
+    if($('tfa-begin')) $('tfa-begin').onclick=function(){ var b=this; post('begin',{},function(j){ $('tfa-key').textContent=j.secret; $('tfa-uri').href=j.uri; $('tfa-setup').hidden=false; b.hidden=true; }); };
+    if($('tfa-enable')) $('tfa-enable').onclick=function(){ post('enable',{code:$('tfa-code').value},function(j){ $('tfa-setup').hidden=true; codes(j); }); };
+    if($('tfa-off')) $('tfa-off').onclick=function(){ post('disable',{password:$('tfa-pw').value,code:$('tfa-code').value},function(){ location.reload(); }); };
+    if($('tfa-regen')) $('tfa-regen').onclick=function(){ post('recovery',{password:$('tfa-pw').value,code:$('tfa-code').value},codes); };
+  })();
+  </script>
+
   <!-- Transaction history -->
   <div class="tp-card">
-    <div class="tp-card-title">📋 <?php tp_et('Transaction History'); ?></div>
+    <div class="tp-card-title"><?php echo tp_icon('history', 15); ?> <?php tp_et('Transaction History'); ?></div>
     <?php if(empty($txs)): ?>
     <div style="text-align:center;padding:32px;color:var(--white4)"><?php tp_et('No transactions yet.'); ?></div>
     <?php else: ?>
     <?php foreach ($txs as $tx):
       $isCredit = in_array($tx->type,['topup']);
-      $icon = match($tx->type) { 'topup'=>'💳','subscription'=>'⭐', default=>'🔄' };
+      $icon = match($tx->type) { 'topup'=>'wallet','subscription'=>'crown', default=>'refresh-cw' };
       $label = $tx->type === 'subscription' ? ($tx->plan_id.' plan') : 'Wallet top-up';
     ?>
     <div class="tp-tx-item">
-      <div class="tp-tx-ico"><?php tp_e($icon); ?></div>
+      <div class="tp-tx-ico"><?php echo tp_icon($icon, 18); ?></div>
       <div class="tp-tx-body">
         <div class="tp-tx-name"><?php tp_e(ucfirst($label)); ?></div>
         <div class="tp-tx-date"><?php echo htmlspecialchars(date('d M Y H:i',strtotime($tx->created_at))); ?> · <?php tp_e(strtoupper($tx->method??'—')); ?></div>

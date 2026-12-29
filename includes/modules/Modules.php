@@ -39,7 +39,7 @@ class TipsterModules {
         $req = $m['requires']['tipster'] ?? null;
         if ($req && preg_match('/^(>=|>|=)?\s*([0-9][0-9.]*)$/', trim($req), $mm)) {
             $op = $mm[1] ?: '>=';
-            if (!version_compare(TIPSTER_VER, $mm[2], $op)) return "needs Zuri Tip {$op}{$mm[2]} (this is ".TIPSTER_VER.")";
+            if (!version_compare(TIPSTER_VER, $mm[2], $op)) return "needs Naval Stakes {$op}{$mm[2]} (this is ".TIPSTER_VER.")";
         }
         if (!empty($m['requires']['php']) && version_compare(PHP_VERSION, (string)$m['requires']['php'], '<')) return 'needs PHP '.$m['requires']['php'].'+';
         foreach (($m['requires']['modules'] ?? []) as $dep) {

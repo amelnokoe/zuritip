@@ -15,7 +15,7 @@ class TipsterSeo {
     /* ── Titles / schema ───────────────────────────────── */
     public static function compose(string $title): string {
         $tpl = self::s('seo_title_template', '%title% %sep% %site%');
-        return trim(str_replace(['%title%','%sep%','%site%'], [$title, self::s('seo_title_sep','—'), self::s('site_name','Zuri Tip')], $tpl));
+        return trim(str_replace(['%title%','%sep%','%site%'], [$title, self::s('seo_title_sep','—'), self::s('site_name','Naval Stakes')], $tpl));
     }
     public static function orgJsonLd(): ?array {
         $name = self::s('seo_org_name', '') ?: self::s('site_name', ''); if ($name === '') return null;

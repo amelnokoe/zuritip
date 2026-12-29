@@ -31,6 +31,7 @@ class TipsterAdmin {
         TipsterTwoFactor::enforce($page);
         if (isset(TipsterRoles::PAGES[$page]) && TipsterRoles::PAGES[$page] !== '') TipsterAuth::requirePerm(TipsterRoles::PAGES[$page]);
         switch ($page) {
+            case 'ai-post':      require TIPSTER_ROOT.'/templates/admin/ai-post.php'; break;
             case 'transactions': self::transactions(); break;
             case 'members':      self::members();      break;
             case 'settings':     self::settings();     break;
@@ -46,6 +47,7 @@ class TipsterAdmin {
             case 'languages':    TipsterI18n::adminPage(); break;
             case 'seo':          TipsterSeo::adminPage();  break;
             case 'seo-export':   TipsterSeo::export(tp_get('what')); break;
+            case 'ai':           TipsterAiApi::page();     break;
             case 'cms':          TipsterCms::adminList();  break;
             case 'cms-edit':     TipsterCms::adminEdit();  break;
             case 'media':        TipsterCms::adminMedia(); break;
@@ -247,9 +249,9 @@ class TipsterAdmin {
         $allowed = [
             'site_name','logo_url','currency','win_rate','hot_streak',
             'price_daily','price_weekly','price_monthly',
-            'pm_paystack_enabled','paystack_public_key','paystack_secret_key',
+            'pay_mode','paystack_public_key','paystack_secret_key',
             'pm_flutter_enabled','flutter_public_key','flutter_secret_key','flutter_webhook_secret',
-            'pm_momo_enabled','pm_momo_number','pm_momo_name','pm_momo_note','pm_chipper_note','pm_eversend_note','google_enabled','google_client_id','google_client_secret',
+            'pm_momo_enabled','pm_momo_number','pm_momo_name','pm_momo_note','pm_chipper_note','pm_eversend_note','google_enabled','google_client_id','google_client_secret','turnstile_site_key','turnstile_secret_key',
             'pm_airtel_enabled','pm_airtel_number','pm_airtel_name',
             'pm_usdt_enabled','pm_usdt_address','pm_usdt_network',
             'pm_bank_enabled','pm_bank_details','pm_chipper_enabled','pm_chipper_number','pm_chipper_name','pm_chipper_steps','pm_eversend_enabled','pm_eversend_number','pm_eversend_name','pm_eversend_steps',
@@ -260,9 +262,10 @@ class TipsterAdmin {
             'email_expiry_reminder_subject','email_expiry_reminder_body',
             'free_tips_limit','site_tagline','cron_secret_key','seo_title','seo_description','seo_keywords','seo_og_image','seo_robots_extra','ga_measurement_id','gsc_verification','pwa_theme_color','pwa_short_name',
         ];
+        if (isset($_POST['pay_mode']) && !in_array($_POST['pay_mode'], ['manual','paystack','both'], true)) tp_json(['success'=>false,'message'=>'Choose how members pay.']);
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
-                if ($key === 'google_client_secret' && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
+                if (in_array($key, ['google_client_secret','turnstile_secret_key'], true) && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
                 if (is_string($_POST[$key])) TipsterDB::setSetting($key, trim($_POST[$key]));
             }
         }

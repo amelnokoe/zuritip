@@ -10,14 +10,14 @@ if ($editId) {
 ?>
 <div class="adm-content">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
-    <div class="adm-page-title"><?php echo $editTip ? '✏️ Edit Tip' : '🎯 Canvas — Post Tips'; ?></div>
+    <div class="adm-page-title"><?php echo $editTip ? tp_icon('pencil',22).' Edit Tip' : tp_icon('target',22).' Canvas — Post Tips'; ?></div>
     <div style="display:flex;gap:8px">
       <a href="<?php echo tp_url('canvas'); ?>" class="adm-btn adm-btn-ghost">+ New Tip</a>
       <a href="<?php echo tp_url('admin'); ?>" class="adm-btn adm-btn-ghost">← Dashboard</a>
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+  <div class="adm-split">
     <!-- TIP FORM -->
     <div class="adm-card">
       <div id="adm-canvas-msg" class="adm-alert" style="margin-bottom:16px"></div>
@@ -30,8 +30,8 @@ if ($editId) {
           <div class="adm-field">
             <label class="adm-label">Sport</label>
             <select class="adm-select" name="sport" id="canvas-sport">
-              <option value="football" <?php echo (!$editTip||$editTip->sport==='football')?'selected':''; ?>>⚽ Football</option>
-              <option value="basketball" <?php echo ($editTip&&$editTip->sport==='basketball')?'selected':''; ?>>🏀 Basketball</option>
+              <option value="football" <?php echo (!$editTip||$editTip->sport==='football')?'selected':''; ?>>Football</option>
+              <option value="basketball" <?php echo ($editTip&&$editTip->sport==='basketball')?'selected':''; ?>>Basketball</option>
             </select>
           </div>
           <div class="adm-field">
@@ -55,8 +55,8 @@ if ($editId) {
           <div class="adm-field">
             <label class="adm-label">Access</label>
             <select class="adm-select" name="access">
-              <option value="free" <?php echo (!$editTip||$editTip->access==='free')?'selected':''; ?>>🌐 Free</option>
-              <option value="vip"  <?php echo ($editTip&&$editTip->access==='vip')?'selected':''; ?>>⭐ VIP</option>
+              <option value="free" <?php echo (!$editTip||$editTip->access==='free')?'selected':''; ?>>Free</option>
+              <option value="vip"  <?php echo ($editTip&&$editTip->access==='vip')?'selected':''; ?>>VIP</option>
             </select>
           </div>
         </div>
@@ -121,7 +121,7 @@ if ($editId) {
           <div class="adm-field">
             <label class="adm-label">Result</label>
             <select class="adm-select" name="result">
-              <?php foreach(['pending'=>'Pending','won'=>'Won ✓','lost'=>'Lost ✗','void'=>'Void'] as $k=>$v): ?>
+              <?php foreach(['pending'=>'Pending','won'=>'Won','lost'=>'Lost','void'=>'Void'] as $k=>$v): ?>
               <option value="<?php tp_e($k); ?>" <?php echo ($editTip->result?:'pending')===$k?'selected':''; ?>><?php tp_e($v); ?></option>
               <?php endforeach; ?>
             </select>
@@ -138,7 +138,7 @@ if ($editId) {
         <?php endif; ?>
 
         <button type="submit" class="adm-btn adm-btn-gold" id="canvas-submit-btn" style="font-size:14px;padding:11px 28px">
-          <?php echo $editTip ? '💾 Update Tip' : '🚀 Post Tip'; ?>
+          <?php echo $editTip ? tp_icon('check',15).' Update Tip' : tp_icon('send',15).' Post Tip'; ?>
         </button>
         <?php if ($editTip): ?>
         <a href="<?php echo tp_url('canvas'); ?>" class="adm-btn adm-btn-ghost" style="margin-left:8px">Cancel</a>
@@ -147,7 +147,7 @@ if ($editId) {
     </div>
 
     <!-- TODAY'S TIPS SIDEBAR -->
-    <div>
+    <div class="adm-sticky">
       <div class="adm-card">
         <div class="adm-card-header">
           <div class="adm-card-title">Today's Tips</div>
@@ -160,7 +160,7 @@ if ($editId) {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)">
           <div style="flex:1;min-width:0">
             <div style="font-size:12px;font-weight:700;color:var(--white);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-              <?php if($t->is_banker): ?><span style="color:var(--gold);font-size:9px;margin-right:4px">★</span><?php endif; ?>
+              <?php if($t->is_banker): ?><span style="color:var(--gold);font-size:9px;margin-right:4px"><?php echo tp_icon('star', 10); ?></span><?php endif; ?>
               <?php tp_e($t->home.' vs '.$t->away); ?>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -170,8 +170,8 @@ if ($editId) {
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
-            <a href="<?php echo tp_url('canvas?edit='.$t->id); ?>" class="adm-btn adm-btn-sm adm-btn-ghost" style="padding:4px 8px">✏️</a>
-            <button class="adm-btn adm-btn-sm adm-btn-red" style="padding:4px 8px" onclick="delTip(<?php echo $t->id; ?>,'<?php tp_e(addslashes($t->home.' vs '.$t->away)); ?>')">🗑</button>
+            <a href="<?php echo tp_url('canvas?edit='.$t->id); ?>" class="adm-btn adm-btn-sm adm-btn-ghost" style="padding:4px 8px"><?php echo tp_icon('pencil', 14); ?></a>
+            <button class="adm-btn adm-btn-sm adm-btn-red" style="padding:4px 8px" onclick="delTip(<?php echo $t->id; ?>,'<?php tp_e(addslashes($t->home.' vs '.$t->away)); ?>')"><?php echo tp_icon('trash-2', 14); ?></button>
           </div>
         </div>
         <?php endforeach; ?>

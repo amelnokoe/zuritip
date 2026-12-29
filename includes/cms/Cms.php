@@ -4,7 +4,7 @@ if (!defined('TIPSTER_ROOT')) exit;
 /** Built-in CMS: pages, blog posts, revisions, media. Content is Markdown rendered through TipsterMarkdown (escape-first). */
 class TipsterCms {
     const RESERVED = ['tips','vip-tips','pricing','topup','account','auth','admin','api','install','canvas','offline','sw.js','manifest.webmanifest','robots.txt','sitemap.xml',
-                      'blog','health-ping','lang','language','m','module-assets','cron','payment','webhook','uploads','public','config','storage','includes','core','templates','installer','modules','vendor','index','index.php','login','logout','register'];
+                      'blog','health-ping','lang','language','m','module-assets','cron','payment','webhook','uploads','public','config','storage','includes','core','templates','installer','modules','vendor','ai','index','index.php','login','logout','register'];
     const MAX_REVISIONS = 15, MAX_IMG = 5000000;
 
     public static function pfx(): string { return TipsterConfig::get('db_prefix','tp_'); }
@@ -51,7 +51,7 @@ class TipsterCms {
         ];
         if (!$tp_page['image']) unset($tp_page['image']);
         if (!$tp_page['canonical']) unset($tp_page['canonical']);
-        require TIPSTER_ROOT.'/templates/cms/page.php';
+        require TIPSTER_ROOT.'/templates/cms/'.($kind === 'page' && in_array($row->slug, ['about','contact'], true) ? $row->slug : 'page').'.php';
     }
 
     public static function blogIndex(): void {
@@ -60,7 +60,7 @@ class TipsterCms {
         $total = (int)TipsterDB::val("SELECT COUNT(*) FROM `{$T}` WHERE type='post' AND status='published' AND (published_at IS NULL OR published_at<=?)", [$now]);
         $posts = TipsterDB::rows("SELECT * FROM `{$T}` WHERE type='post' AND status='published' AND (published_at IS NULL OR published_at<=?) ORDER BY COALESCE(published_at,created_at) DESC LIMIT {$per} OFFSET ".(($pg-1)*$per), [$now]);
         $pages = max(1, (int)ceil($total / $per));
-        $tp_page = ['title'=>'Blog — '.TipsterDB::getSetting('site_name','Zuri Tip'),'description'=>'Latest articles and betting insights.'];
+        $tp_page = ['title'=>'Blog — '.TipsterDB::getSetting('site_name','Naval Stakes'),'description'=>'Latest articles and betting insights.'];
         require TIPSTER_ROOT.'/templates/cms/blog.php';
     }
 
@@ -115,6 +115,12 @@ class TipsterCms {
         if ($type === 'page' && in_array($slug, self::RESERVED, true)) return null;
         $dup = TipsterDB::val("SELECT COUNT(*) FROM `".self::t('cms_pages')."` WHERE slug=? AND type=? AND id<>?", [$slug, $type, $ignoreId]);
         return $dup ? null : $slug;
+    }
+
+    /** Saves a page from a list of fields, by the same rules as the editor. */
+    public static function saveFrom(array $fields): array {
+        $keep = $_POST; $_POST = array_map('strval', $fields);
+        try { return self::save(); } finally { $_POST = $keep; }
     }
 
     private static function save(): array {

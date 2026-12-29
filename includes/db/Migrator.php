@@ -8,7 +8,7 @@ if (!defined('TIPSTER_ROOT')) exit;
  * Existing installs (v4.0.0) are detected and upgraded without touching their data.
  */
 class TipsterMigrator {
-    const LATEST = 8;
+    const LATEST = 9;
 
     public static function run(): void {
         $pdo = TipsterDB::pdo();
@@ -162,6 +162,13 @@ class TipsterMigrator {
             // v4.14 per-tipster social sharing image
             "ALTER TABLE `{$p}users` ADD COLUMN `share_image` varchar(64) DEFAULT NULL",
         ];
+        if ($v === 9) return array_merge([
+            // password reset links, the site's own address for them, and the pages the app links to
+            "CREATE TABLE IF NOT EXISTS `{$p}user_tokens` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT, `user_id` bigint(20) NOT NULL, `purpose` varchar(10) NOT NULL, `token_hash` varchar(64) NOT NULL,
+  `expires_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `token_hash` (`token_hash`), KEY `user_id` (`user_id`)) $E",
+            "INSERT IGNORE INTO `{$p}settings` (`key`,`value`) VALUES ('site_url', ".TipsterDB::pdo()->quote(TIPSTER_URL).")",
+        ], TipsterPages::seedSql(TipsterDB::pdo(), $p));
         return [];
     }
 }

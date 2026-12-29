@@ -8,7 +8,7 @@ if (function_exists('curl_init')) { $ch = curl_init(tp_url('config/config.php'))
 <div style="text-align:center;padding:6px 0 14px">
   <div style="color:var(--green);margin-bottom:10px"><?php echo tp_icon('circle-check', 56); ?></div>
   <h2>Installation complete</h2>
-  <p>Zuri Tip is ready. Sign in with <strong><?php tp_e($done['admin_email'] ?? ''); ?></strong>.</p>
+  <p>Naval Stakes is ready. Sign in with <strong><?php tp_e($done['admin_email'] ?? ''); ?></strong>.</p>
 </div>
 <?php if (!empty($done['license_msg'])): ?><div class="wz-tip"><?php tp_e($done['license_msg']); ?></div><?php endif; ?>
 <div class="cred-box">
