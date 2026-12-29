@@ -10,7 +10,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 <section class="tp-section" style="padding-top:40px">
   <div class="tp-section-header">
     <div class="tp-section-left">
-      <div class="tp-section-label"><?php echo tp_icon('star', 12); ?> <?php tp_et('Premium Access'); ?></div>
+      <div class="tp-section-label"><?php echo tp_icon('crown', 12); ?> <?php tp_et('Premium Access'); ?></div>
       <div class="tp-section-title" style="color:var(--gold)"><?php tp_et('VIP TIPS'); ?></div>
     </div>
     <?php if ($isVip): ?>
@@ -38,7 +38,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     $sb=''; foreach($current as $t){if($t->booking_code){$sb=$t->booking_code;break;}} ?>
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(245,166,35,.07);border:1px solid var(--goldline);border-radius:12px;padding:14px 20px;margin-bottom:16px">
     <div style="display:flex;align-items:center;gap:10px">
-      <span class="slip-badge"><?php echo tp_icon('star', 11); ?> VIP SLIP <?php echo $label; ?></span>
+      <span class="slip-badge"><?php echo tp_icon('crown', 11); ?> VIP SLIP <?php echo $label; ?></span>
       <span style="color:var(--white4);font-size:12px"><?php echo count($current); ?> <?php tp_et('games'); ?></span>
     </div>
     <?php if($sb): ?><button type="button" class="tp-code" data-tap-copy="<?php tp_e($sb); ?>" title="Tap to copy"><?php tp_e($sb); ?></button><?php endif; ?>
@@ -79,7 +79,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </table>
   <?php echo TipsterTips::pager('slip', $page, $total); ?>
   <?php elseif($isVip): ?>
-  <div class="tp-empty"><div class="icon"><?php echo tp_icon('star', 44); ?></div><p><?php tp_et('No VIP tips posted yet — check back soon!'); ?></p></div>
+  <div class="tp-empty"><div class="icon"><?php echo tp_icon('crown', 44); ?></div><p><?php tp_et('No VIP tips posted yet — check back soon!'); ?></p></div>
   <?php endif; ?>
 </section>
 <?php require TIPSTER_ROOT.'/templates/partials/footer.php'; ?>

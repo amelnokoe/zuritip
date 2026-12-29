@@ -38,9 +38,9 @@ $__social = array_filter((array)($__m['links'] ?? []), static fn($v) => is_strin
 
 <nav class="tp-tabbar" aria-label="Quick navigation">
   <a href="<?php echo tp_url(); ?>" class="<?php echo TipsterApp::requestPath()==='/' ? 'active':''; ?>"><?php echo tp_icon('home',20); ?><?php tp_et('Home'); ?></a>
-  <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('circle-dot',20); ?><?php tp_et('Tips'); ?></a>
-  <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('star',20); ?>VIP</a>
-  <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('gem',20); ?><?php tp_et('Plans'); ?></a>
+  <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('football',20); ?><?php tp_et('Tips'); ?></a>
+  <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('crown',20); ?>VIP</a>
+  <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('wallet-cards',20); ?><?php tp_et('Plans'); ?></a>
   <a href="<?php echo tp_url(TipsterAuth::isLoggedIn() ? 'account' : 'auth?tab=login'); ?>" class="<?php echo tp_is_active('/account'); ?>"><?php echo tp_icon('user',20); ?><?php tp_et('Account'); ?></a>
 </nav>
 

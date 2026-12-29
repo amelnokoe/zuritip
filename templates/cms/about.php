@@ -24,7 +24,7 @@ $__icon  = static function (string $t): string {
   </header>
   <?php if ($__intro): ?>
   <section class="ab-duo">
-    <?php foreach ($__intro as $i => $p): ?><div class="ab-card"><span class="ab-ico"><?php echo tp_icon($i % 2 ? 'layers' : 'star', 22); ?></span><?php echo $__md($p); ?></div><?php endforeach; ?>
+    <?php foreach ($__intro as $i => $p): ?><div class="ab-card"><span class="ab-ico"><?php echo tp_icon($i % 2 ? 'layers' : 'football', 22); ?></span><?php echo $__md($p); ?></div><?php endforeach; ?>
   </section>
   <?php endif; ?>
   <?php for ($i = 0; $i < count($__parts); $i += 2): $title = trim($__parts[$i]); $text = trim($__parts[$i + 1] ?? '');
