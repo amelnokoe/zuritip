@@ -69,12 +69,13 @@ class TipsterMcp {
         if ($method === 'initialize') {
             $v = (string)($params['protocolVersion'] ?? '');
             $ok(['protocolVersion'=>in_array($v, self::VERSIONS, true) ? $v : '2025-06-18', 'capabilities'=>['tools'=>new stdClass], 'serverInfo'=>['name'=>'naval-stakes', 'title'=>'Naval Stakes', 'version'=>'1.0'],
-                 'instructions'=>'Use these tools to run Naval Stakes: post picks, answer questions about the numbers, and make basic changes to site details, logo and pages. Changes: propose, show, apply only after a clear yes. For picks, always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT.']);
+                 'instructions'=>'Use these tools to run Naval Stakes: post picks, answer questions about the numbers, and make basic changes to site details, logo and pages. Changes: propose, show, apply only after a clear yes. To correct a posted tip before kickoff use propose_tip_edit, show it, then apply_change after a yes. For picks, always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT.'.TipsterResults::INSTRUCTIONS]);
         }
         if ($method === 'ping') $ok([]);
-        if ($method === 'tools/list') $ok(['tools'=>array_merge(self::tools(), TipsterMcpTools::tools($user))]);
+        if ($method === 'tools/list') $ok(['tools'=>array_merge(self::tools(), TipsterResults::tools(), TipsterMcpTools::tools($user))]);
         if ($method === 'tools/call') {
-            [$text, $failed] = TipsterMcpTools::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user) ?? self::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user);
+            [$text, $failed] = TipsterResults::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user)
+                ?? TipsterMcpTools::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user) ?? self::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user);
             $ok(['content'=>[['type'=>'text', 'text'=>$text]], 'isError'=>$failed]);
         }
         self::error($id, -32601, 'Method not found.');
@@ -106,8 +107,8 @@ class TipsterMcp {
             case 'get_posting_rules':
                 return ['Now: '.date('l j F Y, H:i').' GMT. Each tip needs home, away, the pick, decimal odds, kickoff (YYYY-MM-DD HH:MM, GMT) and free or vip. Optional: league, sport (football or basketball), stake (low, medium, high), confidence 0-100, banker, booking code. '.($inAdmin ? 'Publishing is done by the person in the site admin, under Post with AI.' : 'Publish only after the person says yes.'), false];
             case 'list_recent_tips':
-                $rows = TipsterDB::rows("SELECT home,away,tip_val,odds,kickoff,access,result FROM `{$p}tips` ORDER BY published_at DESC, id DESC LIMIT 25");
-                return [$rows ? implode("\n", array_map(static fn($r) => "{$r->kickoff} | {$r->home} v {$r->away} | {$r->tip_val} @ {$r->odds} | {$r->access} | {$r->result}", $rows)) : 'No tips yet.', false];
+                $rows = TipsterDB::rows("SELECT id,home,away,tip_val,odds,kickoff,access,result,booking_code FROM `{$p}tips` ORDER BY published_at DESC, id DESC LIMIT 25");
+                return [$rows ? implode("\n", array_map(static fn($r) => "tip {$r->id} | {$r->kickoff} | {$r->home} v {$r->away} | {$r->tip_val} @ {$r->odds} | {$r->access} | {$r->result}".($r->booking_code !== '' ? " | slip {$r->booking_code}" : ''), $rows)) : 'No tips yet.', false];
             case 'draft_tips':
                 $in = array_values(array_filter((array)($a['tips'] ?? []), 'is_array'));
                 if (!$in || count($in) > TipsterDrafts::MOST) return ['Send between 1 and '.TipsterDrafts::MOST.' tips.', true];

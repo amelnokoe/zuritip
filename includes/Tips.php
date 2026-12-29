@@ -69,6 +69,9 @@ class TipsterTips {
         }
     }
 
+    /** True once the match has kicked off. */
+    public static function started(object $tip): bool { return $tip->kickoff && strtotime($tip->kickoff) <= time(); }
+
     /* ── Fetch tips ─────────────────────────────────── */
     public static function getToday(string $access = 'all', int $limit = 50): array {
         $p    = TipsterConfig::get('db_prefix','tp_');

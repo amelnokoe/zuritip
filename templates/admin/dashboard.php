@@ -2,6 +2,12 @@
 <?php require TIPSTER_ROOT.'/templates/admin/partials/admin_header.php'; ?>
 <div class="adm-content">
   <div class="adm-page-title">Dashboard</div>
+  <?php if (TipsterAuth::can('tips') && ($__res = TipsterResults::openCount())): ?>
+  <div class="adm-card" style="margin-bottom:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <span style="font-size:14px"><b><?php echo $__res; ?></b> suggested result<?php echo $__res > 1 ? 's are' : ' is'; ?> waiting for your approval.</span>
+    <a class="adm-btn adm-btn-gold" href="<?php echo tp_url('admin/results'); ?>">Review</a>
+  </div>
+  <?php endif; ?>
 
   <!-- Stat cards -->
   <div class="adm-stats">

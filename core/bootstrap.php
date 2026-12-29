@@ -43,6 +43,7 @@ spl_autoload_register(function($class) {
             'TipsterFlutterwave'  => '/includes/payment/Flutterwave.php',
             'TipsterMailer'       => '/includes/mail/Mailer.php',
             'TipsterTips'         => '/includes/Tips.php',
+            'TipsterResults'      => '/includes/Results.php',
             'TipsterPwa'          => '/includes/Pwa.php',
             'TipsterHooks'        => '/includes/modules/Hooks.php',
             'TipsterModules'      => '/includes/modules/Modules.php',
