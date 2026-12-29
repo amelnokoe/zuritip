@@ -64,6 +64,17 @@ spl_autoload_register(function($class) {
             'TipsterInstaller'    => '/installer/Installer.php',
             'TipsterPasswordReset' => '/includes/auth/PasswordReset.php',
             'TipsterPages'        => '/includes/cms/Pages.php',
+            'TipsterContact'      => '/includes/cms/Contact.php',
+            'TipsterAi'           => '/includes/ai/Store.php',
+            'TipsterAiClient'     => '/includes/ai/Client.php',
+            'TipsterDrafts'       => '/includes/ai/Drafts.php',
+            'TipsterMcp'          => '/includes/ai/Mcp.php',
+            'TipsterMcpAuth'      => '/includes/ai/Oauth.php',
+            'TipsterMcpTools'     => '/includes/ai/Tools.php',
+            'TipsterBadges'       => '/includes/ai/Badges.php',
+            'TipsterAiSports'     => '/includes/ai/Sports.php',
+            'TipsterAiEngine'     => '/includes/ai/Engine.php',
+            'TipsterAiApi'        => '/includes/ai/Api.php',
             'TipsterAdmin'        => '/admin/Admin.php',
         ];
     }

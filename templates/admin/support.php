@@ -7,7 +7,7 @@ $cats = ['technical'=>'Technical assistance','module_purchase'=>'Module purchase
   <?php else: ?>
   <div id="sp-msg" class="adm-alert"></div>
   <div class="sp-grid">
-    <div class="adm-card sp-side">
+    <div class="adm-card sp-side adm-sticky">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
         <button class="adm-btn adm-btn-gold adm-btn-sm" id="sp-chat"><?php echo tp_icon('message-square',14); ?> Live chat</button>
         <button class="adm-btn adm-btn-ghost adm-btn-sm" id="sp-new"><?php echo tp_icon('plus',14); ?> New request</button></div>

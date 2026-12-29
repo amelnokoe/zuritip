@@ -26,7 +26,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div class="tp-acct-email"><?php tp_e($user->email); ?></div>
       <div class="tp-acct-badges">
         <?php if($isVip): ?>
-        <span class="tp-badge tp-badge-vip"><?php echo tp_icon('star', 12); ?> <?php tp_et('VIP Member'); ?></span>
+        <span class="tp-badge tp-badge-vip"><?php echo tp_icon('crown', 12); ?> <?php tp_et('VIP Member'); ?></span>
         <span class="tp-badge tp-badge-vip" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2);color:#34d399">Expires <?php echo htmlspecialchars(date('d M Y',$expiryTs)); ?></span>
         <?php else: ?>
         <span class="tp-badge tp-badge-free"><?php tp_et('Free Member'); ?></span>
@@ -45,7 +45,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- VIP expiry bar -->
   <?php if($isVip): ?>
   <div class="tp-expiry-strip">
-    <div style="font-size:12px;font-weight:700;color:var(--white3)"><?php echo tp_icon('star', 12); ?> <?php tp_et('VIP Access'); ?></div>
+    <div style="font-size:12px;font-weight:700;color:var(--white3)"><?php echo tp_icon('crown', 12); ?> <?php tp_et('VIP Access'); ?></div>
     <div style="flex:1;height:6px;background:var(--ink5);border-radius:100px;overflow:hidden">
       <div class="tp-exp-fill" style="width:<?php echo $pctLeft; ?>%"></div>
     </div>
@@ -72,10 +72,10 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <!-- Quick actions -->
   <div class="tp-quick-grid">
     <?php foreach ([
-      [tp_url('vip-tips'),'star','VIP Tips'],
+      [tp_url('vip-tips'),'crown','VIP Tips'],
       [tp_url('tips'),'football','Free Tips'],
       [tp_url('topup'),'wallet','Top Up'],
-      [tp_url('pricing'),'gem','VIP Plans'],
+      [tp_url('pricing'),'wallet-cards','VIP Plans'],
     ] as [$url,$icon,$lbl]): ?>
     <a href="<?php tp_e($url); ?>" class="tp-quick-btn">
       <span class="q-icon"><?php echo tp_icon($icon, 24); ?></span>
@@ -91,7 +91,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;color:var(--white);margin-bottom:6px"><?php tp_et('UNLOCK VIP ACCESS'); ?></div>
       <div style="font-size:13px;color:var(--white4)">Banker tips, confidence ratings &amp; expert predictions.</div>
     </div>
-    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap', 15); ?> <?php tp_et('View Plans'); ?> →</a>
+    <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('crown', 15); ?> <?php tp_et('View Plans'); ?> →</a>
   </div>
   <?php endif; ?>
 
@@ -197,7 +197,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <button type="button" class="tp-btn tp-btn-gold" id="tfa-begin">Set up two-factor</button>
       <div id="tfa-setup" hidden>
         <ol class="ns-tfa-text"><li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, or iPhone Passwords) and choose to add a setup key.</li>
-          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key"></code> <a id="tfa-uri" href="#">Open in app</a></li>
+          <li>Account: <b><?php tp_e($user->email); ?></b>. Key: <code id="tfa-key" data-tap-copy title="Tap to copy"></code> <a id="tfa-uri" href="#">Open in app</a></li>
           <li>Type the 6-digit code it shows.</li></ol>
         <div class="ns-tfa-row"><input class="tp-input" id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="6-digit code"><button type="button" class="tp-btn tp-btn-gold" id="tfa-enable">Turn on</button></div>
       </div>
@@ -210,7 +210,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <button type="button" class="tp-btn tp-btn-outline" id="tfa-off">Turn off</button>
       </div>
     <?php endif; ?>
-    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
+    <div id="tfa-codes" class="ns-tfa-codes" hidden><b>Save these recovery codes now.</b> Each works once if you lose your phone, and they are not shown again.<pre data-tap-copy title="Tap to copy"></pre><button type="button" class="tp-btn tp-btn-gold">I have saved them</button></div>
     <div role="status" id="tfa-msg" class="ns-tfa-text"></div>
   </div>
   <script>
@@ -234,7 +234,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <?php else: ?>
     <?php foreach ($txs as $tx):
       $isCredit = in_array($tx->type,['topup']);
-      $icon = match($tx->type) { 'topup'=>'wallet','subscription'=>'star', default=>'refresh-cw' };
+      $icon = match($tx->type) { 'topup'=>'wallet','subscription'=>'crown', default=>'refresh-cw' };
       $label = $tx->type === 'subscription' ? ($tx->plan_id.' plan') : 'Wallet top-up';
     ?>
     <div class="tp-tx-item">

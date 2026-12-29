@@ -240,6 +240,8 @@ document.querySelectorAll('.tp-pm-tab').forEach(tab => {
         if (hiddenMethod) hiddenMethod.value = tab.dataset.method;
         const submitWrap = document.getElementById('tp-submit-wrap');
         if (submitWrap) submitWrap.style.display = 'block';
+        const go = document.getElementById('tp-topup-btn');
+        if (go) go.textContent = go.dataset[tab.dataset.method] || go.dataset.manual;
     });
 });
 
@@ -376,3 +378,32 @@ document.addEventListener('click', function (e) {
   new MutationObserver(function(){ if (!due) { due = true; requestAnimationFrame(function(){ due = false; run(); }); } })
     .observe(document.body, {childList:true, subtree:true, characterData:true});
 })();
+
+/* ── Tap to copy: codes, numbers, keys ─────────────── */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-tap-copy]') : null; if (!el) return;
+  e.preventDefault();
+  var text = el.getAttribute('data-tap-copy') || el.textContent.trim();
+  var done = function () { el.classList.add('copied'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('copied'); }, 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy this', text); });
+  else window.prompt('Copy this', text);
+});
+/* A short page keeps its footer at the bottom of the screen. */
+(function () {
+  var f = document.querySelector('.tp-footer'); if (!f) return;
+  var settle = function () {
+    f.style.marginTop = '';
+    var gap = window.innerHeight - (f.getBoundingClientRect().bottom + window.scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom);
+    if (gap > 1) f.style.marginTop = (parseFloat(getComputedStyle(f).marginTop) + gap) + 'px';
+  };
+  /* Phones fire resize when the address bar slides during a scroll, so only a width change counts. */
+  var width = window.innerWidth;
+  window.addEventListener('load', settle); window.addEventListener('resize', function () { if (window.innerWidth !== width) { width = window.innerWidth; settle(); } }); settle();
+})();
+/* The language menu closes on a click elsewhere or Escape. */
+['click','keydown'].forEach(function (type) {
+  document.addEventListener(type, function (e) {
+    if (type === 'keydown' && e.key !== 'Escape') return;
+    document.querySelectorAll('details.tp-lang[open]').forEach(function (d) { if (type === 'keydown' || !d.contains(e.target)) d.open = false; });
+  });
+});

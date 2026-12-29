@@ -18,7 +18,7 @@ $bookingOf = static function (array $tips): string {
 $fpCode = $bookingOf($fpCur); $bpCode = $bookingOf($bpCur);
 $codeBox = static function (string $code, string $sport): string {
     if ($code === '') return '';
-    return '<div class="tp-booking"><span class="tp-booking-lbl">'.tp_h($sport.' booking code').'</span><span class="tp-booking-code">'.tp_h($code).'</span><button type="button" class="tp-copy" data-copy="'.tp_h($code).'">Copy</button></div>';
+    return '<button type="button" class="tp-booking" data-tap-copy="'.tp_h($code).'" title="Tap to copy"><span class="tp-booking-lbl">'.tp_h($sport.' booking code').'</span><span class="tp-booking-code">'.tp_h($code).'</span></button>';
 };
 $vipWon = TipsterTips::getAll(['access'=>'vip','result'=>'won','order'=>'kickoff DESC'], 6);
 require TIPSTER_ROOT.'/templates/partials/header.php';
@@ -43,7 +43,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <h1><?php tp_et('WIN'); ?><br><span class="outline"><?php tp_et('MORE.'); ?></span><br><?php tp_et('BET SMART.'); ?></h1>
   <p class="tp-hero-sub">Expert predictions from professional analysts. Real-time odds, VIP banker tips &amp; confidence ratings across 60+ leagues worldwide.</p>
   <div class="tp-hero-actions">
-    <a href="<?php echo tp_url('tips'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('zap', 17); ?> <?php tp_et('Today\'s Tips'); ?></a>
+    <a href="<?php echo tp_url('tips'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('calendar', 17); ?> <?php tp_et('Today\'s Tips'); ?></a>
     <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-outline tp-btn-lg"><?php tp_et('View VIP Plans'); ?> →</a>
   </div>
 </section>
@@ -56,7 +56,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 <!-- FREE FOOTBALL -->
 <section class="tp-section">
   <div class="tp-section-header">
-    <div class="tp-section-left"><div class="tp-section-label"><?php tp_et('All Selections'); ?></div><div class="tp-section-title"><?php echo tp_icon('football', 30); ?> <?php tp_et('FREE FOOTBALL TIPS'); ?></div></div>
+    <div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('football', 30); ?> <?php tp_et('FREE FOOTBALL TIPS'); ?></div></div>
     <div class="tp-head-side"><?php echo $codeBox($fpCode, 'Football'); ?><a href="<?php echo tp_url('tips'); ?>" class="tp-section-link"><?php tp_et('View all'); ?> <span>→</span></a></div>
   </div>
   <?php if(!empty($fpCur)):?>
@@ -69,7 +69,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <?php foreach($fpCur as $i=>$t):$res=$t->result?:'pending'; ?>
     <tr class="<?php tp_e($res); ?>" style="animation-delay:<?php echo $i*70; ?>ms">
       <td><span style="background:rgba(240,180,41,.12);color:var(--gold);border:1px solid rgba(240,180,41,.3);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700">Tip <?php echo $i+1; ?></span></td>
-      <td><div class="match-name"><?php if($t->is_banker):?><span class="badge-banker"><?php echo tp_icon('star', 10); ?> <?php tp_et('BANKER'); ?></span><?php endif;?><?php tp_e($t->home);?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php tp_e($t->away);?></div><?php if($t->league):?><div class="match-league"><?php tp_e($t->league);?></div><?php endif;?></td>
+      <td><div class="match-name"><?php if($t->is_banker):?><span class="badge-banker"><?php echo tp_icon('star', 10); ?> <?php tp_et('BANKER'); ?></span><?php endif;?><?php echo TipsterBadges::img((string)$t->sport, (string)$t->home); tp_e($t->home);?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php echo TipsterBadges::img((string)$t->sport, (string)$t->away); tp_e($t->away);?></div><?php if($t->league):?><div class="match-league"><?php tp_e($t->league);?></div><?php endif;?></td>
       <td data-label="Tip"><span class="badge-tip"><?php tp_e($t->tip_val);?></span></td>
       <td data-label="Odds" style="text-align:center"><div class="tip-odds"><?php tp_e($t->odds);?></div></td>
       <td data-label="Kickoff"><div class="tip-ko"><div class="date"><?php echo $t->kickoff?htmlspecialchars(date('D d M',strtotime($t->kickoff))):'—';?></div><div class="time"><?php echo $t->kickoff?htmlspecialchars(date('H:i',strtotime($t->kickoff))).' GMT':'';?></div><?php if($res!=='pending'&&$t->home_score!==null):?><div class="score">FT <?php echo $t->home_score.' – '.$t->away_score;?></div><?php endif;?></div></td>
@@ -85,7 +85,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 
 <!-- FREE BASKETBALL -->
 <section class="tp-section">
-  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-label"><?php echo tp_icon('basketball', 12); ?> <?php tp_et('Basketball'); ?></div><div class="tp-section-title"><?php tp_et('FREE BASKETBALL TIPS'); ?></div></div><div class="tp-head-side"><?php echo $codeBox($bpCode, 'Basketball'); ?></div></div>
+  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('basketball', 30); ?> <?php tp_et('FREE BASKETBALL TIPS'); ?></div></div><div class="tp-head-side"><?php echo $codeBox($bpCode, 'Basketball'); ?></div></div>
   <?php if(!empty($bpCur)):?>
   <table class="tp-table" cellspacing="0">
     <thead class="tp-table-head"><tr><th>#</th><th><?php tp_et('Match'); ?></th><th><?php tp_et('Tip'); ?></th><th style="text-align:center"><?php tp_et('Odds'); ?></th><th><?php tp_et('Tip-off'); ?></th><th><?php tp_et('Result'); ?></th></tr></thead>
@@ -93,7 +93,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <?php foreach($bpCur as $i=>$t):$res=$t->result?:'pending';?>
     <tr class="<?php tp_e($res);?>" style="animation-delay:<?php echo $i*70;?>ms">
       <td><span style="background:rgba(249,115,22,.12);color:#fb923c;border:1px solid rgba(249,115,22,.3);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700">Tip <?php echo $i+1;?></span></td>
-      <td><div class="match-name"><span style="color:#fb923c"><?php echo tp_icon('basketball', 14); ?></span> <?php tp_e($t->home);?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php tp_e($t->away);?></div><?php if($t->league):?><div class="match-league"><?php tp_e($t->league);?></div><?php endif;?></td>
+      <td><div class="match-name"><span style="color:#fb923c"><?php echo tp_icon('basketball', 14); ?></span> <?php echo TipsterBadges::img((string)$t->sport, (string)$t->home); tp_e($t->home);?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php echo TipsterBadges::img((string)$t->sport, (string)$t->away); tp_e($t->away);?></div><?php if($t->league):?><div class="match-league"><?php tp_e($t->league);?></div><?php endif;?></td>
       <td data-label="Tip"><span class="badge-tip"><?php tp_e($t->tip_val);?></span></td>
       <td data-label="Odds" style="text-align:center"><div class="tip-odds"><?php tp_e($t->odds);?></div></td>
       <td data-label="Tip-off"><div class="tip-ko"><div class="date"><?php echo $t->kickoff?htmlspecialchars(date('D d M',strtotime($t->kickoff))):'—';?></div><div class="time"><?php echo $t->kickoff?htmlspecialchars(date('H:i',strtotime($t->kickoff))).' GMT':'';?></div></div></td>
@@ -108,12 +108,12 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 
 <?php if($vipWon):?>
 <section class="tp-section">
-  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-label"><?php echo tp_icon('trophy', 12); ?> <?php tp_et('Proven results'); ?></div><div class="tp-section-title"><?php tp_et('VIP WON'); ?></div></div></div>
+  <div class="tp-section-header"><div class="tp-section-left"><div class="tp-section-title"><?php echo tp_icon('trophy', 30); ?> <?php tp_et('VIP WON'); ?></div></div></div>
   <div class="tp-won-grid">
     <?php foreach($vipWon as $w):?>
     <article class="tp-won">
       <div class="tp-won-top"><span><?php echo tp_icon($w->sport==='basketball'?'basketball':'football', 13); ?> <?php tp_e($w->league ?: ucfirst($w->sport)); ?></span><span class="tp-won-badge">WON <?php echo tp_icon('check', 12); ?></span></div>
-      <div class="tp-won-match"><?php tp_e($w->home); ?> <span class="tp-won-meta">vs</span> <?php tp_e($w->away); ?></div>
+      <div class="tp-won-match"><?php echo TipsterBadges::img((string)$w->sport, (string)$w->home); tp_e($w->home); ?> <span class="tp-won-meta">vs</span> <?php echo TipsterBadges::img((string)$w->sport, (string)$w->away); tp_e($w->away); ?></div>
       <div class="tp-won-meta"><?php echo $w->kickoff?htmlspecialchars(date('D d M Y',strtotime($w->kickoff))):''; ?><?php if($w->home_score!==null&&$w->away_score!==null):?> · FT <?php echo (int)$w->home_score.' – '.(int)$w->away_score; ?><?php endif;?></div>
       <div class="tp-won-foot"><span class="badge-tip"><?php tp_e($w->tip_val); ?></span><span class="tp-won-odds"><?php tp_e($w->odds); ?></span></div>
     </article>

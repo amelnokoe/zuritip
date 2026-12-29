@@ -12,10 +12,11 @@ class TipsterMailer {
         return compact('host','user','pass','port','from','name');
     }
 
-    public static function send(string $to, string $subject, string $html, string $text = ''): bool {
+    public static function send(string $to, string $subject, string $html, string $text = '', string $replyTo = ''): bool {
+        if (!filter_var($replyTo, FILTER_VALIDATE_EMAIL)) $replyTo = '';
         if (!TipsterDB::getSetting('emails_enabled',1)) return false;
         $s = self::smtp();
-        if (!$s['host'] || !$s['from']) return self::phpMail($to, $subject, $text ?: strip_tags($html), $s['from']??'', $s['name']);
+        if (!$s['host'] || !$s['from']) return self::phpMail($to, $subject, $text ?: strip_tags($html), $s['from']??'', $s['name'], $replyTo);
 
         // Use PHPMailer if available
         $pm = TIPSTER_ROOT.'/vendor/PHPMailer/PHPMailer.php';
@@ -34,6 +35,7 @@ class TipsterMailer {
                 $mail->Port       = $s['port'];
                 $mail->setFrom($s['from'], $s['name']);
                 $mail->addAddress($to);
+                if ($replyTo) $mail->addReplyTo($replyTo);
                 $mail->isHTML(true);
                 $mail->Subject = $subject;
                 $mail->Body    = $html;
@@ -43,12 +45,13 @@ class TipsterMailer {
             } catch (\Exception $e) { return false; }
         }
 
-        return self::phpMail($to, $subject, $text ?: strip_tags($html), $s['from'], $s['name']);
+        return self::phpMail($to, $subject, $text ?: strip_tags($html), $s['from'], $s['name'], $replyTo);
     }
 
-    private static function phpMail(string $to, string $subj, string $body, string $from, string $name): bool {
+    private static function phpMail(string $to, string $subj, string $body, string $from, string $name, string $replyTo = ''): bool {
         $name = preg_replace('/[\r\n]+/', ' ', $name); $from = preg_replace('/[\r\n]+/', '', $from);
         $headers  = "From: {$name} <{$from}>\r\n";
+        if ($replyTo) $headers .= "Reply-To: {$replyTo}\r\n";
         $headers .= "MIME-Version: 1.0\r\n";
         $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
         return @mail($to, $subj, $body, $headers);

@@ -5,14 +5,14 @@ function sys_size($b){ return $b > 1048576 ? round($b/1048576,1).' MB' : max(1,r
   <div class="adm-page-title">Backups &amp; updates</div>
   <div id="sy-msg" class="adm-alert"></div>
 
-  <div class="adm-card" style="margin-bottom:16px">
+  <div class="adm-card" data-panel="Update" style="margin-bottom:16px">
     <div class="adm-card-title" style="margin-bottom:8px">Software update <span style="font-weight:400;color:var(--white4)">· installed v<?php echo TIPSTER_VER; ?></span></div>
     <p id="up-info" style="color:var(--white3);font-size:14px;margin:0 0 10px"><?php echo $latest && version_compare($latest, TIPSTER_VER, '>') ? 'Version <b>'.tp_h($latest).'</b> is available.' : 'No update known'.($checked ? ' (checked '.tp_h($checked).')' : '').'.'; ?></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="adm-btn adm-btn-ghost adm-btn-sm" id="up-check">Check for updates</button><button class="adm-btn adm-btn-gold adm-btn-sm" id="up-apply" style="display:none">Back up &amp; update now</button></div>
     <p style="color:var(--white4);font-size:12px;margin:10px 0 0">Before updating, your code and database are backed up automatically. The new version is signature-checked and health-tested; if it does not start, the previous version is restored automatically. Your config, uploads and modules are never overwritten.</p>
   </div>
 
-  <div class="adm-card" style="margin-bottom:16px">
+  <div class="adm-card" data-panel="Backups" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="adm-card-title">Backups</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="adm-btn adm-btn-gold adm-btn-sm" data-bk="db">Back up database</button><button class="adm-btn adm-btn-ghost adm-btn-sm" data-bk="full">Database + uploads &amp; modules</button></div></div>
     <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Created (UTC)</th><th>Type</th><th>Reason</th><th>Version</th><th>Size</th><th></th></tr></thead><tbody>
@@ -32,7 +32,7 @@ function sys_size($b){ return $b > 1048576 ? round($b/1048576,1).' MB' : max(1,r
     <p style="color:var(--white4);font-size:12px;margin:10px 0 0">Backups are stored in <code>storage/backups</code> (blocked from the web) and never contain <code>config.php</code>. Download a copy off the server regularly — a backup on the same server will not help if the server is lost. Restoring the database signs everyone out.</p>
   </div>
 
-  <div class="adm-card">
+  <div class="adm-card" data-panel="Health">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="adm-card-title">Health check <span class="adm-badge <?php echo $sum==='ok'?'adm-badge-green':($sum==='warn'?'adm-badge-gold':'adm-badge-red'); ?>"><?php echo $sum==='ok'?'All good':($sum==='warn'?'Needs attention':'Problems'); ?></span></div><button class="adm-btn adm-btn-ghost adm-btn-sm" onclick="location.reload()">Re-run</button></div>
     <?php foreach ($health as $h): ?><div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><span style="width:18px;color:<?php echo $h['status']==='ok'?'#4ade80':($h['status']==='warn'?'#f5a623':'#f87171'); ?>"><?php echo tp_icon($h['status']==='ok'?'circle-check':($h['status']==='warn'?'alert-triangle':'circle-x'),16); ?></span><b style="min-width:190px;color:var(--white)"><?php tp_e($h['label']); ?></b><span style="color:var(--white3);overflow-wrap:anywhere"><?php tp_e($h['detail']); ?></span></div><?php endforeach; ?>
   </div>

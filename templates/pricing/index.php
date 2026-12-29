@@ -44,7 +44,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <?php else: ?>
         <button class="tp-btn tp-btn-gold tp-subscribe" style="width:100%;justify-content:center"
           data-plan="<?php tp_e($pl['id']); ?>" data-price="<?php tp_e($pl['price']); ?>" data-name="<?php tp_e($pl['name']); ?>">
-          <?php echo tp_icon('zap', 15); ?> Subscribe — <?php tp_e($sym.$pl['price']); ?>
+          <?php echo tp_icon('crown', 15); ?> Subscribe — <?php tp_e($sym.$pl['price']); ?>
         </button>
         <?php endif; ?>
       <?php else: ?>
@@ -58,7 +58,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <div class="tp-section-label" style="justify-content:center;display:flex;margin-bottom:12px"><?php tp_et('Simple Process'); ?></div>
     <h2 style="font-family:var(--font-display);font-size:36px;letter-spacing:2px;color:var(--white);margin-bottom:40px"><?php tp_et('HOW IT WORKS'); ?></h2>
     <div class="tp-how">
-      <?php foreach ([['wallet','Top Up','Add funds to your wallet via MoMo, card, or crypto'],['target','Choose Plan','Pick daily, weekly, or monthly VIP access'],['star','Get Access','Instantly unlock all VIP tips &amp; banker selections'],['trophy','Win More','Follow expert tips &amp; track your results']] as $i=>[$ic,$t,$d]): ?>
+      <?php foreach ([['wallet','Top Up', 'Add funds to your wallet'.(TipsterPayment::labels() ? ' with '.tp_h(implode(', ', TipsterPayment::labels())) : '')],['calendar','Choose Plan','Pick daily, weekly, or monthly VIP access'],['crown','Get Access','Instantly unlock all VIP tips &amp; banker selections'],['trophy','Win More','Follow expert tips &amp; track your results']] as $i=>[$ic,$t,$d]): ?>
       <div class="tp-how-step">
         <div class="tp-how-num"><?php echo $i+1; ?></div>
         <div style="color:var(--gold);margin-bottom:10px"><?php echo tp_icon($ic, 24); ?></div>

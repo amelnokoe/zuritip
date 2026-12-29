@@ -85,9 +85,10 @@ $_lic       = TipsterLicense::current();
   </a>
 
   <div class="tp-nav-links">
-    <a href="<?php echo tp_url('tips'); ?>"      class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('circle-dot',15); ?> <?php tp_et('Tips'); ?></a>
-    <a href="<?php echo tp_url('vip-tips'); ?>"  class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('star',15); ?> <?php tp_et('VIP Tips'); ?></a>
-    <a href="<?php echo tp_url('pricing'); ?>"   class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('gem',15); ?> <?php tp_et('Plans'); ?></a>
+    <a href="<?php echo tp_url('tips'); ?>"      class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('football',15); ?> <?php tp_et('Tips'); ?></a>
+    <a href="<?php echo tp_url('vip-tips'); ?>"  class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('crown',15); ?> <?php tp_et('VIP Tips'); ?></a>
+    <?php if (TipsterDB::getSetting('ai_enabled','0') === '1'): ?><a href="<?php echo tp_url('ai'); ?>" class="<?php echo tp_is_active('/ai'); ?>"><?php echo tp_icon('naval-ai',15); ?> <?php tp_et('AI'); ?></a><?php endif; ?>
+    <a href="<?php echo tp_url('pricing'); ?>"   class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('wallet-cards',15); ?> <?php tp_et('Plans'); ?></a>
     <?php foreach (TipsterCms::menu('nav') as $_m): ?><a href="<?php echo tp_url($_m->slug); ?>" class="<?php echo tp_is_active('/'.$_m->slug); ?>"><?php tp_e($_m->title); ?></a><?php endforeach; ?>
     <?php if ($_isAdmin): ?>
     <a href="<?php echo tp_url('admin'); ?>"     class="<?php echo tp_is_active('/admin'); ?>" style="color:var(--electric)"><?php echo tp_icon('layout-dashboard',15); ?> <?php tp_et('Admin'); ?></a>
@@ -102,8 +103,9 @@ $_lic       = TipsterLicense::current();
       <a href="#" class="tp-btn tp-btn-outline tp-btn-sm tp-logout"><?php tp_et('Logout'); ?></a>
     <?php else: ?>
       <a href="<?php echo tp_url('auth?tab=login'); ?>" class="tp-btn tp-btn-outline tp-btn-sm"><?php tp_et('Login'); ?></a>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-sm"><?php echo tp_icon('zap',15); ?> <?php tp_et('Get VIP'); ?></a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-sm"><?php echo tp_icon('crown',15); ?> <?php tp_et('Get VIP'); ?></a>
     <?php endif; ?>
+    <?php echo TipsterI18n::switcher('tp-lang--top'); ?>
     <button class="tp-burger" type="button" aria-label="Open menu" aria-expanded="false" data-tp-menu><?php echo tp_icon('menu',22); ?></button>
   </div>
 </nav>
@@ -125,10 +127,12 @@ $_lic       = TipsterLicense::current();
 
   <nav class="tp-drawer-group" aria-label="Browse">
     <a href="<?php echo tp_url(); ?>" class="<?php echo trim(TipsterApp::requestPath(),'/')===''?'active':''; ?>"><?php echo tp_icon('home',19); ?> <?php tp_et('Home'); ?></a>
-    <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('circle-dot',19); ?> <?php tp_et('Free Tips'); ?></a>
-    <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('star',19); ?> <?php tp_et('VIP Tips'); ?></a>
-    <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('gem',19); ?> <?php tp_et('Plans'); ?></a>
+    <a href="<?php echo tp_url('tips'); ?>" class="<?php echo tp_is_active('/tips'); ?>"><?php echo tp_icon('football',19); ?> <?php tp_et('Free Tips'); ?></a>
+    <a href="<?php echo tp_url('vip-tips'); ?>" class="<?php echo tp_is_active('/vip-tips'); ?>"><?php echo tp_icon('crown',19); ?> <?php tp_et('VIP Tips'); ?></a>
+    <?php if (TipsterDB::getSetting('ai_enabled','0') === '1'): ?><a href="<?php echo tp_url('ai'); ?>" class="<?php echo tp_is_active('/ai'); ?>"><?php echo tp_icon('naval-ai',19); ?> <?php tp_et('AI'); ?></a><?php endif; ?>
+    <a href="<?php echo tp_url('pricing'); ?>" class="<?php echo tp_is_active('/pricing'); ?>"><?php echo tp_icon('wallet-cards',19); ?> <?php tp_et('Plans'); ?></a>
     <?php foreach (TipsterCms::menu('nav') as $_m): ?><a href="<?php echo tp_url($_m->slug); ?>" class="<?php echo tp_is_active('/'.$_m->slug); ?>"><?php echo tp_icon('file-text',19); ?> <?php tp_e($_m->title); ?></a><?php endforeach; ?>
+    <?php foreach (TipsterCms::menu('footer') as $_m): if (!in_array($_m->slug, ['about','contact'], true)) continue; ?><a href="<?php echo tp_url($_m->slug); ?>" class="<?php echo tp_is_active('/'.$_m->slug); ?>"><?php echo tp_icon($_m->slug === 'contact' ? 'mail' : 'info',19); ?> <?php tp_e($_m->title); ?></a><?php endforeach; ?>
   </nav>
 
   <?php if ($_user): ?>
@@ -143,7 +147,7 @@ $_lic       = TipsterLicense::current();
     <?php if ($_user): ?>
       <a href="#" class="tp-btn tp-btn-outline tp-logout"><?php echo tp_icon('log-out',17); ?> <?php tp_et('Logout'); ?></a>
     <?php else: ?>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('zap',17); ?> <?php tp_et('Get VIP'); ?></a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold"><?php echo tp_icon('crown',17); ?> <?php tp_et('Get VIP'); ?></a>
       <a href="<?php echo tp_url('auth?tab=login'); ?>" class="tp-btn tp-btn-outline"><?php echo tp_icon('log-in',17); ?> <?php tp_et('Login / Register'); ?></a>
     <?php endif; ?>
   </div>

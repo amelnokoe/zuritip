@@ -10,7 +10,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
 <section class="tp-section" style="padding-top:40px">
   <div class="tp-section-header">
     <div class="tp-section-left">
-      <div class="tp-section-label"><?php echo tp_icon('star', 12); ?> <?php tp_et('Premium Access'); ?></div>
+      <div class="tp-section-label"><?php echo tp_icon('crown', 12); ?> <?php tp_et('Premium Access'); ?></div>
       <div class="tp-section-title" style="color:var(--gold)"><?php tp_et('VIP TIPS'); ?></div>
     </div>
     <?php if ($isVip): ?>
@@ -28,7 +28,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
       <div style="color:var(--gold);margin-bottom:20px"><?php echo tp_icon('lock', 56); ?></div>
       <h2 style="font-family:var(--font-display);font-size:42px;letter-spacing:2px;color:var(--white);margin-bottom:12px"><?php tp_et('VIP TIPS ARE LOCKED'); ?></h2>
       <p style="color:var(--white4);font-size:15px;max-width:480px;margin:0 auto 32px;line-height:1.7"><?php tp_et('Unlock banker tips, confidence ratings, stake levels and expert VIP predictions for today.'); ?></p>
-      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('zap', 17); ?> <?php tp_et('Unlock VIP Access'); ?> →</a>
+      <a href="<?php echo tp_url('pricing'); ?>" class="tp-btn tp-btn-gold tp-btn-lg"><?php echo tp_icon('crown', 17); ?> <?php tp_et('Unlock VIP Access'); ?> →</a>
       <p style="color:var(--white5);font-size:12px;margin-top:16px"><?php tp_et('No wallet?'); ?> <a href="<?php echo tp_url('topup'); ?>" style="color:var(--gold)"><?php tp_et('Top up here'); ?> →</a></p>
     </div>
   </div>
@@ -38,10 +38,10 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     $sb=''; foreach($current as $t){if($t->booking_code){$sb=$t->booking_code;break;}} ?>
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(245,166,35,.07);border:1px solid var(--goldline);border-radius:12px;padding:14px 20px;margin-bottom:16px">
     <div style="display:flex;align-items:center;gap:10px">
-      <span class="slip-badge"><?php echo tp_icon('star', 11); ?> VIP SLIP <?php echo $label; ?></span>
+      <span class="slip-badge"><?php echo tp_icon('crown', 11); ?> VIP SLIP <?php echo $label; ?></span>
       <span style="color:var(--white4);font-size:12px"><?php echo count($current); ?> <?php tp_et('games'); ?></span>
     </div>
-    <?php if($sb): ?><span style="background:rgba(245,166,35,.1);border:1px solid var(--goldline);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--gold);font-family:monospace"><?php tp_e($sb); ?></span><?php endif; ?>
+    <?php if($sb): ?><button type="button" class="tp-code" data-tap-copy="<?php tp_e($sb); ?>" title="Tap to copy"><?php tp_e($sb); ?></button><?php endif; ?>
   </div>
   <table class="tp-table" cellspacing="0">
     <thead class="tp-table-head"><tr><th>#</th><th><?php tp_et('Match'); ?></th><th><?php tp_et('Tip'); ?></th><th style="text-align:center"><?php tp_et('Odds'); ?></th><th><?php tp_et('Confidence'); ?></th><th><?php tp_et('Stake'); ?></th><th><?php tp_et('Kickoff'); ?></th><th><?php tp_et('Result'); ?></th></tr></thead>
@@ -53,7 +53,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
         <div class="match-name">
           <?php if($t->is_banker): ?><span class="badge-banker"><?php echo tp_icon('star', 10); ?> <?php tp_et('BANKER'); ?></span><?php endif; ?>
           <?php echo $t->sport==='basketball'?'<span style="color:#fb923c">'.tp_icon('basketball',14).'</span> ':''; ?>
-          <?php tp_e($t->home); ?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php tp_e($t->away); ?> <a href="<?php tp_e(TipsterShare::tipUrl((int)$t->id)); ?>" title="Share this tip" aria-label="Share this tip" style="text-decoration:none;font-size:12px;margin-left:6px"><?php echo tp_icon('external-link', 14); ?></a>
+          <?php echo TipsterBadges::img((string)$t->sport, (string)$t->home); tp_e($t->home); ?> <span style="color:var(--white5);font-size:11px;margin:0 4px">VS</span> <?php echo TipsterBadges::img((string)$t->sport, (string)$t->away); tp_e($t->away); ?> <a href="<?php tp_e(TipsterShare::tipUrl((int)$t->id)); ?>" title="Share this tip" aria-label="Share this tip" style="text-decoration:none;font-size:12px;margin-left:6px"><?php echo tp_icon('external-link', 14); ?></a>
         </div>
         <?php if($t->league): ?><div class="match-league"><?php tp_e($t->league); ?></div><?php endif; ?>
       </td>
@@ -79,7 +79,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </table>
   <?php echo TipsterTips::pager('slip', $page, $total); ?>
   <?php elseif($isVip): ?>
-  <div class="tp-empty"><div class="icon"><?php echo tp_icon('star', 44); ?></div><p><?php tp_et('No VIP tips posted yet — check back soon!'); ?></p></div>
+  <div class="tp-empty"><div class="icon"><?php echo tp_icon('crown', 44); ?></div><p><?php tp_et('No VIP tips posted yet — check back soon!'); ?></p></div>
   <?php endif; ?>
 </section>
 <?php require TIPSTER_ROOT.'/templates/partials/footer.php'; ?>
