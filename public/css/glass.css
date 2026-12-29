@@ -153,10 +153,6 @@ body.tp-nav-open .tp-drawer-bg{opacity:1;pointer-events:auto}
 @media(max-width:560px){.cms-card{flex-direction:column}.cms-card img{width:100%;height:160px}}
 
 /* Language switcher */
-.tp-lang{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:10px 16px;font-size:13px}
-.tp-lang a{color:var(--white4,#a1a1aa);text-decoration:none;padding:2px 6px;border-radius:6px}
-.tp-lang a:hover{color:var(--white,#fff)}
-.tp-lang a.on{color:var(--gold,#f5a623);font-weight:700}
 
 /* ── Mobile polish (4.8) ──────────────────────────────────────────── */
 .adm-tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
@@ -167,9 +163,7 @@ body.tp-nav-open .tp-drawer-bg{opacity:1;pointer-events:auto}
   img,video{max-width:100%;height:auto}
 }
 @media(pointer:coarse){
-  .tp-lang a,.tp-section-link,.lock-cta,.zy-toast button,.adm-btn,.tp-footer a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-  .tp-lang{gap:2px 6px}
-  .tp-lang a{padding:0 10px}
+  .tp-section-link,.lock-cta,.zy-toast button,.adm-btn,.tp-footer a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .adm-nav a{min-height:44px}
 }
 @media(max-width:860px){html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}}
@@ -473,3 +467,32 @@ button.tp-booking{font:inherit;text-align:left;color:var(--gold)}
 .ai-wrap .cms-card:hover{border-color:var(--glass-hi,rgba(255,255,255,.2))}
 .cms-card h2 img{width:24px;height:24px;object-fit:contain;border-radius:0;vertical-align:-5px;margin-right:6px}
 @media(max-width:560px){.cms-card h2 img{width:24px;height:24px}}
+
+/* Language menu: a flag that opens the list */
+.tp-lang{position:relative;font-size:13px}
+.tp-lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:38px;padding:0 10px;border:1px solid var(--glass-border);border-radius:10px;color:var(--white2)}
+.tp-lang summary::-webkit-details-marker{display:none}
+.tp-lang summary:hover,.tp-lang[open] summary{background:rgba(255,255,255,.06)}
+.tp-flag{border-radius:3px;flex:none}
+.tp-lang-list{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:300;min-width:180px;display:flex;flex-direction:column;padding:6px;border-radius:14px;background:#12131b;border:1px solid var(--glass-border);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.tp-lang-list a{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 10px;border-radius:9px;color:var(--white2);text-decoration:none}
+.tp-lang-list a:hover{background:rgba(255,255,255,.07);color:var(--white)}
+.tp-lang-list a.on{color:var(--gold);font-weight:700}
+.tp-lang--top .tp-lang-now{display:none}
+.tp-lang--up .tp-lang-list{top:auto;bottom:calc(100% + 8px)}
+/* Footer */
+.tp-footer.ft{display:block;text-align:start;padding-block:40px 24px}
+.ft-top{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:28px}
+.ft-brand img{height:44px;width:auto;display:block}
+.ft-brand strong{font-family:var(--font-display);font-size:20px;color:var(--white)}
+.ft-brand p{margin:12px 0 14px;max-width:300px;font-size:13px;line-height:1.7;color:var(--white3)}
+.ft-social{display:flex;flex-wrap:wrap;gap:8px}
+.tp-footer .ft-social a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--glass-border);border-radius:10px;font-size:13px;color:var(--white2);text-decoration:none}
+.tp-footer .ft-social a:hover{border-color:var(--goldline);color:var(--gold)}
+.ft-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ft-col h2{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+.tp-footer .ft-col a{display:inline-flex;align-items:center;justify-content:flex-start;min-height:32px;font-size:13.5px;color:var(--white3);text-decoration:none}
+.tp-footer .ft-col a:hover{color:var(--gold)}
+.ft-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--glass-border);font-size:12px;color:var(--white4)}
+.ft-age{border:1px solid var(--glass-border);border-radius:999px;padding:5px 12px}
+@media(max-width:760px){.ft-top{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-brand{grid-column:1/-1}.tp-footer .ft-col a{min-height:44px}}

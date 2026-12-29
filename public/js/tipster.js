@@ -398,3 +398,10 @@ document.addEventListener('click', function (e) {
   };
   window.addEventListener('load', settle); window.addEventListener('resize', settle); settle();
 })();
+/* The language menu closes on a click elsewhere or Escape. */
+['click','keydown'].forEach(function (type) {
+  document.addEventListener(type, function (e) {
+    if (type === 'keydown' && e.key !== 'Escape') return;
+    document.querySelectorAll('details.tp-lang[open]').forEach(function (d) { if (type === 'keydown' || !d.contains(e.target)) d.open = false; });
+  });
+});

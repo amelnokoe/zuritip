@@ -52,11 +52,25 @@ class TipsterI18n {
     }
 
     /** Footer/header switcher markup (empty when only one language is on). */
-    public static function switcher(): string {
+    /** Small drawn flags (emoji flags do not show on Windows). */
+    public static function flag(string $code): string {
+        $f = [
+            'en'=>'<path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/>',
+            'ar'=>'<path fill="#006c35" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="1.6" stroke-linecap="round" d="M6 6h12M8 4.2v1.8M11 4.2v1.8M14 4.2v1.8M16.5 4.8 15 6M6.5 11.2h10M15 10.2v2"/>',
+            'es'=>'<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/><path fill="#aa151b" d="M5 6h3v3.2a1.5 1.5 0 0 1-3 0z"/>',
+            'fr'=>'<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#0055a4" d="M0 0h8v16H0z"/><path fill="#ef4135" d="M16 0h8v16h-8z"/>',
+            'pt'=>'<path fill="#f00" d="M0 0h24v16H0z"/><path fill="#060" d="M0 0h9.6v16H0z"/><circle cx="9.6" cy="8" r="3.2" fill="#ff0"/><circle cx="9.6" cy="8" r="1.7" fill="#fff" stroke="#c00" stroke-width=".7"/>',
+        ][$code] ?? '<path fill="#3f3f46" d="M0 0h24v16H0z"/>';
+        return '<svg class="tp-flag" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" focusable="false">'.$f.'</svg>';
+    }
+
+    /** A flag button that opens the list of languages, each with its flag and name. */
+    public static function switcher(string $class = ''): string {
         $en = self::enabled(); if (count($en) < 2) return '';
-        $h = '<div class="tp-lang" role="navigation" aria-label="Language">';
-        foreach ($en as $c => $m) $h .= '<a href="'.tp_h(tp_url('language/'.$c)).'" hreflang="'.tp_h($c).'" lang="'.tp_h($c).'"'.($c === self::code() ? ' aria-current="true" class="on"' : '').'>'.tp_h($m['name']).'</a>';
-        return $h.'</div>';
+        $now = $en[self::code()]['name'] ?? 'English';
+        $h = '<details class="tp-lang '.tp_h($class).'"><summary aria-label="Language: '.tp_h($now).'">'.self::flag(self::code()).'<span class="tp-lang-now">'.tp_h($now).'</span>'.tp_icon('chevron-down', 13).'</summary><div class="tp-lang-list">';
+        foreach ($en as $c => $m) $h .= '<a href="'.tp_h(tp_url('language/'.$c)).'" hreflang="'.tp_h($c).'" lang="'.tp_h($c).'"'.($c === self::code() ? ' aria-current="true" class="on"' : '').'>'.self::flag($c).'<span>'.tp_h($m['name']).'</span></a>';
+        return $h.'</div></details>';
     }
 
     /* ── Admin ── */
