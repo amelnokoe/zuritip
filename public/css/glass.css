@@ -496,3 +496,8 @@ button.tp-booking{font:inherit;text-align:left;color:var(--gold)}
 .ft-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--glass-border);font-size:12px;color:var(--white4)}
 .ft-age{border:1px solid var(--glass-border);border-radius:999px;padding:5px 12px}
 @media(max-width:760px){.ft-top{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-brand{grid-column:1/-1}.tp-footer .ft-col a{min-height:44px}}
+
+/* Smooth scrolling: blur is redrawn every scroll frame, so only the bars keep it, and lightly */
+.tp-card,.tp-plan-card,.tp-stat-box,.tp-acct-stat,.tp-auth-box,.tp-auth-panel,.tp-addr-box,.adm-card,.adm-stat-card,.glass,.wz-card,.tp-stats-strip,.tp-btn-ghost,.tp-btn-outline,.adm-btn-ghost,.tp-drawer-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+.tp-nav{background:rgba(10,11,16,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tp-tabbar{background:rgba(16,17,24,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

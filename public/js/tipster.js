@@ -396,7 +396,9 @@ document.addEventListener('click', function (e) {
     var gap = window.innerHeight - (f.getBoundingClientRect().bottom + window.scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom);
     if (gap > 1) f.style.marginTop = (parseFloat(getComputedStyle(f).marginTop) + gap) + 'px';
   };
-  window.addEventListener('load', settle); window.addEventListener('resize', settle); settle();
+  /* Phones fire resize when the address bar slides during a scroll, so only a width change counts. */
+  var width = window.innerWidth;
+  window.addEventListener('load', settle); window.addEventListener('resize', function () { if (window.innerWidth !== width) { width = window.innerWidth; settle(); } }); settle();
 })();
 /* The language menu closes on a click elsewhere or Escape. */
 ['click','keydown'].forEach(function (type) {
