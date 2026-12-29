@@ -132,6 +132,7 @@ class TipsterAiApi {
         if (isset(TipsterAiClient::GEMINI_MODELS[$_POST['ai_gemini_model'] ?? ''])) TipsterDB::setSetting('ai_gemini_model', tp_post('ai_gemini_model'));
         foreach (['ai_leagues','ai_basketball_leagues'] as $k) if (isset($_POST[$k])) TipsterDB::setSetting($k, implode(',', array_filter(array_map('intval', explode(',', tp_post($k))))));
         if (isset($_POST['ai_about'])) TipsterDB::setSetting('ai_about', mb_substr(tp_post('ai_about'), 0, 3000));
+        if (isset($_POST['ai_facts'])) TipsterDB::setSetting('ai_facts', mb_substr(tp_post('ai_facts'), 0, 3000));
         // Keys are write-only: a blank box keeps the saved key.
         foreach (['ai_claude_key','ai_gemini_key','feed_api_key'] as $k) if (tp_post($k) !== '') TipsterDB::setSetting($k, tp_post($k));
         if (TipsterDB::getSetting('cron_secret_key','') === '') TipsterDB::setSetting('cron_secret_key', bin2hex(random_bytes(16)));

@@ -65,6 +65,8 @@ $per = static function(string $k) { echo '<div class="adm-field"><label class="a
     <div class="adm-card-title" style="margin-bottom:12px">About NavalStakes</div>
     <p style="color:var(--white4);font-size:12px;margin:0 0 12px">Naval AI gives this answer when someone asks about NavalStakes. Clear the box and save to go back to the standard text.</p>
     <div class="adm-field"><textarea class="adm-textarea" name="ai_about" rows="20" maxlength="3000" aria-label="About NavalStakes"><?php tp_e(TipsterAiEngine::about()); ?></textarea></div>
+    <div class="adm-field"><label class="adm-label">Anything else Naval AI should know</label><textarea class="adm-textarea" name="ai_facts" rows="6" maxlength="3000" placeholder="For example your support number, refund rule or current offer"><?php tp_e($set('ai_facts')); ?></textarea></div>
+    <p style="color:var(--white4);font-size:12px;margin:0 0 12px">Plans, prices, payment method, page links and social links are read from the site by themselves.</p>
     </div>
     <div class="adm-savebar">
       <button type="submit" class="adm-btn adm-btn-gold">Save</button>
