@@ -64,6 +64,7 @@ class TipsterApp {
         $R::add('GET', '/reset-password', $tpl('auth/reset.php'));
         $R::add('POST', '/api/auth/forgot', ['TipsterPasswordReset','ajaxForgot']);
         $R::add('POST', '/api/auth/reset',  ['TipsterPasswordReset','ajaxReset']);
+        $R::add('POST', '/api/contact', ['TipsterContact','ajaxSend']);
         $R::add('POST', '/api/admin/page-switch', ['TipsterPages','ajaxToggle']);
         $R::add('GET',  '/ai',                       $tpl('ai/index.php'));
         $R::add('GET',  '/cron/ai',                  ['TipsterAiApi','cron']);

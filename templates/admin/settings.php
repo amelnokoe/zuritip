@@ -220,6 +220,15 @@
     <p style="font-size:12px;color:var(--white5);margin-bottom:14px">Members with a matching verified Google email are linked to their existing account; new people get an account with a username made from their email. Accounts with two-factor authentication still enter their code after Google.</p>
     <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['google_enabled','google_client_id','google_client_secret'])">Save sign-in settings</button>
   </div>
+  <div class="adm-card">
+    <div class="adm-card-header" style="margin-bottom:14px"><div class="adm-card-title">Contact form protection (Cloudflare Turnstile)</div></div>
+    <p style="font-size:13px;color:var(--white4);margin-bottom:14px">Optional. In the Cloudflare dashboard → Turnstile, add a widget for this domain and paste its two keys here. The check appears on the Contact page once both are saved. Clear the site key to turn it off.</p>
+    <div class="adm-grid-2">
+      <div class="adm-field"><label class="adm-label">Site key</label><input class="adm-input" name="turnstile_site_key" value="<?php tp_e($cfg['turnstile_site_key']??''); ?>" autocomplete="off"></div>
+      <div class="adm-field"><label class="adm-label">Secret key</label><input class="adm-input" name="turnstile_secret_key" type="password" value="" placeholder="<?php echo !empty($cfg['turnstile_secret_key'])?'Saved — leave blank to keep':''; ?>" autocomplete="new-password"></div>
+    </div>
+    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['turnstile_site_key','turnstile_secret_key'])">Save Turnstile keys</button>
+  </div>
   <!-- EMAIL CONFIG -->
   <?php elseif ($tab==='email'): ?>
   <div class="adm-card">
