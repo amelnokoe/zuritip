@@ -147,6 +147,7 @@ class TipsterAiApi {
         ignore_user_abort(true);
         header('Content-Type: text/plain; charset=utf-8');
         echo implode("\n", TipsterAiEngine::run());
+        echo "\nResults: ".TipsterResults::run();
         exit;
     }
 }

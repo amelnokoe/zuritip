@@ -50,7 +50,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   <?php if ($owner): ?>
   <div class="adm-card" data-panel="Connect an assistant">
     <div class="adm-card-title" style="margin-bottom:6px">Connect your own AI assistant</div>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Speak or send a photo to your assistant, check what it reads back, say yes, and it is posted. It can post tips, answer questions about your numbers, and change basic site details, the logo and pages. It shows every change before making it. <?php echo TipsterMcp::connected() ? 'A key is active'.($used ? ', last used '.tp_h($used) : ', not used yet').'.' : 'No key yet.'; ?><?php if ($signed) echo ' Signed in: '.tp_h(implode(', ', $signed)).'.'; ?></p>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Speak or send a photo to your assistant, check what it reads back, say yes, and it is posted. It can post tips, correct them before kickoff, mark results, answer questions about your numbers, and change basic site details, the logo and pages. It shows every change before making it. <?php echo TipsterMcp::connected() ? 'A key is active'.($used ? ', last used '.tp_h($used) : ', not used yet').'.' : 'No key yet.'; ?><?php if ($signed) echo ' Signed in: '.tp_h(implode(', ', $signed)).'.'; ?></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <button type="button" class="adm-btn adm-btn-gold" data-key><?php echo TipsterMcp::connected()?'Make a new key':'Make a key'; ?></button>
       <?php if (TipsterMcp::connected() || $signed): ?><button type="button" class="adm-btn adm-btn-ghost" data-revoke>Disconnect</button><?php endif; ?>
@@ -70,7 +70,7 @@ $col = ['home'=>['Home',150], 'away'=>['Away',150], 'tip'=>['Pick',170], 'odds'=
   </div>
   <div class="adm-card" data-panel="Changes">
     <div class="adm-card-title" style="margin-bottom:6px">Changes by your assistant</div>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Site details, logo and pages it has prepared or changed. Undo puts them back.</p>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--white3)">Tip corrections, site details, logo and pages it has prepared or changed. Undo puts them back.</p>
     <?php if (!$changes): ?><p style="margin:0;font-size:13px;color:var(--white4)">None yet.</p><?php endif; ?>
     <?php foreach ($changes as $c): ?>
     <div style="border-top:1px solid rgba(255,255,255,.07);padding:12px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between">

@@ -81,6 +81,13 @@ class TipsterAiSports {
             $hs = $bb ? ($f['scores']['home']['total'] ?? null) : ($f['score']['fulltime']['home'] ?? null);
             $as = $bb ? ($f['scores']['away']['total'] ?? null) : ($f['score']['fulltime']['away'] ?? null);
             $status = (string)($g['status']['short'] ?? '');
+            $periods = [];
+            foreach ($bb ? ['q1'=>'quarter_1','q2'=>'quarter_2','q3'=>'quarter_3','q4'=>'quarter_4'] : ['ht'=>'halftime'] as $key => $from) {
+                $ph = $bb ? ($f['scores']['home'][$from] ?? null) : ($f['score'][$from]['home'] ?? null);
+                $pa = $bb ? ($f['scores']['away'][$from] ?? null) : ($f['score'][$from]['away'] ?? null);
+                if ($ph !== null && $pa !== null) $periods[$key] = [(int)$ph, (int)$pa];
+            }
+            if (isset($periods['q1'], $periods['q2'])) $periods['ht'] = [$periods['q1'][0] + $periods['q2'][0], $periods['q1'][1] + $periods['q2'][1]];
             $out[] = [
                 'id'=>(int)($g['id'] ?? 0), 'sport'=>$sport,
                 'home'=>(string)($f['teams']['home']['name'] ?? ''), 'away'=>(string)($f['teams']['away']['name'] ?? ''),
@@ -89,6 +96,7 @@ class TipsterAiSports {
                 'country'=>(string)($f['country']['name'] ?? $f['league']['country'] ?? ''),
                 'homeLogo'=>(string)($f['teams']['home']['logo'] ?? ''), 'awayLogo'=>(string)($f['teams']['away']['logo'] ?? ''),
                 'kickoff'=>(int)($g['timestamp'] ?? 0), 'status'=>$status,
+                'periods'=>$periods,
                 'score'=>in_array($status, ['FT','AET','PEN','AOT'], true) && $hs !== null && $as !== null ? [(int)$hs, (int)$as] : null,
             ];
         }

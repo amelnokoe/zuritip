@@ -79,6 +79,7 @@ class TipsterApp {
         $R::add('POST', '/mcp/token',                ['TipsterMcpAuth','token']);
         $R::add('POST', '/api/admin/drafts/{action}', ['TipsterDrafts','admin']);
         $R::add('POST', '/api/admin/ai/{action}',    ['TipsterAiApi','admin']);
+        $R::add('POST', '/api/admin/results/{action}', ['TipsterResults','admin']);
         $R::add('GET',  '/api/app/v1/ai',            ['TipsterAiApi','show']);
         $R::add('POST', '/api/app/v1/ai/generate',   ['TipsterAiApi','generate']);
         $R::add('POST', '/api/app/v1/ai/chat',       ['TipsterAiApi','chat']);
