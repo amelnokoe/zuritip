@@ -131,4 +131,7 @@ return [
     'remaining' => 'restante',
     'supporting all African payment methods.' => 'compatible con todos los métodos de pago africanos.',
     'vs ???' => 'contra ???',
+    'Please use your Naval Stakes username as payment reference' => 'Usa tu nombre de usuario de Naval Stakes como referencia de pago',
+    'Your username' => 'Tu nombre de usuario',
+    'Use your username as the payment reference when you send the money, then submit. Admin will confirm and credit your wallet within 30 minutes.' => 'Usa tu nombre de usuario como referencia de pago al enviar el dinero y luego envía el formulario. El administrador lo confirmará y acreditará tu monedero en 30 minutos.',
 ];

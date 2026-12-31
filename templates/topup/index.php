@@ -80,8 +80,8 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
           <?php if ($methods['momo']['name']): ?><div style="font-size:12px;color:var(--white4)"><?php tp_et('Account Name'); ?>: <strong style="color:var(--white)"><?php tp_e($methods['momo']['name']); ?></strong></div><?php endif; ?>
         </div>
         <div class="tp-field"><label class="tp-label">Amount Sent (<?php tp_e(TipsterAccess::currency()); ?>)</label><input class="tp-input tp-amt-input" type="number" min="1" step="0.01" placeholder="Enter the exact amount you sent"></div>
-        <div class="tp-field"><label class="tp-label"><?php tp_et('MoMo Transaction ID / Reference'); ?></label><input class="tp-input tp-ref-input" type="text" placeholder="e.g. GHF1234567890"></div>
-        <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.15);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--white4)"><?php tp_et('After sending, enter your transaction ID above. Admin will confirm and credit your wallet within 30 minutes.'); ?></div>
+        <div class="tp-field"><label class="tp-label"><?php tp_et('Please use your Naval Stakes username as payment reference'); ?></label><input class="tp-input tp-ref-input" type="text" value="<?php tp_e($user->username ?? ''); ?>" placeholder="<?php tp_et('Your username'); ?>"></div>
+        <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.15);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--white4)"><?php tp_et('Use your username as the payment reference when you send the money, then submit. Admin will confirm and credit your wallet within 30 minutes.'); ?></div>
       </div>
       <?php endif; ?>
 
@@ -152,7 +152,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
           <?php endforeach; ?>
         </ol>
         <div class="tp-field"><label class="tp-label">Amount Sent (<?php tp_e(TipsterAccess::currency()); ?>)</label><input class="tp-input tp-amt-input" type="number" min="1" step="0.01" placeholder="Enter the exact amount you sent"></div>
-        <div class="tp-field"><label class="tp-label"><?php tp_et('Payment confirmation / Transaction ID'); ?></label><input class="tp-input tp-ref-input" type="text" placeholder="<?php tp_et('Paste the transaction ID from the app'); ?>"></div>
+        <div class="tp-field"><label class="tp-label"><?php tp_et('Please use your Naval Stakes username as payment reference'); ?></label><input class="tp-input tp-ref-input" type="text" value="<?php tp_e($user->username ?? ''); ?>" placeholder="<?php tp_et('Your username'); ?>"></div>
       </div>
       <?php endforeach; ?>
       <?php $go = ['paystack'=>'Continue to Paystack','flutterwave'=>'Continue to Flutterwave']; ?>
@@ -165,7 +165,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   <?php if ($manual): ?>
   <!-- How it works strip -->
   <div class="tp-how" style="margin-top:32px">
-    <?php foreach (['Send Payment'=>'Choose a method and send funds','Enter Reference'=>'Paste your transaction ID','Admin Confirms'=>'Usually within 30 minutes','Wallet Credited'=>'Spend on any VIP plan'] as $t=>$d): ?>
+    <?php foreach (['Send Payment'=>'Choose a method and send funds','Add Reference'=>'Use your username','Admin Confirms'=>'Usually within 30 minutes','Wallet Credited'=>'Spend on any VIP plan'] as $t=>$d): ?>
     <div class="tp-how-step"><div style="color:var(--gold);margin-bottom:10px"><?php echo tp_icon('info', 28); ?></div><div style="font-weight:700;color:var(--white);font-size:13px;margin-bottom:4px"><?php tp_e($t); ?></div><div style="font-size:12px;color:var(--white4)"><?php tp_e($d); ?></div></div>
     <?php endforeach; ?>
   </div>
