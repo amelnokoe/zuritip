@@ -114,6 +114,7 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </div>
   <script src="<?php echo tp_asset('public/js/card.js'); ?>" defer></script>
 
+  <div class="tp-card" style="padding:18px;margin-bottom:18px"><?php TipsterSms::migrate(); $phoneCard = false; require TIPSTER_ROOT.'/templates/partials/phone_form.php'; ?></div>
   <?php if (TipsterShare::eligible($user)): $me = TipsterShare::poster((int)$user->id); $img = TipsterShare::imageUrl($me); $profile = TipsterShare::profileUrl((int)$user->id); ?>
   <!-- Social share image -->
   <div class="tp-card" style="margin-bottom:24px" id="share-image">

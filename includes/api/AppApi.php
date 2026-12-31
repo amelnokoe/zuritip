@@ -175,6 +175,7 @@ class TipsterAppApi {
         ], ['id'=>$id]);
         TipsterDB::delete("{$p}sessions", ['user_id'=>$id]);
         TipsterAi::forget($id);
+        TipsterSms::forget($id);
         TipsterDB::audit('app.account_deleted', "user #{$id}");
         tp_json(['success'=>true]);
     }

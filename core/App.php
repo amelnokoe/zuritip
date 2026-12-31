@@ -112,6 +112,9 @@ class TipsterApp {
         $R::add('POST', '/api/admin/reject-tx',     ['TipsterAdmin','ajaxRejectTx']);
         $R::add('POST', '/api/admin/grant-vip',     ['TipsterAdmin','ajaxGrantVip']);
         $R::add('POST', '/api/admin/add-wallet',    ['TipsterAdmin','ajaxAddWallet']);
+        $R::add('POST', '/api/admin/member-phone',  ['TipsterAdmin','ajaxMemberPhone']);
+        $R::add('POST', '/api/admin/sms/{action}',  ['TipsterSms','ajax']);
+        $R::add('POST', '/api/account/phone',       ['TipsterSms','ajaxMyPhone']);
         $R::add('POST', '/api/admin/save-settings', ['TipsterAdmin','ajaxSaveSettings']);
         $R::add('POST', '/api/admin/delete-tip',    ['TipsterAdmin','ajaxDeleteTip']);
         $R::add('POST', '/api/admin/license/activate',   ['TipsterAdmin','ajaxLicenseActivate']);

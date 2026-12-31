@@ -68,12 +68,15 @@ class TipsterAccess {
     /** Charge wallet and extend VIP. Returns false if funds are insufficient. */
     public static function purchasePlan(int $uid, array $plan, string $method = 'wallet', ?string $ref = null): bool {
         if (!self::deduct($uid, $plan['price'])) return false;
+        $had = self::getExpiry($uid);
+        $kind = $had && strtotime($had) > time() ? 'renewal' : 'welcome';
         self::grantVip($uid, (int)$plan['days']);
         TipsterDB::insert(self::pfx().'transactions',[
             'user_id'=>$uid,'type'=>'subscription','plan_id'=>$plan['id'],'amount'=>$plan['price'],
             'method'=>$method,'reference'=>$ref,'status'=>'completed','created_at'=>tp_now(),
         ]);
         try { TipsterMailer::sendSubscription($uid, $plan); } catch (\Throwable $e) {}
+        TipsterSms::notify($uid, $kind, ['plan'=>$plan['name'], 'amount'=>number_format((float)$plan['price'], 2)]);
         return true;
     }
 

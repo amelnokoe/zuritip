@@ -70,6 +70,8 @@ if (regForm) regForm.addEventListener('submit', e => {
     post(TP.apiBase + '/auth/register', {
         username: document.getElementById('reg-user').value.trim(),
         email:    document.getElementById('reg-email').value,
+        phone:    document.getElementById('reg-phone')?.value.trim() || '',
+        sms_optin: document.getElementById('reg-sms')?.checked ? '1' : '0',
         password: document.getElementById('reg-pass').value,
     }, r => {
         loading(btn, false);

@@ -115,6 +115,7 @@ $_u = TipsterAuth::currentUser();
     <div class="adm-nav-section">Finance</div>
 <?php if (TipsterAuth::can('transactions')): ?>    <a href="<?php echo tp_url('admin/transactions'); ?>" class="<?php echo adm_active('transactions'); ?>"><?php echo tp_icon('credit-card'); ?> Transactions</a><?php endif; ?>
 <?php if (TipsterAuth::can('members')): ?>    <a href="<?php echo tp_url('admin/members'); ?>" class="<?php echo adm_active('members'); ?>"><?php echo tp_icon('users'); ?> Members / VIP</a><?php endif; ?>
+<?php if (TipsterAuth::can('settings')): ?>    <a href="<?php echo tp_url('admin/sms'); ?>" class="<?php echo adm_active('/admin/sms'); ?>"><?php echo tp_icon('smartphone'); ?> SMS</a><?php endif; ?>
     <div class="adm-nav-section">System</div>
 <?php if (TipsterAuth::can('settings')): ?>    <a href="<?php echo tp_url('admin/settings?tab=brand'); ?>" class="<?php echo adm_active('settings'); ?>"><?php echo tp_icon('settings'); ?> Settings</a><?php endif; ?>
 <a href="<?php echo tp_url('admin/security'); ?>" class="<?php echo adm_active('/admin/security'); ?>"><?php echo tp_icon('lock'); ?> Security</a>

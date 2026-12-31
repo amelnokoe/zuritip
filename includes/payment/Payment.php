@@ -83,7 +83,7 @@ class TipsterPayment {
 
         if (!$ref) tp_json(['success'=>false,'message'=>'Please enter your transaction reference.']);
         $tx = TipsterDB::insert(self::pfx().'transactions',[
-            'user_id'=>$user->id,'type'=>'topup','amount'=>$amount,'method'=>$method,
+            'user_id'=>$user->id,'type'=>'topup','plan_id'=>isset(TipsterAccess::plans()[$planId]) ? $planId : null,'amount'=>$amount,'method'=>$method,
             'reference'=>$ref,'status'=>'pending','created_at'=>tp_now(),
         ]);
         try {
