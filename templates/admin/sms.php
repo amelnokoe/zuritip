@@ -14,10 +14,10 @@ $toggle = static function (string $name, bool $on, string $label) {
 <div class="adm-content">
   <div class="adm-page-title">SMS</div>
   <div class="adm-alert" id="sms-msg" style="margin-bottom:14px"></div>
-  <?php if (!TipsterSms::enabled()): ?><div class="adm-card" style="margin-bottom:16px;font-size:13px">SMS is <strong>off</strong>. Save your mNotify API key, send a test, then tick “Send SMS”.</div><?php endif; ?>
+  <?php if (!TipsterSms::enabled()): ?><div class="adm-card" style="margin-bottom:16px;font-size:13px">SMS is <strong>off</strong>. Save your mNotify API key, send a test, then tick “Send SMS”, all under the Connection and Test tabs.</div><?php endif; ?>
   <div class="adm-card" style="margin-bottom:16px;font-size:13px"><?php echo (int)$people->n; ?> members · <?php echo (int)$people->phones; ?> with a phone number · <?php echo (int)$people->optin; ?> asked for result alerts</div>
 
-  <div class="adm-section-title">Result alerts</div>
+  <div data-panel="Send alerts">
   <div class="adm-card" style="margin-bottom:16px">
     <?php $ready = array_filter($slips, static fn($s) => $s['state'] === 'won' || ($s['state'] === 'lost' && TipsterSms::lostAllowed())); ?>
     <?php if (!$ready): ?><div class="adm-empty">No slip from the last 7 days is ready. A slip appears here when every game on it has a result.</div>
@@ -38,41 +38,25 @@ $toggle = static function (string $name, bool $on, string $label) {
     </table>
     <?php endif; ?>
   </div>
+  </div>
 
-  <div class="adm-section-title">Send a test</div>
+  <div data-panel="Test">
   <form class="adm-card" id="sms-test" style="margin-bottom:16px">
     <div class="adm-grid-2">
       <div class="adm-field"><label class="adm-label" for="t-kind">Message</label><select class="adm-select" id="t-kind" name="kind"><?php foreach (TipsterSms::TEMPLATES as $k => $t): ?><option value="<?php echo $k; ?>"><?php tp_e($t[0]); ?></option><?php endforeach; ?></select></div>
       <div class="adm-field"><label class="adm-label" for="t-phone">Phone number</label><input class="adm-input" id="t-phone" name="phone" inputmode="tel" placeholder="0241234567"></div>
     </div>
-    <div style="font-size:12px;color:var(--white4);margin-bottom:6px">With sample details, using the text in the box below even if you have not saved it:</div>
+    <div style="font-size:12px;color:var(--white4);margin-bottom:6px">With sample details, using your wording from the message tabs:</div>
     <div id="t-preview" style="font-size:13px;margin-bottom:12px;padding:10px;border:1px dashed rgba(255,255,255,.15);border-radius:8px"></div>
     <button class="adm-btn adm-btn-gold" type="submit">Send test SMS</button>
     <button class="adm-btn adm-btn-ghost" type="button" id="t-report" hidden>Check delivery</button>
   </form>
+  </div>
 
-  <div class="adm-section-title">mNotify connection</div>
-  <form class="adm-card" id="sms-settings" style="margin-bottom:16px" autocomplete="off">
-    <div class="adm-grid-2">
-      <div class="adm-field"><label class="adm-label" for="s-key">API key</label><input class="adm-input" id="s-key" name="api_key" type="password" autocomplete="new-password" placeholder="<?php echo $hasKey ? 'Saved. Leave empty to keep it' : 'Paste your mNotify API key'; ?>"></div>
-      <div class="adm-field"><label class="adm-label" for="s-sender">Sender ID (11 characters at most)</label><input class="adm-input" id="s-sender" name="sender" maxlength="11" value="<?php tp_e(TipsterSms::sender()); ?>"></div>
-    </div>
-    <?php $toggle('sms_enabled', (bool)(int)TipsterDB::getSetting('sms_enabled', 0), 'Send SMS');
-          $toggle('sms_lost_enabled', TipsterSms::lostAllowed(), 'Also let me send messages for lost slips');
-          $toggle('sms_require_phone', TipsterSms::phoneRequired(), 'Require a phone number when someone signs up'); ?>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="adm-btn adm-btn-gold" type="submit">Save</button>
-      <button class="adm-btn adm-btn-ghost" type="button" data-act="balance">Check balance</button>
-      <button class="adm-btn adm-btn-ghost" type="button" data-act="register">Register sender ID</button>
-      <button class="adm-btn adm-btn-ghost" type="button" data-act="sender">Check sender approval</button>
-    </div>
-  </form>
-
-  <div class="adm-section-title">Messages</div>
-  <form class="adm-card" id="sms-templates" style="margin-bottom:16px">
+  <form class="adm-card" id="sms-templates" data-panel="Account messages|Result messages" style="margin-bottom:16px">
     <div style="font-size:12px;color:var(--white4);margin-bottom:14px">You can use: <?php tp_e(implode('  ', TipsterSms::VARS)); ?>. One SMS holds 160 characters; symbols like GH₵ or emoji cut that to 70.</div>
     <?php foreach (TipsterSms::TEMPLATES as $k => $t): ?>
-      <div class="adm-field">
+      <div class="adm-field" data-panel="<?php echo $t[3] ? 'Account messages' : 'Result messages'; ?>">
         <label class="adm-label" for="tpl-<?php echo $k; ?>"><?php tp_e($t[0]); ?></label>
         <div style="font-size:12px;color:var(--white4);margin-bottom:4px"><?php tp_e($t[1]); ?></div>
         <textarea class="adm-textarea sms-tpl" id="tpl-<?php echo $k; ?>" name="tpl_<?php echo $k; ?>" data-default="<?php tp_e($t[2]); ?>" rows="2" maxlength="480"><?php tp_e(TipsterSms::template($k)); ?></textarea>
@@ -83,7 +67,7 @@ $toggle = static function (string $name, bool $on, string $label) {
     <button class="adm-btn adm-btn-gold" type="submit">Save messages</button>
   </form>
 
-  <div class="adm-section-title">Recent messages</div>
+  <div data-panel="Log">
   <div class="adm-card">
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="retry">Retry failed (last 3 days)</button>
@@ -100,6 +84,25 @@ $toggle = static function (string $name, bool $on, string $label) {
       <?php endforeach; ?></tbody>
     </table>
     <?php endif; ?>
+  </div>
+  </div>
+
+  <div data-panel="Connection">
+  <form class="adm-card" id="sms-settings" style="margin-bottom:16px" autocomplete="off">
+    <div class="adm-grid-2">
+      <div class="adm-field"><label class="adm-label" for="s-key">API key</label><input class="adm-input" id="s-key" name="api_key" type="password" autocomplete="new-password" placeholder="<?php echo $hasKey ? 'Saved. Leave empty to keep it' : 'Paste your mNotify API key'; ?>"></div>
+      <div class="adm-field"><label class="adm-label" for="s-sender">Sender ID (11 characters at most)</label><input class="adm-input" id="s-sender" name="sender" maxlength="11" value="<?php tp_e(TipsterSms::sender()); ?>"></div>
+    </div>
+    <?php $toggle('sms_enabled', (bool)(int)TipsterDB::getSetting('sms_enabled', 0), 'Send SMS');
+          $toggle('sms_lost_enabled', TipsterSms::lostAllowed(), 'Also let me send messages for lost slips');
+          $toggle('sms_require_phone', TipsterSms::phoneRequired(), 'Require a phone number when someone signs up'); ?>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="adm-btn adm-btn-gold" type="submit">Save</button>
+      <button class="adm-btn adm-btn-ghost" type="button" data-act="balance">Check balance</button>
+      <button class="adm-btn adm-btn-ghost" type="button" data-act="register">Register sender ID</button>
+      <button class="adm-btn adm-btn-ghost" type="button" data-act="sender">Check sender approval</button>
+    </div>
+  </form>
   </div>
 </div>
 <script>
