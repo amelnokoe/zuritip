@@ -44,6 +44,9 @@ class TipsterPwa {
             'public/fonts/inter-latin-400-normal.woff2','public/fonts/manrope-latin-800-normal.woff2']);
         echo 'const VERSION='.json_encode($ver).';const BASE='.json_encode($base).";\n";
         echo 'const PRECACHE='.json_encode($precache,JSON_UNESCAPED_SLASHES).";\n";
+        // The notification's words live here: pushes arrive empty.
+        echo 'const ALERT='.json_encode(['title'=>'New VIP prediction', 'body'=>'A new VIP prediction is up on '.TipsterDB::getSetting('site_name','Naval Stakes').'. Tap to see it.',
+            'icon'=>tp_url('public/img/icon-192.png'), 'url'=>tp_url('vip-tips')], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).";\n";
         echo <<<'JS'
 const STATIC = 'tp-static-' + VERSION;
 const PRIVATE = /\/(api|admin|account|topup|vip-tips|canvas|auth|install|payment|webhook|cron)(\/|$|\?)/;
@@ -56,6 +59,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
   if (e.data === 'CLEAR') caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+});
+self.addEventListener('push', e => {
+  e.waitUntil(self.registration.showNotification(ALERT.title, {body: ALERT.body, icon: ALERT.icon, badge: ALERT.icon, tag: 'vip-new', renotify: true, data: {url: ALERT.url}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || ALERT.url;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    const open = list.find(c => c.url === url);
+    return open ? open.focus() : self.clients.openWindow(url);
+  }));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);

@@ -54,7 +54,7 @@ $gBtn = function (string $label) { ?>
         <div class="pa-field"><label for="reg-user"><?php tp_et('Username'); ?></label><input class="pa-input" id="reg-user" type="text" placeholder="e.g. smartpunter" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24"><small class="pa-hint"><?php tp_et('3–24 characters: letters, numbers, _ or .'); ?></small></div>
         <div class="pa-field"><label for="reg-email"><?php tp_et('Email address'); ?></label><input class="pa-input" id="reg-email" type="email" placeholder="you@email.com" required autocomplete="email"></div>
         <div class="pa-field"><label for="reg-phone"><?php tp_et('Phone number'); ?></label><input class="pa-input" id="reg-phone" type="tel" placeholder="0241234567" autocomplete="tel"<?php echo TipsterSms::phoneRequired() ? ' required' : ''; ?>></div>
-        <label class="pa-check"><input type="checkbox" id="reg-sms"> <span><?php tp_et('Send me SMS alerts about prediction results'); ?></span></label>
+        <label class="pa-check"><input type="checkbox" id="reg-sms"> <span><?php tp_et('Send me SMS alerts about predictions and results'); ?></span></label>
         <div class="pa-field"><label for="reg-pass"><?php tp_et('Password'); ?></label>
           <div class="tp-pass-row"><input class="pa-input" id="reg-pass" type="password" placeholder="<?php tp_et('At least 8 characters'); ?>" required autocomplete="new-password"><button type="button" class="tp-pass-toggle" aria-label="<?php tp_et('Show password'); ?>"><?php echo tp_icon('eye', 18); ?></button></div>
           <div class="tp-pass-strength"><div class="tp-pass-fill" style="width:0%"></div></div>

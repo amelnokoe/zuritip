@@ -7,6 +7,8 @@ $log = TipsterDB::rows("SELECT l.*, u.username FROM `{$p}sms_log` l LEFT JOIN `{
 $queued = (int)TipsterDB::val("SELECT COUNT(*) FROM `{$p}sms_log` WHERE status='queued'");
 $people = TipsterDB::row("SELECT COUNT(*) n, SUM(phone IS NOT NULL AND phone<>'') phones, SUM(sms_optin=1 AND phone<>'') optin FROM `{$p}users` WHERE role='member' AND status='active'");
 $hasKey = TipsterSms::key() !== '';
+TipsterPush::migrate();
+$devices = TipsterDB::row("SELECT COUNT(DISTINCT s.user_id) m, COUNT(*) d FROM `{$p}push_subs` s JOIN `{$p}users` u ON u.id=s.user_id WHERE u.status='active' AND u.vip_expiry>?", [tp_now()]);
 $toggle = static function (string $name, bool $on, string $label) {
     echo '<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px"><input type="checkbox" name="'.tp_h($name).'" value="1"'.($on ? ' checked' : '').'> '.tp_h($label).'</label>';
 };
@@ -15,7 +17,7 @@ $toggle = static function (string $name, bool $on, string $label) {
   <div class="adm-page-title">SMS</div>
   <div class="adm-alert" id="sms-msg" style="margin-bottom:14px"></div>
   <?php if (!TipsterSms::enabled()): ?><div class="adm-card" style="margin-bottom:16px;font-size:13px">SMS is <strong>off</strong>. Save your mNotify API key, send a test, then tick “Send SMS”, all under the Connection and Test tabs.</div><?php endif; ?>
-  <div class="adm-card" style="margin-bottom:16px;font-size:13px"><?php echo (int)$people->n; ?> members · <?php echo (int)$people->phones; ?> with a phone number · <?php echo (int)$people->optin; ?> asked for result alerts</div>
+  <div class="adm-card" style="margin-bottom:16px;font-size:13px"><?php echo (int)$people->n; ?> members · <?php echo (int)$people->phones; ?> with a phone number · <?php echo (int)$people->optin; ?> asked for SMS alerts</div>
 
   <div data-panel="Send alerts">
   <div class="adm-card" style="margin-bottom:16px">
@@ -53,10 +55,16 @@ $toggle = static function (string $name, bool $on, string $label) {
   </form>
   </div>
 
-  <form class="adm-card" id="sms-templates" data-panel="Account messages|Result messages" style="margin-bottom:16px">
+  <form class="adm-card" id="sms-templates" data-panel="New predictions|Account messages|Result messages" style="margin-bottom:16px">
+    <div data-panel="New predictions" style="margin-bottom:14px">
+      <div style="font-size:13px;margin-bottom:6px">When a VIP prediction is published, active VIP members can be told. One alert per slip. VIP members with notifications on: <?php echo (int)$devices->m; ?> (devices: <?php echo (int)$devices->d; ?>).</div>
+      <?php $toggle('push_enabled', TipsterPush::enabled(), 'Send a browser notification');
+            $toggle('sms_new_enabled', TipsterSms::newAllowed(), 'Also send an SMS (uses credits; only to VIP members who asked for SMS alerts)'); ?>
+      <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="pushtest">Send a test notification to my devices</button>
+    </div>
     <div style="font-size:12px;color:var(--white4);margin-bottom:14px">You can use: <?php tp_e(implode('  ', TipsterSms::VARS)); ?>. One SMS holds 160 characters; symbols like GH₵ or emoji cut that to 70.</div>
     <?php foreach (TipsterSms::TEMPLATES as $k => $t): ?>
-      <div class="adm-field" data-panel="<?php echo $t[3] ? 'Account messages' : 'Result messages'; ?>">
+      <div class="adm-field" data-panel="<?php echo $k === 'vip_new' ? 'New predictions' : ($t[3] ? 'Account messages' : 'Result messages'); ?>">
         <label class="adm-label" for="tpl-<?php echo $k; ?>"><?php tp_e($t[0]); ?></label>
         <div style="font-size:12px;color:var(--white4);margin-bottom:4px"><?php tp_e($t[1]); ?></div>
         <textarea class="adm-textarea sms-tpl" id="tpl-<?php echo $k; ?>" name="tpl_<?php echo $k; ?>" data-default="<?php tp_e($t[2]); ?>" rows="2" maxlength="480"><?php tp_e(TipsterSms::template($k)); ?></textarea>
@@ -64,7 +72,7 @@ $toggle = static function (string $name, bool $on, string $label) {
         <?php if ($t[3]) $toggle('on_'.$k, TipsterSms::on($k), 'Send this automatically'); ?>
       </div>
     <?php endforeach; ?>
-    <button class="adm-btn adm-btn-gold" type="submit">Save messages</button>
+    <button class="adm-btn adm-btn-gold" type="submit">Save</button>
   </form>
 
   <div data-panel="Log">

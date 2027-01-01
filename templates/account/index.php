@@ -95,6 +95,8 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
   </div>
   <?php endif; ?>
 
+  <?php require TIPSTER_ROOT.'/templates/partials/push_card.php'; ?>
+
   <!-- Member card -->
   <?php $welcome = tp_get('welcome') === '1';
     $card = ['no'=>(int)$user->id, 'name'=>(string)($user->username ?: $user->name),

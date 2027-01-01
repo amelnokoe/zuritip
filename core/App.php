@@ -22,6 +22,7 @@ class TipsterApp {
 
         $this->registerRoutes();
         TipsterModules::boot();   // module routes are added after core routes: they can never shadow core pages
+        TipsterHooks::on('tip_posted', ['TipsterPush', 'posted']);
         TipsterRouter::dispatch($method, $uri);
     }
 
@@ -86,6 +87,7 @@ class TipsterApp {
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing
+        $R::add('POST', '/api/account/push',   ['TipsterPush','ajax']);
         $R::add('GET', '/sw.js',               ['TipsterPwa','serviceWorker']);
         $R::add('GET', '/manifest.webmanifest',['TipsterPwa','manifest']);
         $R::add('GET', '/robots.txt',          ['TipsterPwa','robots']);

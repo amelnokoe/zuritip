@@ -20,6 +20,7 @@ class TipsterSms {
         'granted'     => ['VIP given by admin', 'You press Grant VIP on the Members page.', 'Hi {username}, your Naval Stakes VIP is active until {expiry}. Today\'s predictions: {site}', true],
         'not_found'   => ['Payment not found', 'You reject a manual payment and choose to tell the member.', 'Hi {username}, we could not confirm your payment. Check you used {username} as reference, or contact us: {site}', true],
         'expiry'      => ['VIP ending', 'The day before a member\'s VIP ends.', 'Hi {username}, your Naval Stakes VIP ends {expiry}. Renew: {site}/pricing', true],
+        'vip_new'     => ['New VIP prediction', 'A VIP prediction is published, only if new-prediction texts are switched on. It names no slip, so {slip}, {games} and {odds} stay empty.', 'Hi {username}, a new VIP prediction is up on Naval Stakes. See it: {site}/vip-tips', false],
         'vip_won_vip'     => ['VIP slip won: to VIP members', 'You send a result alert.', 'Hi {username}, our prediction WON! VIP slip {slip} ({games} games, {odds} odds) was successful. {site}', false],
         'vip_won_regular' => ['VIP slip won: to regular members', 'You send a result alert.', 'Hi {username}, our VIP prediction slip {slip} ({odds} odds) WON. Get the next one: {site}/pricing', false],
         'free_won'    => ['Free slip won', 'You send a result alert.', 'Hi {username}, our free prediction slip {slip} ({odds} odds) WON. More at {site}', false],
@@ -52,6 +53,7 @@ class TipsterSms {
     public static function sender(): string { return trim((string)TipsterDB::getSetting('sms_sender', 'NavalStakes')); }
     public static function enabled(): bool { return (bool)(int)TipsterDB::getSetting('sms_enabled', 0) && self::key() !== '' && self::sender() !== ''; }
     public static function lostAllowed(): bool { return (bool)(int)TipsterDB::getSetting('sms_lost_enabled', 0); }
+    public static function newAllowed(): bool { return (bool)(int)TipsterDB::getSetting('sms_new_enabled', 0); }
     public static function phoneRequired(): bool { return (bool)(int)TipsterDB::getSetting('sms_require_phone', 1); }
     public static function on(string $kind): bool { return (bool)(int)TipsterDB::getSetting('sms_on_'.$kind, 1); }
     public static function template(string $kind): string {
@@ -300,14 +302,39 @@ class TipsterSms {
         foreach ($a['send'] as $m) if (self::queue($m['uid'], $m['phone'], $m['kind'], $m['message'], $m['dedupe'])) $queued++;
         foreach ($a['email'] as $m) {
             $id = self::queue($m['uid'], $m['phone'], $m['kind'], $m['message'], $m['dedupe']);
-            if (!$id) continue;
-            $ok = false;
-            try { $ok = TipsterMailer::rawSend($m['email'], 'Naval Stakes prediction result', $m['message']); } catch (\Throwable $e) {}
-            TipsterDB::query("UPDATE `".self::p()."sms_log` SET status=?, error=?, sent_at=? WHERE id=?",
-                [$ok ? 'emailed' : 'skipped', $ok ? '' : 'Number out of reach and the email did not go.', tp_now(), $id]);
-            if ($ok) $mailed++;
+            if ($id && self::email($id, $m['email'], 'Naval Stakes prediction result', $m['message'])) $mailed++;
         }
         return ['queued'=>$queued, 'emailed'=>$mailed];
+    }
+
+    /* ── New prediction ───────────────────────────────── */
+
+    /** Texts VIP members who asked for alerts. Off unless the owner switched it on. The text names no pick and no slip. */
+    public static function newPrediction(int $alert): array {
+        $queued = 0; $mailed = 0;
+        if (!self::enabled() || !self::newAllowed()) return ['queued'=>0, 'emailed'=>0];
+        self::migrate(); $p = self::p();
+        $users = TipsterDB::rows("SELECT * FROM `{$p}users` WHERE role='member' AND status='active' AND sms_optin=1 AND vip_expiry>?", [tp_now()]);
+        foreach ($users as $u) {
+            $phone = self::phone((string)$u->phone);
+            if ($phone === '') continue;
+            $message = self::render(self::template('vip_new'), ['username'=>$u->username ?: $u->name, 'expiry'=>date('d M Y', strtotime($u->vip_expiry))]);
+            $id = self::queue((int)$u->id, $phone, 'vip_new', $message, 'new:'.$alert.':'.$u->id);
+            if (!$id) continue;
+            if (self::reachable($phone)) { $queued++; continue; }
+            if (self::email($id, (string)$u->email, 'New Naval Stakes VIP prediction', $message)) $mailed++;
+        }
+        if ($queued) self::process(200);
+        return ['queued'=>$queued, 'emailed'=>$mailed];
+    }
+
+    /** For numbers mNotify cannot reach: sends the queued message by email instead. */
+    private static function email(int $id, string $to, string $subject, string $message): bool {
+        $ok = false;
+        try { $ok = TipsterMailer::rawSend($to, $subject, $message); } catch (\Throwable $e) {}
+        TipsterDB::query("UPDATE `".self::p()."sms_log` SET status=?, error=?, sent_at=? WHERE id=?",
+            [$ok ? 'emailed' : 'skipped', $ok ? '' : 'Number out of reach and the email did not go.', tp_now(), $id]);
+        return $ok;
     }
 
     public static function forget(int $uid): void {
@@ -351,7 +378,15 @@ class TipsterSms {
                 foreach (['sms_enabled', 'sms_lost_enabled', 'sms_require_phone'] as $k) TipsterDB::setSetting($k, tp_post($k) === '1' ? '1' : '0');
                 TipsterDB::audit('sms.settings', $key !== '' ? 'saved, new API key' : 'saved');
                 tp_json(['success'=>true, 'message'=>'Saved.']);
+            case 'pushtest':
+                TipsterPush::migrate();
+                $mine = TipsterDB::rows("SELECT * FROM `".self::p()."push_subs` WHERE user_id=?", [TipsterAccess::uid()]);
+                if (!$mine) tp_json(['success'=>false, 'message'=>'Turn notifications on for your own account first: open the VIP page on this device and press Turn on.']);
+                $r = TipsterPush::send($mine);
+                tp_json(['success'=>$r['sent'] > 0, 'message'=>$r['sent'] ? "Test notification sent to {$r['sent']} of your devices." : 'The test could not be delivered. Turn notifications off and on again, then retry.']);
             case 'templates':
+                TipsterDB::setSetting('push_enabled', tp_post('push_enabled') === '1' ? '1' : '0');
+                TipsterDB::setSetting('sms_new_enabled', tp_post('sms_new_enabled') === '1' ? '1' : '0');
                 foreach (self::TEMPLATES as $k => $t) {
                     $text = trim(tp_post('tpl_'.$k));
                     TipsterDB::setSetting('sms_tpl_'.$k, $text === $t[2] ? '' : mb_substr($text, 0, 480));

@@ -44,6 +44,7 @@ spl_autoload_register(function($class) {
             'TipsterMailer'       => '/includes/mail/Mailer.php',
             'TipsterTips'         => '/includes/Tips.php',
             'TipsterSms'          => '/includes/sms/Sms.php',
+            'TipsterPush'         => '/includes/push/Push.php',
             'TipsterResults'      => '/includes/Results.php',
             'TipsterPwa'          => '/includes/Pwa.php',
             'TipsterHooks'        => '/includes/modules/Hooks.php',

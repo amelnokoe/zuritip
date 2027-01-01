@@ -20,6 +20,8 @@ require TIPSTER_ROOT.'/templates/partials/header.php';
     <?php endif; ?>
   </div>
 
+  <?php require TIPSTER_ROOT.'/templates/partials/push_card.php'; ?>
+
   <?php if (!$isVip): ?>
   <!-- UPSELL WALL -->
   <div style="text-align:center;padding:80px 20px;background:var(--ink2);border:1px solid var(--goldline);border-radius:var(--r2);margin-bottom:40px;position:relative;overflow:hidden">
