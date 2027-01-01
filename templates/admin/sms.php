@@ -58,7 +58,9 @@ $toggle = static function (string $name, bool $on, string $label) {
   <form class="adm-card" id="sms-templates" data-panel="New predictions|Account messages|Result messages" style="margin-bottom:16px">
     <div data-panel="New predictions" style="margin-bottom:14px">
       <div style="font-size:13px;margin-bottom:6px">When a VIP prediction is published, active VIP members can be told. One alert per slip. VIP members with notifications on: <?php echo (int)$devices->m; ?> (devices: <?php echo (int)$devices->d; ?>).</div>
-      <?php $toggle('push_enabled', TipsterPush::enabled(), 'Send a browser notification');
+      <?php $toggle('push_enabled', TipsterPush::enabled(), 'Send browser notifications (new VIP predictions and VIP wins)');
+            $toggle('push_win_free', TipsterPush::freeWins(), 'Also tell free members when a VIP slip wins');
+            $toggle('win_banner', (bool)(int)TipsterDB::getSetting('win_banner', 1), 'Show the VIP win banner on the site for 48 hours after a win');
             $toggle('sms_new_enabled', TipsterSms::newAllowed(), 'Also send an SMS (uses credits; only to VIP members who asked for SMS alerts)'); ?>
       <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="pushtest">Send a test notification to my devices</button>
     </div>

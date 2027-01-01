@@ -44,9 +44,9 @@ class TipsterPwa {
             'public/fonts/inter-latin-400-normal.woff2','public/fonts/manrope-latin-800-normal.woff2']);
         echo 'const VERSION='.json_encode($ver).';const BASE='.json_encode($base).";\n";
         echo 'const PRECACHE='.json_encode($precache,JSON_UNESCAPED_SLASHES).";\n";
-        // The notification's words live here: pushes arrive empty.
-        echo 'const ALERT='.json_encode(['title'=>'New VIP prediction', 'body'=>'A new VIP prediction is up on '.TipsterDB::getSetting('site_name','Naval Stakes').'. Tap to see it.',
-            'icon'=>tp_url('public/img/icon-192.png'), 'url'=>tp_url('vip-tips')], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).";\n";
+        // Pushes arrive empty: the worker asks for the words, and falls back to these.
+        echo 'const ALERT='.json_encode(['title'=>TipsterDB::getSetting('site_name','Naval Stakes'), 'body'=>'There is VIP news. Tap to see it.',
+            'icon'=>tp_url('public/img/icon-192.png'), 'url'=>tp_url('vip-tips'), 'tag'=>'vip', 'latest'=>tp_url('api/push/latest')], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).";\n";
         echo <<<'JS'
 const STATIC = 'tp-static-' + VERSION;
 const PRIVATE = /\/(api|admin|account|topup|vip-tips|canvas|auth|install|payment|webhook|cron)(\/|$|\?)/;
@@ -61,7 +61,10 @@ self.addEventListener('message', e => {
   if (e.data === 'CLEAR') caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
 });
 self.addEventListener('push', e => {
-  e.waitUntil(self.registration.showNotification(ALERT.title, {body: ALERT.body, icon: ALERT.icon, badge: ALERT.icon, tag: 'vip-new', renotify: true, data: {url: ALERT.url}}));
+  e.waitUntil(fetch(ALERT.latest, {cache: 'no-store'}).then(r => r.json()).catch(() => ({})).then(said => {
+    const m = Object.assign({}, ALERT, said);
+    return self.registration.showNotification(m.title, {body: m.body, icon: ALERT.icon, badge: ALERT.icon, tag: m.tag, renotify: true, data: {url: m.url}});
+  }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

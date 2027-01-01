@@ -386,6 +386,7 @@ class TipsterSms {
                 tp_json(['success'=>$r['sent'] > 0, 'message'=>$r['sent'] ? "Test notification sent to {$r['sent']} of your devices." : 'The test could not be delivered. Turn notifications off and on again, then retry.']);
             case 'templates':
                 TipsterDB::setSetting('push_enabled', tp_post('push_enabled') === '1' ? '1' : '0');
+                foreach (['push_win_free', 'win_banner'] as $k) TipsterDB::setSetting($k, tp_post($k) === '1' ? '1' : '0');
                 TipsterDB::setSetting('sms_new_enabled', tp_post('sms_new_enabled') === '1' ? '1' : '0');
                 foreach (self::TEMPLATES as $k => $t) {
                     $text = trim(tp_post('tpl_'.$k));

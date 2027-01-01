@@ -35,7 +35,7 @@
   // A waiting update carries the notification code, so let it take over (the page then reloads).
   function activate(reg) { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); }
   var blocked = 'Notifications are blocked for this site. Allow them in your browser’s site settings, then reload.',
-      offText = 'Get an alert on this device as soon as a new VIP prediction is posted.',
+      offText = box.dataset.offer,
       onText = 'Notifications are on for this device.';
 
   function state() {

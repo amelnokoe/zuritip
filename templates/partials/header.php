@@ -153,6 +153,7 @@ $_lic       = TipsterLicense::current();
   </div>
 </aside>
 
+<?php if (in_array(TipsterApp::requestPath(), ['/', '/tips', '/pricing', '/vip-tips'], true)) require TIPSTER_ROOT.'/templates/partials/win_banner.php'; ?>
 <?php $f = TipsterFlash::get(); if ($f): ?>
 <div class="tp-alert tp-flash-auto <?php tp_e($f['type']); ?>" style="margin:12px 16px;position:relative;z-index:10"><?php tp_e($f['msg']); ?></div>
 <?php endif; ?>

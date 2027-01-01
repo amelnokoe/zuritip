@@ -34,6 +34,35 @@ class TipsterPush {
     }
 
     public static function enabled(): bool { return (bool)(int)TipsterDB::getSetting('push_enabled', 1); }
+    /** Whether members without VIP may hear about wins too. */
+    public static function freeWins(): bool { return (bool)(int)TipsterDB::getSetting('push_win_free', 1); }
+
+    /* ── The words ────────────────────────────────────── */
+    /** Pushes arrive empty; the service worker asks here what to show. Public, so it never holds a pick. */
+    private static function say(string $title, string $body, string $path): void {
+        TipsterDB::setSetting('push_latest', json_encode(['title'=>$title, 'body'=>$body, 'url'=>tp_url($path), 'tag'=>$path === '' ? 'vip-won' : 'vip-new']));
+    }
+    public static function latest(): void {
+        header('Cache-Control: no-store');
+        tp_json((array)json_decode((string)TipsterDB::getSetting('push_latest', ''), true));
+    }
+    public static function finishResponse(): void {
+        ignore_user_abort(true);
+        @set_time_limit(300);
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    }
+
+    /** A VIP slip won: VIP members, and free members too unless switched off. */
+    public static function winner(string $title, string $body): void {
+        if (!self::enabled()) return;
+        self::migrate(); $p = self::p();
+        self::say($title, $body, '');
+        self::finishResponse();
+        self::send(self::freeWins()
+            ? TipsterDB::rows("SELECT s.* FROM `{$p}push_subs` s JOIN `{$p}users` u ON u.id=s.user_id WHERE u.status='active'")
+            : self::vipDevices());
+    }
 
     /* ── Our signing key ──────────────────────────────── */
     private static function b64(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
@@ -166,10 +195,8 @@ class TipsterPush {
             }
             self::$posted = [];
             if (!$alert) return;
-            ignore_user_abort(true);
-            @set_time_limit(300);
-            if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-            elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+            if (self::enabled()) self::say('New VIP prediction', 'A new VIP prediction is up on '.TipsterDB::getSetting('site_name', 'Naval Stakes').'. Tap to see it.', 'vip-tips');
+            self::finishResponse();
             if (self::enabled()) self::send(self::vipDevices());
             TipsterSms::newPrediction($alert);
         } catch (\Throwable $e) { error_log('[push] announce: '.$e->getMessage()); }
