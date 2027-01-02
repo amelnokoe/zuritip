@@ -62,6 +62,9 @@ window.TP = {
 <script src="<?php echo tp_asset('public/js/tipster.js'); ?>"></script>
 <script src="<?php echo tp_asset('public/js/pwa.js'); ?>" defer></script>
 <?php require TIPSTER_ROOT.'/templates/partials/chat.php'; ?>
+<?php $__me = TipsterAuth::currentUser();
+if ($__me && ($__me->role ?? '') === 'member' && empty($__me->phone) && !in_array(TipsterApp::requestPath(), ['/account', '/auth'], true)) { $phoneCard = true; require TIPSTER_ROOT.'/templates/partials/phone_form.php'; }
+if ($__me && TipsterPush::enabled() && !in_array(TipsterApp::requestPath(), ['/account', '/auth', '/vip-tips'], true)) { $pushCard = true; require TIPSTER_ROOT.'/templates/partials/push_card.php'; } ?>
 <?php echo TipsterHooks::capture('footer'); ?>
 </body>
 </html>

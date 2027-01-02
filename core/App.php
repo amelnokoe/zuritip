@@ -22,6 +22,9 @@ class TipsterApp {
 
         $this->registerRoutes();
         TipsterModules::boot();   // module routes are added after core routes: they can never shadow core pages
+        TipsterHooks::on('tip_posted', ['TipsterPush', 'posted']);
+        // Results are marked from several places (dashboard, assistants, cron), so look once after any of them.
+        if (TipsterConfig::isInstalled() && ($method !== 'GET' || strpos($uri, '/cron') === 0)) register_shutdown_function(['TipsterWins', 'check']);
         TipsterRouter::dispatch($method, $uri);
     }
 
@@ -51,6 +54,8 @@ class TipsterApp {
         $R::add('GET', '/',         $tpl('home/index.php'));
         $R::add('GET', '/tips',     $tpl('tips/index.php'));
         $R::add('GET', '/vip-tips', $tpl('vip/index.php'));
+        $R::add('GET', '/vip/telegram', ['TipsterTelegram','go']);
+        $R::add('GET', '/naval-banger', $tpl('banger/index.php'));
         $R::add('GET', '/pricing',  $tpl('pricing/index.php'));
         $R::add('GET', '/topup',    $tpl('topup/index.php'));
         $R::add('GET', '/account',  $tpl('account/index.php'));
@@ -86,6 +91,8 @@ class TipsterApp {
         $R::add('GET', '/offline',  $tpl('offline/index.php'));
 
         // PWA + SEO plumbing
+        $R::add('POST', '/api/account/push',   ['TipsterPush','ajax']);
+        $R::add('GET',  '/api/push/latest',    ['TipsterPush','latest']);
         $R::add('GET', '/sw.js',               ['TipsterPwa','serviceWorker']);
         $R::add('GET', '/manifest.webmanifest',['TipsterPwa','manifest']);
         $R::add('GET', '/robots.txt',          ['TipsterPwa','robots']);
@@ -112,6 +119,10 @@ class TipsterApp {
         $R::add('POST', '/api/admin/reject-tx',     ['TipsterAdmin','ajaxRejectTx']);
         $R::add('POST', '/api/admin/grant-vip',     ['TipsterAdmin','ajaxGrantVip']);
         $R::add('POST', '/api/admin/add-wallet',    ['TipsterAdmin','ajaxAddWallet']);
+        $R::add('POST', '/api/admin/member-phone',  ['TipsterAdmin','ajaxMemberPhone']);
+        $R::add('POST', '/api/admin/sms/{action}',  ['TipsterSms','ajax']);
+        $R::add('POST', '/api/admin/banger/{action}', ['TipsterBanger','ajax']);
+        $R::add('POST', '/api/account/phone',       ['TipsterSms','ajaxMyPhone']);
         $R::add('POST', '/api/admin/save-settings', ['TipsterAdmin','ajaxSaveSettings']);
         $R::add('POST', '/api/admin/delete-tip',    ['TipsterAdmin','ajaxDeleteTip']);
         $R::add('POST', '/api/admin/license/activate',   ['TipsterAdmin','ajaxLicenseActivate']);

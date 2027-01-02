@@ -32,7 +32,8 @@ class TipsterAuth {
         TipsterCSRF::verify();
         $username = trim(tp_post('username'));
         $email   = strtolower(trim(tp_post('email')));
-        $phone   = tp_post('phone');                    // no longer collected on the sign-up form; still accepted from older clients / API
+        $phone   = tp_post('phone');
+        $optin   = tp_post('sms_optin') === '1' ? 1 : 0;
         $pass    = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
         $confirm = is_string($_POST['confirm']  ?? null) ? $_POST['confirm']  : null;   // optional: the new form has a single password field
 
@@ -40,6 +41,10 @@ class TipsterAuth {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) tp_json(['success'=>false,'message'=>'Invalid email address.']);
         if (strlen($pass) < 8)                          tp_json(['success'=>false,'message'=>'Password must be at least 8 characters.']);
         if ($confirm !== null && $pass !== $confirm)    tp_json(['success'=>false,'message'=>'Passwords do not match.']);
+        if ($phone !== '' || TipsterSms::phoneRequired()) {
+            $phone = TipsterSms::phone($phone);
+            if ($phone === '') tp_json(['success'=>false,'message'=>'Enter a valid phone number, for example 0241234567.']);
+        }
         if (self::tooManyAttempts('register:'.$email)) tp_json(['success'=>false,'message'=>'Too many attempts. Please wait a few minutes.'], 429);
 
         $p = self::pfx();
@@ -55,6 +60,8 @@ class TipsterAuth {
             'name'=>$username,'username'=>$username,'email'=>$email,'phone'=>$phone !== '' ? $phone : null,'password'=>password_hash($pass, PASSWORD_DEFAULT),
             'role'=>'member','status'=>'active','wallet'=>0,'created_at'=>tp_now(),
         ]);
+        TipsterSms::migrate();
+        TipsterDB::update("{$p}users", ['sms_optin'=>$phone !== '' ? $optin : 0], ['id'=>$uid]);
         $user = TipsterDB::row("SELECT * FROM `{$p}users` WHERE id=?",[$uid]);
         session_regenerate_id(true);
         self::startSession($user);

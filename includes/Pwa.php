@@ -44,6 +44,9 @@ class TipsterPwa {
             'public/fonts/inter-latin-400-normal.woff2','public/fonts/manrope-latin-800-normal.woff2']);
         echo 'const VERSION='.json_encode($ver).';const BASE='.json_encode($base).";\n";
         echo 'const PRECACHE='.json_encode($precache,JSON_UNESCAPED_SLASHES).";\n";
+        // Pushes arrive empty: the worker asks for the words, and falls back to these.
+        echo 'const ALERT='.json_encode(['title'=>TipsterDB::getSetting('site_name','Naval Stakes'), 'body'=>'There is VIP news. Tap to see it.',
+            'icon'=>tp_url('public/img/icon-192.png'), 'url'=>tp_url('vip-tips'), 'tag'=>'vip', 'latest'=>tp_url('api/push/latest')], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).";\n";
         echo <<<'JS'
 const STATIC = 'tp-static-' + VERSION;
 const PRIVATE = /\/(api|admin|account|topup|vip-tips|canvas|auth|install|payment|webhook|cron)(\/|$|\?)/;
@@ -56,6 +59,20 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
   if (e.data === 'CLEAR') caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+});
+self.addEventListener('push', e => {
+  e.waitUntil(fetch(ALERT.latest, {cache: 'no-store'}).then(r => r.json()).catch(() => ({})).then(said => {
+    const m = Object.assign({}, ALERT, said);
+    return self.registration.showNotification(m.title, {body: m.body, icon: ALERT.icon, badge: ALERT.icon, tag: m.tag, renotify: true, data: {url: m.url}});
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || ALERT.url;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    const open = list.find(c => c.url === url);
+    return open ? open.focus() : self.clients.openWindow(url);
+  }));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -84,7 +101,7 @@ JS;
         if (TipsterDB::getSetting('seo_noindex','0') === '1') { echo "User-agent: *\nDisallow: /\n"; exit; }
         $b = TIPSTER_BASE;
         echo "User-agent: *\n";
-        foreach (['admin','canvas','api','install','account','topup','vip-tips','auth','payment','webhook','cron','offline'] as $d) echo "Disallow: {$b}/{$d}\n";
+        foreach (['admin','canvas','api','install','account','topup','vip-tips','naval-banger','auth','payment','webhook','cron','offline'] as $d) echo "Disallow: {$b}/{$d}\n";
         echo "Allow: {$b}/public/\n";
         if ($extra !== '') echo $extra."\n";
         echo "\nSitemap: ".tp_url('sitemap.xml')."\n";

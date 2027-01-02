@@ -6,8 +6,8 @@ class TipsterPayment {
     private static function on(string $k): bool { return (bool)(int)TipsterDB::getSetting($k, 0); }
 
     /** Default step-by-step instructions; {number} and {name} are replaced with the owner's details. Editable in Admin → Settings → Payments. */
-    const STEPS_CHIPPER = "Download the Chipper Cash app\nRegister your account\nFund your Chipper Cash account\nGo to Transfer\nSelect Mobile Money\nChoose Country: Ghana\nSelect Mobile Money Operator: MTN\nEnter this number: {number}\nConfirm the name: {name}\nClick Next\nEnter the amount you want to pay\nConfirm and complete the transfer\nAfter payment, enter your payment confirmation / transaction ID below";
-    const STEPS_EVERSEND = "Download the Eversend app from the App Store or Google Play Store\nRegister and complete your verification\nFund your Eversend account with the amount you want to pay\nTap Send\nSelect Eversend/Mobile as the transfer option\nAdd the recipient/beneficiary using these details — Name: {name} · Number: {number} · Country: Ghana\nEnter the amount you want to pay\nConfirm and complete the transfer\nAfter payment, enter your payment confirmation / transaction ID below";
+    const STEPS_CHIPPER = "Download the Chipper Cash app\nRegister your account\nFund your Chipper Cash account\nGo to Transfer\nSelect Mobile Money\nChoose Country: Ghana\nSelect Mobile Money Operator: MTN\nEnter this number: {number}\nConfirm the name: {name}\nClick Next\nEnter the amount you want to pay\nConfirm and complete the transfer\nPlease use your Naval Stakes username as payment reference";
+    const STEPS_EVERSEND = "Download the Eversend app from the App Store or Google Play Store\nRegister and complete your verification\nFund your Eversend account with the amount you want to pay\nTap Send\nSelect Eversend/Mobile as the transfer option\nAdd the recipient/beneficiary using these details — Name: {name} · Number: {number} · Country: Ghana\nEnter the amount you want to pay\nConfirm and complete the transfer\nPlease use your Naval Stakes username as payment reference";
 
     /** Who a manual method is for. Editable in Settings; the Ghana wording is the default on Ghana Cedi sites. */
     public static function note(string $method): string {
@@ -83,7 +83,7 @@ class TipsterPayment {
 
         if (!$ref) tp_json(['success'=>false,'message'=>'Please enter your transaction reference.']);
         $tx = TipsterDB::insert(self::pfx().'transactions',[
-            'user_id'=>$user->id,'type'=>'topup','amount'=>$amount,'method'=>$method,
+            'user_id'=>$user->id,'type'=>'topup','plan_id'=>isset(TipsterAccess::plans()[$planId]) ? $planId : null,'amount'=>$amount,'method'=>$method,
             'reference'=>$ref,'status'=>'pending','created_at'=>tp_now(),
         ]);
         try {
@@ -109,7 +109,10 @@ class TipsterPayment {
         if ($st->rowCount() !== 1) return false;
         $uid = (int)$tx->user_id; $amt = (float)$tx->amount;
         TipsterAccess::credit($uid, $amt);
-        if ($tx->plan_id) {
+        if ($tx->plan_id === 'banger') {
+            // Stays as wallet credit if it cannot be bought (not VIP, no places, or short).
+            if (TipsterBanger::price() <= $amt + 0.001) TipsterBanger::purchase($uid, (string)$tx->method, $tx->reference.'-sub');
+        } elseif ($tx->plan_id) {
             $plans = TipsterAccess::plans();
             if (isset($plans[$tx->plan_id]) && $plans[$tx->plan_id]['price'] <= $amt + 0.001) {
                 TipsterAccess::purchasePlan($uid, $plans[$tx->plan_id], (string)$tx->method, $tx->reference.'-sub');

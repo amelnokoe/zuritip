@@ -131,4 +131,7 @@ return [
     'remaining' => 'متبقٍ',
     'supporting all African payment methods.' => 'ندعم جميع طرق الدفع الأفريقية.',
     'vs ???' => 'ضد ???',
+    'Please use your Naval Stakes username as payment reference' => 'يرجى استخدام اسم المستخدم الخاص بك في Naval Stakes كمرجع للدفع',
+    'Your username' => 'اسم المستخدم الخاص بك',
+    'Use your username as the payment reference when you send the money, then submit. Admin will confirm and credit your wallet within 30 minutes.' => 'استخدم اسم المستخدم الخاص بك كمرجع للدفع عند إرسال المال، ثم أرسل النموذج. سيؤكد المشرف الدفع ويضيف الرصيد إلى محفظتك خلال 30 دقيقة.',
 ];

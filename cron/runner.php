@@ -17,6 +17,8 @@ try {
     $log[] = 'Expiry reminders: '.count($expiring);
 } catch (\Throwable $e) { $log[] = 'Expiry reminder error: '.$e->getMessage(); }
 
+try { TipsterSms::migrate(); $log[] = 'Expiry texts: '.TipsterSms::expiryReminders(); TipsterSms::process(100); } catch (\Throwable $e) { $log[] = 'SMS error: '.$e->getMessage(); }
+
 // 2. Housekeeping
 try { $log[] = 'Expired sessions removed: '.TipsterDB::query("DELETE FROM `{$p}sessions` WHERE expires_at < NOW()")->rowCount(); } catch (\Throwable $e) { $log[] = 'Session cleanup error'; }
 try { TipsterDB::query("DELETE FROM `{$p}login_attempts` WHERE created_at < ?", [date('Y-m-d H:i:s', time()-86400)]); } catch (\Throwable $e) {}

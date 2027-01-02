@@ -4,8 +4,8 @@ if (!defined('TIPSTER_ROOT')) exit;
 /**
  * What the assistant can do beyond posting tips: read totals, and change basic site details and pages.
  * A change is first saved as a proposal and shown; it is applied only after a yes, and can be undone.
- * A tip can be corrected the same way until its match kicks off.
- * Never: member details, staff, payments, keys, code, or deleting anything.
+ * A tip can be corrected, or a wrong one taken off, the same way until its match kicks off.
+ * Never: member details, staff, payments, keys, code, or deleting anything else. A removed tip can be put back.
  */
 class TipsterMcpTools {
     const SOCIAL = ['facebook','whatsapp','telegram','tiktok','instagram','youtube','x','linkedin','snapchat','threads'];
@@ -20,9 +20,35 @@ class TipsterMcpTools {
         TipsterDB::setSetting('mcp_changes_db','1');
     }
 
+    /** The tools for a connection that only handles tips (Quick Post from ChatGPT). */
+    const EDITOR = ['list_pending_tips','propose_tip_edit','propose_tip_removal','apply_change','undo_change','list_changes','get_results','propose_results','mark_results','undo_results','list_bangers','publish_banger','update_banger'];
+    const TIP_KINDS = ['tip', 'remove'];
+    const EDITOR_HOW = ' To change tips already posted: call list_pending_tips for the tip_id, then propose_tip_edit (or propose_tip_removal for a pick that should not be there), show the change, and only after a clear yes call apply_change. Never post a tip again to correct it. To add a match to a slip, post it with the same booking code. A tip locks when its match kicks off; after that only its result can change. Naval Banger slips are a separate paid product: use list_bangers, publish_banger and update_banger for them, never the tip tools.';
+
+    public static function editorTools(object $user): array {
+        return array_values(array_filter(array_merge(TipsterResults::tools(), TipsterBanger::tools(), self::tools($user)), static fn($t) => in_array($t['name'], self::EDITOR, true)));
+    }
+
+    /** @return array{0:string,1:bool}|null null when the tool is not one of these */
+    public static function editorCall(string $name, array $a, object $user): ?array {
+        if (!in_array($name, self::EDITOR, true)) return null;
+        if (!TipsterRoles::can((string)$user->role, 'tips')) return ['This account is not allowed to do that.', true];
+        self::migrate();
+        // This connection was approved for tips, so it cannot apply or undo a change to the site or its pages.
+        if ($name === 'apply_change' || $name === 'undo_change') {
+            $kind = (string)TipsterDB::val("SELECT kind FROM `".self::t('mcp_changes')."` WHERE id=?", [(int)($a['change_id'] ?? 0)]);
+            if (!in_array($kind, self::TIP_KINDS, true)) return ['There is no tip change with that id.', true];
+        }
+        if ($name === 'list_changes') {
+            $rows = array_filter(self::recent(), static fn($r) => in_array($r->kind, self::TIP_KINDS, true));
+            return [$rows ? implode("\n", array_map(static fn($r) => "change {$r->id} | {$r->status} | {$r->summary}", $rows)) : 'No changes yet.', false];
+        }
+        return TipsterBanger::call($name, $a, $user) ?? TipsterResults::call($name, $a, $user) ?? self::call($name, $a, $user);
+    }
+
     /** Permission each tool needs, matching the admin page that does the same thing. */
     const NEEDS = ['get_numbers'=>'members', 'get_site_settings'=>'settings', 'list_pages'=>'cms', 'get_page'=>'cms', 'list_images'=>'cms',
-        'propose_site_details'=>'settings', 'propose_logo'=>'settings', 'propose_page'=>'cms', 'propose_tip_edit'=>'tips', 'apply_change'=>'', 'undo_change'=>'', 'list_changes'=>''];
+        'propose_site_details'=>'settings', 'propose_logo'=>'settings', 'propose_page'=>'cms', 'propose_tip_edit'=>'tips', 'propose_tip_removal'=>'tips', 'apply_change'=>'', 'undo_change'=>'', 'list_changes'=>''];
 
     public static function tools(object $user): array {
         $obj = static fn(array $props, array $need = []) => ['type'=>'object', 'properties'=>$props ?: new stdClass, 'required'=>$need];
@@ -41,9 +67,11 @@ class TipsterMcpTools {
             'propose_page'         => ['Prepares a new page or post, or an edit (give id). Text is Markdown. New ones stay drafts unless status is published. Layout and design cannot be changed, only content.',
                 $obj(['id'=>$int, 'type'=>['type'=>'string','enum'=>['page','post']], 'title'=>$s('Title'), 'body'=>$s('Full text in Markdown; replaces the old text'), 'excerpt'=>$s('Short summary'), 'status'=>['type'=>'string','enum'=>['draft','published']],
                     'seo_title'=>$s('Search title'), 'seo_description'=>$s('Search description'), 'focus_keyword'=>$s('Main search phrase'), 'in_nav'=>['type'=>'boolean'], 'in_footer'=>['type'=>'boolean']]), false],
-            'propose_tip_edit'     => ['Prepares a correction to tips already posted, only before kickoff. Get tip ids from list_pending_tips. Team names, pick, odds and kickoff can be changed for one tip at a time; booking code, free or VIP, league, stake, confidence and banker for several. Nothing changes until apply_change.',
+            'propose_tip_edit'     => ['Prepares a correction to tips already posted, only before kickoff. Get tip ids from list_pending_tips. Team names, pick, odds and kickoff can be changed for one tip at a time; sport, booking code, free or VIP, league, stake, confidence and banker for several (the whole slip). Nothing changes until apply_change.',
                 $obj(['tip_ids'=>['type'=>'array','items'=>$int,'minItems'=>1], 'home'=>$s('Home team'), 'away'=>$s('Away team'), 'tip'=>$s('The pick'), 'odds'=>['type'=>'number'], 'kickoff'=>$s('YYYY-MM-DD HH:MM in GMT'),
-                    'league'=>$s('League'), 'access'=>['type'=>'string','enum'=>['free','vip']], 'booking_code'=>$s('Booking code; empty to remove'), 'stake'=>['type'=>'string','enum'=>['low','medium','high']], 'confidence'=>['type'=>'integer','minimum'=>0,'maximum'=>100], 'banker'=>['type'=>'boolean']], ['tip_ids']), false],
+                    'league'=>$s('League'), 'sport'=>['type'=>'string','enum'=>['football','basketball']], 'access'=>['type'=>'string','enum'=>['free','vip']], 'booking_code'=>$s('Booking code; empty to remove'), 'stake'=>['type'=>'string','enum'=>['low','medium','high']], 'confidence'=>['type'=>'integer','minimum'=>0,'maximum'=>100], 'banker'=>['type'=>'boolean']], ['tip_ids']), false],
+            'propose_tip_removal'  => ['Prepares taking posted tips off the site: a wrong match, or a whole slip posted by mistake. Only before kickoff, and undo_change puts them back. To correct a tip use propose_tip_edit instead. Nothing changes until apply_change.',
+                $obj(['tip_ids'=>['type'=>'array','items'=>$int,'minItems'=>1]], ['tip_ids']), false],
             'apply_change'         => ['Makes a proposed change live. Only after showing it and getting a clear yes.', $obj(['change_id'=>$int, 'person_said'=>$s('The person\'s own words saying yes')], ['change_id','person_said']), false],
             'undo_change'          => ['Puts things back to how they were before an applied change.', $obj(['change_id'=>$int], ['change_id']), false],
             'list_changes'         => ['Recent changes made or proposed by the assistant.', $obj([]), true],
@@ -82,6 +110,7 @@ class TipsterMcpTools {
             case 'propose_logo': return self::proposeLogo($a, $user);
             case 'propose_page': return self::proposePage($a, $user);
             case 'propose_tip_edit': return self::proposeTips($a, $user);
+            case 'propose_tip_removal': return self::proposeRemoval($a, $user);
             case 'apply_change':
                 if (TipsterDB::getSetting('mcp_publish','chat') === 'admin') return ['The owner has set changes to be made from the admin only. Ask them to press Apply under Post with AI.', true];
                 $said = trim(mb_substr((string)($a['person_said'] ?? ''), 0, 200));
@@ -195,14 +224,14 @@ class TipsterMcpTools {
 
     /** A tip's columns as the assistant may change them. */
     private static function tipNow(object $t): array {
-        return ['home'=>(string)$t->home, 'away'=>(string)$t->away, 'league'=>(string)$t->league, 'tip_val'=>(string)$t->tip_val, 'odds'=>(float)$t->odds, 'kickoff'=>(string)$t->kickoff,
+        return ['sport'=>(string)$t->sport, 'home'=>(string)$t->home, 'away'=>(string)$t->away, 'league'=>(string)$t->league, 'tip_val'=>(string)$t->tip_val, 'odds'=>(float)$t->odds, 'kickoff'=>(string)$t->kickoff,
             'access'=>(string)$t->access, 'booking_code'=>(string)$t->booking_code, 'stake'=>(string)$t->stake, 'confidence'=>(int)$t->confidence, 'is_banker'=>(int)$t->is_banker];
     }
 
     private static function proposeTips(array $a, object $user): array {
         $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array)($a['tip_ids'] ?? []))))), 0, TipsterDrafts::MOST);
         if (!$ids) return ['Give the tip ids.', true];
-        $asked = array_intersect_key($a, array_flip(['home','away','tip','odds','kickoff','league','access','booking_code','stake','confidence','banker']));
+        $asked = array_intersect_key($a, array_flip(['home','away','tip','odds','kickoff','league','sport','access','booking_code','stake','confidence','banker']));
         if (!$asked) return ['Nothing to change.', true];
         if (count($ids) > 1 && array_intersect_key($asked, array_flip(['home','away','tip','odds','kickoff']))) return ['Change team names, pick, odds or kickoff one tip at a time.', true];
         $rows = []; $lines = [];
@@ -211,11 +240,13 @@ class TipsterMcpTools {
             if (!$t) return ["There is no tip $id.", true];
             if (TipsterTips::started($t)) return ["{$t->home} v {$t->away} has kicked off, so the tip is locked. Only its result can change.", true];
             $was = self::tipNow($t);
-            [$c, $errors] = TipsterDrafts::clean($asked + ['home'=>$t->home, 'away'=>$t->away, 'league'=>$t->league, 'tip'=>$t->tip_val, 'odds'=>$t->odds, 'kickoff'=>$t->kickoff, 'sport'=>$t->sport,
+            [$c] = TipsterDrafts::clean($asked + ['home'=>$t->home, 'away'=>$t->away, 'league'=>$t->league, 'tip'=>$t->tip_val, 'odds'=>$t->odds, 'kickoff'=>$t->kickoff, 'sport'=>$t->sport,
                 'access'=>$t->access, 'booking_code'=>$t->booking_code, 'stake'=>$t->stake, 'confidence'=>$t->confidence, 'banker'=>(bool)$t->is_banker]);
-            if ($errors) return ["Tip $id needs ".implode(', ', $errors).'.', true];
-            if (strtotime($c['kickoff']) <= time()) return ['The new kickoff must be in the future.', true];
-            $new = ['home'=>$c['home'], 'away'=>$c['away'], 'league'=>$c['league'], 'tip_val'=>$c['tip'], 'odds'=>$c['odds'], 'kickoff'=>$c['kickoff'].':00', 'access'=>$c['access'],
+            // Only what is being changed is checked: an older tip with no odds can still be corrected.
+            if ($c['home'] === '' || $c['away'] === '' || $c['tip'] === '') return ['A tip needs both team names and the pick.', true];
+            if (array_key_exists('odds', $asked) && ($c['odds'] < 1.01 || $c['odds'] > 999)) return ['Those odds are not valid.', true];
+            if (array_key_exists('kickoff', $asked) && (int)strtotime($c['kickoff']) <= time()) return ['The new kickoff must be a date and time in the future.', true];
+            $new = ['sport'=>$c['sport'], 'home'=>$c['home'], 'away'=>$c['away'], 'league'=>$c['league'], 'tip_val'=>$c['tip'], 'odds'=>$c['odds'], 'kickoff'=>$c['kickoff'].':00', 'access'=>$c['access'],
                 'booking_code'=>$c['booking_code'], 'stake'=>$c['stake'], 'confidence'=>$c['confidence'], 'is_banker'=>$c['banker'] ? 1 : 0];
             $set = [];
             foreach ($new as $k => $v) {
@@ -228,6 +259,42 @@ class TipsterMcpTools {
         }
         if (!$rows) return ['Nothing differs from what the site already has.', true];
         return self::save('tip', implode("\n", $lines), ['tips'=>$rows], $user);
+    }
+
+    private static function proposeRemoval(array $a, object $user): array {
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array)($a['tip_ids'] ?? []))))), 0, TipsterDrafts::MOST);
+        if (!$ids) return ['Give the tip ids.', true];
+        $lines = [];
+        foreach ($ids as $id) {
+            $t = TipsterDB::row("SELECT * FROM `".self::t('tips')."` WHERE id=?", [$id]);
+            if (!$t) return ["There is no tip $id.", true];
+            if (TipsterTips::started($t) || $t->result !== 'pending') return ["{$t->home} v {$t->away} has kicked off or has a result, so it stays on the record.", true];
+            $lines[] = "REMOVE tip $id: {$t->home} v {$t->away}, {$t->tip_val} @ {$t->odds}, {$t->kickoff} GMT".((string)$t->booking_code !== '' ? ", slip {$t->booking_code}" : '');
+        }
+        return self::save('remove', implode("\n", $lines), ['ids'=>$ids], $user);
+    }
+
+    /** Takes tips off the site, keeping each whole row for undo. All or none. @return array{0:bool,1:string,2?:array} */
+    private static function removeTips(array $ids): array {
+        $rows = [];
+        foreach ($ids as $id) {
+            $t = TipsterDB::row("SELECT * FROM `".self::t('tips')."` WHERE id=?", [(int)$id]);
+            if (!$t) return [false, "Tip $id is no longer on the site."];
+            if (TipsterTips::started($t) || $t->result !== 'pending') return [false, "{$t->home} v {$t->away} has kicked off or has a result, so it stays on the record."];
+            $rows[] = (array)$t;
+        }
+        foreach ($rows as $r) TipsterDB::query("DELETE FROM `".self::t('tips')."` WHERE id=?", [(int)$r['id']]);
+        return [true, '', $rows];
+    }
+
+    /** Puts removed tips back under their old ids, unless a match has since started. @return array{0:bool,1:string} */
+    private static function restoreTips(array $rows): array {
+        foreach ($rows as $r) {
+            if (TipsterTips::started((object)$r)) return [false, "{$r['home']} v {$r['away']} has kicked off, so it cannot be put back."];
+            if (TipsterDB::val("SELECT COUNT(*) FROM `".self::t('tips')."` WHERE id=?", [(int)$r['id']])) return [false, 'Those tips are already on the site.'];
+        }
+        foreach ($rows as $r) TipsterDB::insert(self::t('tips'), $r);
+        return [true, ''];
     }
 
     /** Writes tip corrections; refused once any of the matches has started. @return array{0:bool,1:string,2?:array} */
@@ -250,7 +317,7 @@ class TipsterMcpTools {
 
     public static function recent(): array { self::migrate(); return TipsterDB::rows("SELECT * FROM `".self::t('mcp_changes')."` ORDER BY id DESC LIMIT 15"); }
 
-    private static function allowed(string $kind, object $user): bool { return TipsterRoles::can((string)$user->role, ['page'=>'cms', 'tip'=>'tips'][$kind] ?? 'settings'); }
+    private static function allowed(string $kind, object $user): bool { return TipsterRoles::can((string)$user->role, ['page'=>'cms', 'tip'=>'tips', 'remove'=>'tips'][$kind] ?? 'settings'); }
 
     private static function writeDetails(array $set, array $social): void {
         foreach ($set as $k => $v) if (isset(self::FIELDS[$k]) || $k === 'logo_url') TipsterDB::setSetting($k, $v);
@@ -294,6 +361,10 @@ class TipsterMcpTools {
             $r = self::writeTips($p['tips']);
             if (!$r[0]) return self::release($id, $r[1]);
             $before = ['tips'=>$r[2]];
+        } elseif ($c->kind === 'remove') {
+            $r = self::removeTips($p['ids']);
+            if (!$r[0]) return self::release($id, $r[1]);
+            $before = ['rows'=>$r[2]];
         } else {
             $before = ['set'=>self::current(array_merge(array_keys($p['set']), $p['social'] ? ['seo_social'] : [])), 'social'=>[]];
             $have = self::links(); foreach (array_keys($p['social']) as $k) $before['social'][$k] = $have[$k] ?? '';
@@ -325,6 +396,9 @@ class TipsterMcpTools {
             }
         } elseif ($c->kind === 'tip') {
             $r = self::writeTips($b['tips'] ?? []);
+            if (!$r[0]) return [false, $r[1]];
+        } elseif ($c->kind === 'remove') {
+            $r = self::restoreTips($b['rows'] ?? []);
             if (!$r[0]) return [false, $r[1]];
         } else {
             $set = $b['set'] ?? []; $same = $set['seo_social'] ?? null; unset($set['seo_social']);

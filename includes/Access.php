@@ -68,12 +68,15 @@ class TipsterAccess {
     /** Charge wallet and extend VIP. Returns false if funds are insufficient. */
     public static function purchasePlan(int $uid, array $plan, string $method = 'wallet', ?string $ref = null): bool {
         if (!self::deduct($uid, $plan['price'])) return false;
+        $had = self::getExpiry($uid);
+        $kind = $had && strtotime($had) > time() ? 'renewal' : 'welcome';
         self::grantVip($uid, (int)$plan['days']);
         TipsterDB::insert(self::pfx().'transactions',[
             'user_id'=>$uid,'type'=>'subscription','plan_id'=>$plan['id'],'amount'=>$plan['price'],
             'method'=>$method,'reference'=>$ref,'status'=>'completed','created_at'=>tp_now(),
         ]);
         try { TipsterMailer::sendSubscription($uid, $plan); } catch (\Throwable $e) {}
+        TipsterSms::notify($uid, $kind, ['plan'=>$plan['name'], 'amount'=>number_format((float)$plan['price'], 2)]);
         return true;
     }
 
@@ -83,15 +86,19 @@ class TipsterAccess {
         if (!$user) tp_json(['success'=>false,'message'=>'Please login to subscribe.']);
         $pid = tp_post('plan_id');
         $plans = self::plans();
+        if ($pid === 'banger') {
+            if (($why = TipsterBanger::canJoin((int)$user->id)) !== '') tp_json(['success'=>false,'message'=>$why]);
+            $plans['banger'] = TipsterBanger::plan();
+        }
         if (!isset($plans[$pid])) tp_json(['success'=>false,'message'=>'Invalid plan.']);
         $plan = $plans[$pid];
         if (TipsterPinGate::actionRequired((int)$user->id) && !TipsterPinGate::consume('wallet_purchase',(int)$user->id)) {
             tp_json(['success'=>false,'need_pin'=>true,'message'=>'Enter your Security PIN to authorize this wallet purchase.'], 403);
         }
-        if (!self::purchasePlan((int)$user->id, $plan)) {
+        if (!($pid === 'banger' ? TipsterBanger::purchase((int)$user->id) : self::purchasePlan((int)$user->id, $plan))) {
             tp_json(['success'=>false,'message'=>'Insufficient wallet balance. Please top up first.','need_topup'=>true]);
         }
-        tp_json(['success'=>true,'message'=>$plan['name'].' activated!','expiry'=>self::getExpiry((int)$user->id)]);
+        tp_json(['success'=>true,'message'=>$plan['name'].' activated!','expiry'=>$pid === 'banger' ? TipsterBanger::expiry((int)$user->id) : self::getExpiry((int)$user->id)]);
     }
 
     public static function uid(): int { $u = TipsterAuth::currentUser(); return $u ? (int)$u->id : 0; }

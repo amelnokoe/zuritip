@@ -1,0 +1,48 @@
+--- a/modules/tipster-snap-post/mcp.php
++++ b/modules/tipster-snap-post/mcp.php
+@@ -77,7 +77,7 @@
+   }
+   elseif (!$mayPost($me)) echo '<p>Your account is not allowed to post tips. Sign in with the owner or a tipster account.</p>';
+   else {
+-    echo '<p>ChatGPT is asking to <b>publish free and VIP tips</b> on this site as <b>'.$h($me->name).'</b> and to see recent tips.</p><p style="color:var(--white4);font-size:13px">Only continue if you started this yourself in your own ChatGPT just now.</p><form method="post" action="'.$h(tp_url('api/m/tipster-snap-post/approve')).'"><input type="hidden" name="_csrf" value="'.$h(TipsterCSRF::token()).'">';
++    echo '<p>ChatGPT is asking to <b>publish free and VIP tips</b> on this site as <b>'.$h($me->name).'</b>, to see them, and to correct, remove or mark them after your yes.</p><p style="color:var(--white4);font-size:13px">Only continue if you started this yourself in your own ChatGPT just now.</p><form method="post" action="'.$h(tp_url('api/m/tipster-snap-post/approve')).'"><input type="hidden" name="_csrf" value="'.$h(TipsterCSRF::token()).'">';
+     foreach ($p as $k => $v) echo '<input type="hidden" name="'.$h($k).'" value="'.$h($v).'">';
+     echo '<button class="tp-btn tp-btn-gold" name="answer" value="yes">Allow</button> <button class="tp-btn tp-btn-outline" name="answer" value="no">Cancel</button></form>';
+   }
+@@ -146,6 +146,8 @@
+   $reply = static fn($result) => $out(['jsonrpc'=>'2.0', 'id'=>$id, 'result'=>$result]);
+   $site = (string)TipsterDB::getSetting('site_name', 'this site');
+   $how = "Post the tipster's own betting tips to $site. Copy only what the tipster sends (text or picture); never add, change or guess a match, pick, odds or code. Call site_info first for the current time and time zone. The same match with a different market or pick is a different tip, never a duplicate: send each one, with its market. Always ask whether tips are free or VIP (paid) if they did not say. Show the list and get a yes before posting.";
++  $editor = class_exists('TipsterMcpTools') && method_exists('TipsterMcpTools', 'editorCall');
++  if ($editor) $how .= TipsterMcpTools::EDITOR_HOW;
+   if ($req['method'] === 'initialize') {
+     $want = (string)($params['protocolVersion'] ?? ''); $ver = in_array($want, ['2025-11-25','2025-06-18','2025-03-26'], true) ? $want : '2025-06-18';
+     return $reply(['protocolVersion'=>$ver, 'capabilities'=>['tools'=>new stdClass()], 'serverInfo'=>['name'=>'Zuri Tip Quick Post', 'version'=>$m->version()], 'instructions'=>$how]);
+@@ -153,7 +155,7 @@
+   if ($req['method'] === 'ping') return $reply(new stdClass());
+   if ($req['method'] === 'tools/list') {
+     $s = ['type'=>'string']; $sec = [['type'=>'oauth2', 'scopes'=>['tips']]];
+-    return $reply(['tools'=>[
++    $tools = [
+       ['name'=>'site_info', 'title'=>'Site time and recent tips', 'description'=>'The site name, its current date, time and time zone, and the latest tips already posted.', 'inputSchema'=>['type'=>'object', 'properties'=>new stdClass(), 'additionalProperties'=>false], 'securitySchemes'=>$sec,
+         'annotations'=>['readOnlyHint'=>true, 'destructiveHint'=>false, 'openWorldHint'=>false]],
+       ['name'=>'post_tips', 'title'=>'Publish tips', 'description'=>$how.' Tips missing something are kept as drafts on the site, not published.', 'securitySchemes'=>$sec,
+@@ -162,7 +164,9 @@
+           'home'=>$s, 'away'=>$s, 'market'=>$s + ['description'=>'The heading the pick is under, e.g. "Throw-ins Over/Under" or "1st Half Fouls Over/Under". Always give it when there is one.'], 'tip'=>$s + ['description'=>'The pick as written, e.g. Over 10.5. Keep the word Over or Under when the slip shows it.'], 'odds'=>['type'=>'number', 'description'=>'Decimal odds for this match, only if given'],
+           'kickoff'=>$s + ['description'=>'YYYY-MM-DD HH:MM in the site time zone, only if given'], 'league'=>$s, 'sport'=>$s + ['enum'=>['football','basketball']],
+           'access'=>$s + ['enum'=>['free','vip'], 'description'=>'vip = paid members only'], 'booking_code'=>$s, 'post_anyway'=>['type'=>'boolean', 'description'=>'Set true only when the tipster was told it is already on the site and asked to post it again.']]]]]]],
+-    ]]);
++    ];
++    if ($editor) foreach (TipsterMcpTools::editorTools($u) as $t) $tools[] = $t + ['securitySchemes'=>$sec];
++    return $reply(['tools'=>$tools]);
+   }
+   if ($req['method'] !== 'tools/call') return $out(['jsonrpc'=>'2.0', 'id'=>$id, 'error'=>['code'=>-32601, 'message'=>'Method not found']]);
+   $name = (string)($params['name'] ?? ''); $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
+@@ -173,6 +177,7 @@
+     foreach ($run("SELECT home,away,tip_val,odds,kickoff,access,result FROM `{$p}tips` ORDER BY id DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC) as $t) $lines[] = "- {$t['home']} vs {$t['away']}: {$t['tip_val']} @ {$t['odds']}, {$t['kickoff']}, {$t['access']}, {$t['result']}";
+     return $text(implode("\n", $lines));
+   }
++  if ($editor && ($done = TipsterMcpTools::editorCall($name, $args, $u)) !== null) return $text($done[0], $done[1]);
+   if ($name !== 'post_tips') return $text('Unknown tool.', true);
+   $tips = array_values(array_filter((array)($args['tips'] ?? []), 'is_array'));
+   if (!$tips || count($tips) > 30) return $text('Send between 1 and 30 tips.', true);
