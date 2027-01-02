@@ -172,6 +172,17 @@ class TipsterPush {
         return TipsterDB::rows("SELECT s.* FROM `{$p}push_subs` s JOIN `{$p}users` u ON u.id=s.user_id WHERE u.status='active' AND (u.role='admin' OR u.vip_expiry>?)", [tp_now()]);
     }
 
+    /** Wakes chosen members' devices; $vipsToo adds everyone whose VIP is active. */
+    public static function notifyMembers(string $title, string $body, string $path, array $ids, bool $vipsToo): void {
+        if (!self::enabled()) return;
+        self::migrate(); $p = self::p();
+        $subs = [];
+        if ($vipsToo) foreach (self::vipDevices() as $s) $subs[$s->id] = $s;
+        if ($ids) foreach (TipsterDB::rows("SELECT s.* FROM `{$p}push_subs` s JOIN `{$p}users` u ON u.id=s.user_id WHERE u.status='active' AND s.user_id IN (".implode(',', array_map('intval', $ids)).")") as $s) $subs[$s->id] = $s;
+        self::say($title, $body, $path);
+        self::send(array_values($subs));
+    }
+
     /** Listens for tip_posted. The work waits until the publisher has had their answer. */
     public static function posted($id): void {
         if (!self::$posted) register_shutdown_function([self::class, 'announce']);

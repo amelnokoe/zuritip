@@ -69,12 +69,12 @@ class TipsterMcp {
         if ($method === 'initialize') {
             $v = (string)($params['protocolVersion'] ?? '');
             $ok(['protocolVersion'=>in_array($v, self::VERSIONS, true) ? $v : '2025-06-18', 'capabilities'=>['tools'=>new stdClass], 'serverInfo'=>['name'=>'naval-stakes', 'title'=>'Naval Stakes', 'version'=>'1.0'],
-                 'instructions'=>'Use these tools to run Naval Stakes: post picks, answer questions about the numbers, and make basic changes to site details, logo and pages. Changes: propose, show, apply only after a clear yes. To correct a posted tip before kickoff use propose_tip_edit, show it, then apply_change after a yes. To take off a pick that should not be there use propose_tip_removal the same way. For picks, always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT.'.TipsterResults::INSTRUCTIONS]);
+                 'instructions'=>'Use these tools to run Naval Stakes: post picks, answer questions about the numbers, and make basic changes to site details, logo and pages. Changes: propose, show, apply only after a clear yes. To correct a posted tip before kickoff use propose_tip_edit, show it, then apply_change after a yes. To take off a pick that should not be there use propose_tip_removal the same way. For picks, always: collect the picks, ask for anything missing (never guess odds or times), call draft_tips, show every row back as a table, and only after the person clearly says yes call publish_draft. Times are GMT. Naval Banger slips are a separate paid product: use list_bangers, publish_banger and update_banger for them, never the tip tools.'.TipsterResults::INSTRUCTIONS]);
         }
         if ($method === 'ping') $ok([]);
-        if ($method === 'tools/list') $ok(['tools'=>array_merge(self::tools(), TipsterResults::tools(), TipsterMcpTools::tools($user))]);
+        if ($method === 'tools/list') $ok(['tools'=>array_merge(self::tools(), TipsterResults::tools(), TipsterBanger::tools(), TipsterMcpTools::tools($user))]);
         if ($method === 'tools/call') {
-            [$text, $failed] = TipsterResults::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user)
+            [$text, $failed] = TipsterBanger::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user) ?? TipsterResults::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user)
                 ?? TipsterMcpTools::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user) ?? self::call((string)($params['name'] ?? ''), (array)($params['arguments'] ?? []), $user);
             $ok(['content'=>[['type'=>'text', 'text'=>$text]], 'isError'=>$failed]);
         }

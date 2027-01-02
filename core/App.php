@@ -54,6 +54,8 @@ class TipsterApp {
         $R::add('GET', '/',         $tpl('home/index.php'));
         $R::add('GET', '/tips',     $tpl('tips/index.php'));
         $R::add('GET', '/vip-tips', $tpl('vip/index.php'));
+        $R::add('GET', '/vip/telegram', ['TipsterTelegram','go']);
+        $R::add('GET', '/naval-banger', $tpl('banger/index.php'));
         $R::add('GET', '/pricing',  $tpl('pricing/index.php'));
         $R::add('GET', '/topup',    $tpl('topup/index.php'));
         $R::add('GET', '/account',  $tpl('account/index.php'));
@@ -119,6 +121,7 @@ class TipsterApp {
         $R::add('POST', '/api/admin/add-wallet',    ['TipsterAdmin','ajaxAddWallet']);
         $R::add('POST', '/api/admin/member-phone',  ['TipsterAdmin','ajaxMemberPhone']);
         $R::add('POST', '/api/admin/sms/{action}',  ['TipsterSms','ajax']);
+        $R::add('POST', '/api/admin/banger/{action}', ['TipsterBanger','ajax']);
         $R::add('POST', '/api/account/phone',       ['TipsterSms','ajaxMyPhone']);
         $R::add('POST', '/api/admin/save-settings', ['TipsterAdmin','ajaxSaveSettings']);
         $R::add('POST', '/api/admin/delete-tip',    ['TipsterAdmin','ajaxDeleteTip']);

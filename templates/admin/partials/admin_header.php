@@ -106,6 +106,7 @@ $_u = TipsterAuth::currentUser();
     <div class="adm-nav-section">Tips</div>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('canvas'); ?>" class="<?php echo adm_active('/canvas'); ?>"><?php echo tp_icon('pencil'); ?> Canvas / Post Tips</a><?php endif; ?>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/tips'); ?>" class="<?php echo adm_active('/admin/tips'); ?>"><?php echo tp_icon('list-checks'); ?> Manage Tips</a><?php endif; ?>
+<?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/banger'); ?>" class="<?php echo adm_active('/admin/banger'); ?>"><?php echo tp_icon('star'); ?> Naval Banger</a><?php endif; ?>
 <?php if (TipsterAuth::can('tips')): $__res = TipsterResults::openCount(); ?>    <a href="<?php echo tp_url('admin/results'); ?>" class="<?php echo adm_active('/admin/results'); ?>"><?php echo tp_icon('list-checks'); ?> Results<?php if ($__res): ?> <span class="adm-badge adm-badge-gold" style="margin-left:auto"><?php echo $__res; ?></span><?php endif; ?></a><?php endif; ?>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/ai-post'); ?>" class="<?php echo adm_active('/admin/ai-post'); ?>"><?php echo tp_icon('camera'); ?> Post with AI</a><?php endif; ?>
 <?php if (TipsterAuth::can('tips')): ?>    <a href="<?php echo tp_url('admin/ai'); ?>" class="<?php echo preg_match('#/admin/ai(\?|$)#', $_SERVER['REQUEST_URI'] ?? '') ? 'active' : ''; ?>"><?php echo tp_icon('naval-ai'); ?> Naval AI</a><?php endif; ?>

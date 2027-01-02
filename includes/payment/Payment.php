@@ -109,7 +109,10 @@ class TipsterPayment {
         if ($st->rowCount() !== 1) return false;
         $uid = (int)$tx->user_id; $amt = (float)$tx->amount;
         TipsterAccess::credit($uid, $amt);
-        if ($tx->plan_id) {
+        if ($tx->plan_id === 'banger') {
+            // Stays as wallet credit if it cannot be bought (not VIP, no places, or short).
+            if (TipsterBanger::price() <= $amt + 0.001) TipsterBanger::purchase($uid, (string)$tx->method, $tx->reference.'-sub');
+        } elseif ($tx->plan_id) {
             $plans = TipsterAccess::plans();
             if (isset($plans[$tx->plan_id]) && $plans[$tx->plan_id]['price'] <= $amt + 0.001) {
                 TipsterAccess::purchasePlan($uid, $plans[$tx->plan_id], (string)$tx->method, $tx->reference.'-sub');

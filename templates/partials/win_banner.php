@@ -4,6 +4,8 @@ try { $run = TipsterWins::banner(); } catch (\Throwable $e) { $run = null; }
 if (!$run) return;
 $n = count($run);
 $show = array_slice($run, 0, 3);
+$older = array_slice($run, 3);
+$tier = $n >= 5 ? 'Legendary run' : ($n === 4 ? 'Unstoppable' : ($n === 3 ? 'On fire' : ($n === 2 ? 'Back to back' : '')));
 $isVipViewer = TipsterAccess::isVip();
 ?>
 <style>
@@ -17,6 +19,14 @@ $isVipViewer = TipsterAccess::isVip();
 .ns-win-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0b429;border:1px solid rgba(240,180,41,.45);border-radius:30px;padding:5px 14px}
 .ns-win h2{margin:12px 0 16px;font-family:var(--font-display);font-size:clamp(30px,8vw,48px);line-height:1;text-transform:uppercase;letter-spacing:.01em;
   background:linear-gradient(180deg,#ffedb8,#f0b429 60%,#dc9d1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ns-meter{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:-6px 0 16px}
+.ns-meter i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;color:#17140b;background:linear-gradient(180deg,#f8c955,#eaa522);animation:ns-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.ns-meter i:last-child{box-shadow:0 0 0 3px rgba(240,180,41,.3)}
+@keyframes ns-pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.ns-older-title{margin:14px 0 8px;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#b9c2d4}
+.ns-older{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ns-older span{border:1px solid rgba(240,180,41,.4);border-radius:30px;padding:5px 11px;font-family:var(--font-mono);font-size:11px;font-weight:700;white-space:nowrap}
+.ns-older b{color:#f0b429}.ns-older em{font-style:normal;color:#34d399;margin-left:6px}
 .ns-tickets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .ns-ticket{position:relative;flex:1 1 0;min-width:0;max-width:240px;border-radius:14px;background:linear-gradient(180deg,#fff9ea,#ffefc2);color:#17140b;padding:12px 10px 10px}
 .ns-ticket-code{font-family:var(--font-mono);font-weight:800;font-size:15px;letter-spacing:.14em}
@@ -37,12 +47,13 @@ $isVipViewer = TipsterAccess::isVip();
   .ns-tickets{gap:6px}.ns-ticket-code{font-size:12px;letter-spacing:.06em}.ns-ticket-odds{font-size:27px}.ns-ticket-odds small{letter-spacing:.1em}
   .ns-ticket-meta{font-size:10px}.ns-win-line{margin-top:12px}
 }
-@media (prefers-reduced-motion:reduce){.ns-win::before{display:none}}
+@media (prefers-reduced-motion:reduce){.ns-win::before{display:none}.ns-meter i{animation:none}}
 </style>
 <div class="ns-win-wrap"><aside class="ns-win" data-win="<?php tp_e($run[0]['key']); ?>" aria-label="<?php tp_et('VIP win'); ?>">
   <button type="button" class="ns-win-x" aria-label="<?php tp_et('Close'); ?>">&times;</button>
-  <span class="ns-win-tag"><?php echo tp_icon('crown', 12); ?> <?php tp_et($n > 1 ? 'VIP winning streak' : 'VIP result'); ?></span>
+  <span class="ns-win-tag"><?php echo tp_icon('crown', 12); ?> <?php echo $tier ? 'VIP · '.tp_h(tp_t($tier)) : tp_h(tp_t('VIP result')); ?></span>
   <h2><?php echo $n > 1 ? tp_h("$n wins in a row").' 🔥' : tp_h(tp_t('VIP slip won!')); ?></h2>
+  <?php if ($n > 1): ?><div class="ns-meter" role="img" aria-label="<?php echo (int)$n; ?> wins in a row"><?php for ($i = 0; $i < min($n, 10); $i++): ?><i style="animation-delay:<?php echo $i * 120; ?>ms">✓</i><?php endfor; ?></div><?php endif; ?>
   <div class="ns-tickets">
   <?php foreach ($show as $s): ?>
     <div class="ns-ticket">
@@ -54,6 +65,10 @@ $isVipViewer = TipsterAccess::isVip();
     </div>
   <?php endforeach; ?>
   </div>
+  <?php if ($older): ?>
+    <div class="ns-older-title"><?php tp_et('Also won in this run'); ?></div>
+    <div class="ns-older"><?php foreach ($older as $s): ?><span><?php tp_e($s['code'][0] === '#' ? 'VIP SLIP' : $s['code']); ?> <b><?php tp_e($s['odds']); ?></b><em>✓</em></span><?php endforeach; ?></div>
+  <?php endif; ?>
   <?php if ($isVipViewer): ?>
     <p class="ns-win-line"><?php tp_et('Congratulations, VIP!'); ?></p>
   <?php else: ?>
@@ -61,4 +76,5 @@ $isVipViewer = TipsterAccess::isVip();
     <a class="ns-win-cta" href="<?php echo tp_url('pricing'); ?>"><?php echo tp_icon('crown', 17); ?> <?php tp_et('Join VIP'); ?></a>
   <?php endif; ?>
 </aside></div>
+<?php $GLOBALS['ns_win_js'] = true; ?>
 <script src="<?php echo tp_asset('public/js/win.js'); ?>" defer></script>

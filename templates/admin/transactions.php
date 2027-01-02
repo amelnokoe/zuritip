@@ -31,7 +31,7 @@
         </td>
         <td style="white-space:nowrap">
           <?php if ($tx->status==='pending'): ?>
-          <button class="adm-btn adm-btn-sm adm-btn-green" onclick="confirmTx(<?php echo (int)$tx->id; ?>,<?php echo (float)$tx->amount; ?>,<?php tp_e(json_encode((string)$tx->plan_id)); ?>,<?php echo $tx->type==='topup'?'true':'false'; ?>)"><?php echo tp_icon('check', 14); ?> Confirm</button>
+          <button class="adm-btn adm-btn-sm adm-btn-green" onclick="confirmTx(<?php echo (int)$tx->id; ?>,<?php echo (float)$tx->amount; ?>,<?php tp_e(json_encode((string)$tx->plan_id)); ?>,<?php echo $tx->type==='topup'?'true':'false'; ?>,<?php echo $tx->status==='pending' && TipsterBanger::canJoin((int)$tx->user_id)==='' ?'true':'false'; ?>)"><?php echo tp_icon('check', 14); ?> Confirm</button>
           <button class="adm-btn adm-btn-sm adm-btn-red" onclick="rejectTx(<?php echo (int)$tx->id; ?>,<?php echo in_array($tx->method,['paystack','flutterwave'],true)?'false':'true'; ?>)"><?php echo tp_icon('x', 14); ?> Reject</button>
           <?php else: ?><span style="color:var(--white5);font-size:11px">—</span><?php endif; ?>
         </td>
@@ -48,6 +48,7 @@
     <p style="margin:0 0 12px;font-weight:700">Check the money has arrived, then choose what the member gets.</p>
     <select class="adm-select" id="tx-plan">
       <?php foreach (TipsterAccess::plans() as $pl): ?><option value="<?php tp_e($pl['id']); ?>" data-price="<?php echo (float)$pl['price']; ?>"><?php tp_e($pl['name'].' ('.TipsterAccess::symbol().number_format($pl['price'],2).')'); ?></option><?php endforeach; ?>
+      <option value="banger" data-price="<?php echo TipsterBanger::price(); ?>"><?php tp_e('Naval Banger, 1 week ('.TipsterAccess::symbol().number_format(TipsterBanger::price(),2).')'); ?></option>
       <option value="">Wallet credit only, no VIP</option>
     </select>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
@@ -65,13 +66,13 @@ function sendConfirm(id, plan) {
     else alert(r.message);
   });
 }
-function confirmTx(id, amount, planId, topup) {
+function confirmTx(id, amount, planId, topup, banger) {
   if (!topup) { if (confirm('Confirm this transaction?')) sendConfirm(id, null); return; }
   const dlg = document.getElementById('tx-dlg'), sel = document.getElementById('tx-plan');
   let best = '', price = 0;
   Array.from(sel.options).forEach(o => {
     const p = parseFloat(o.dataset.price || 0);
-    o.disabled = p > amount + 0.001;
+    o.disabled = p > amount + 0.001 || (o.value === 'banger' && !banger);
     if (o.value && !o.disabled && p > price) { best = o.value; price = p; }
   });
   sel.value = Array.from(sel.options).some(o => o.value === planId && planId && !o.disabled) ? planId : best;

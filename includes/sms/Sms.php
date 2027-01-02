@@ -21,6 +21,8 @@ class TipsterSms {
         'not_found'   => ['Payment not found', 'You reject a manual payment and choose to tell the member.', 'Hi {username}, we could not confirm your payment. Check you used {username} as reference, or contact us: {site}', true],
         'expiry'      => ['VIP ending', 'The day before a member\'s VIP ends.', 'Hi {username}, your Naval Stakes VIP ends {expiry}. Renew: {site}/pricing', true],
         'vip_new'     => ['New VIP prediction', 'A VIP prediction is published, only if new-prediction texts are switched on. It names no slip, so {slip}, {games} and {odds} stay empty.', 'Hi {username}, a new VIP prediction is up on Naval Stakes. See it: {site}/vip-tips', false],
+        'banger_welcome' => ['Naval Banger joined', 'A VIP member buys Naval Banger.', 'Hi {username}, you are in! Naval Banger is yours until {expiry}. {site}/naval-banger', true],
+        'banger_new'  => ['New Naval Banger', 'A Banger is published, only if new-prediction texts are switched on.', 'Hi {username}, a new Naval Banger is up. See it: {site}/naval-banger', false],
         'vip_won_vip'     => ['VIP slip won: to VIP members', 'You send a result alert.', 'Hi {username}, our prediction WON! VIP slip {slip} ({games} games, {odds} odds) was successful. {site}', false],
         'vip_won_regular' => ['VIP slip won: to regular members', 'You send a result alert.', 'Hi {username}, our VIP prediction slip {slip} ({odds} odds) WON. Get the next one: {site}/pricing', false],
         'free_won'    => ['Free slip won', 'You send a result alert.', 'Hi {username}, our free prediction slip {slip} ({odds} odds) WON. More at {site}', false],
@@ -326,6 +328,22 @@ class TipsterSms {
         }
         if ($queued) self::process(200);
         return ['queued'=>$queued, 'emailed'=>$mailed];
+    }
+
+    /** Texts Banger subscribers who asked for SMS, when new-prediction texts are on. */
+    public static function newBanger(int $banger, array $ids): void {
+        if (!$ids || !self::enabled() || !self::newAllowed()) return;
+        self::migrate(); $p = self::p(); $queued = 0;
+        foreach (TipsterDB::rows("SELECT * FROM `{$p}users` WHERE status='active' AND sms_optin=1 AND id IN (".implode(',', array_map('intval', $ids)).")") as $u) {
+            $phone = self::phone((string)$u->phone);
+            if ($phone === '') continue;
+            $message = self::render(self::template('banger_new'), ['username'=>$u->username ?: $u->name]);
+            $id = self::queue((int)$u->id, $phone, 'banger_new', $message, 'banger:'.$banger.':'.$u->id);
+            if (!$id) continue;
+            if (self::reachable($phone)) $queued++;
+            else self::email($id, (string)$u->email, 'New Naval Banger', $message);
+        }
+        if ($queued) self::process(200);
     }
 
     /** For numbers mNotify cannot reach: sends the queued message by email instead. */

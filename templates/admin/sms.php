@@ -66,7 +66,7 @@ $toggle = static function (string $name, bool $on, string $label) {
     </div>
     <div style="font-size:12px;color:var(--white4);margin-bottom:14px">You can use: <?php tp_e(implode('  ', TipsterSms::VARS)); ?>. One SMS holds 160 characters; symbols like GH₵ or emoji cut that to 70.</div>
     <?php foreach (TipsterSms::TEMPLATES as $k => $t): ?>
-      <div class="adm-field" data-panel="<?php echo $k === 'vip_new' ? 'New predictions' : ($t[3] ? 'Account messages' : 'Result messages'); ?>">
+      <div class="adm-field" data-panel="<?php echo in_array($k, ['vip_new','banger_new'], true) ? 'New predictions' : ($t[3] ? 'Account messages' : 'Result messages'); ?>">
         <label class="adm-label" for="tpl-<?php echo $k; ?>"><?php tp_e($t[0]); ?></label>
         <div style="font-size:12px;color:var(--white4);margin-bottom:4px"><?php tp_e($t[1]); ?></div>
         <textarea class="adm-textarea sms-tpl" id="tpl-<?php echo $k; ?>" name="tpl_<?php echo $k; ?>" data-default="<?php tp_e($t[2]); ?>" rows="2" maxlength="480"><?php tp_e(TipsterSms::template($k)); ?></textarea>

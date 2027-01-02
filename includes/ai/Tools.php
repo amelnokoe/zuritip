@@ -21,12 +21,12 @@ class TipsterMcpTools {
     }
 
     /** The tools for a connection that only handles tips (Quick Post from ChatGPT). */
-    const EDITOR = ['list_pending_tips','propose_tip_edit','propose_tip_removal','apply_change','undo_change','list_changes','get_results','propose_results','mark_results','undo_results'];
+    const EDITOR = ['list_pending_tips','propose_tip_edit','propose_tip_removal','apply_change','undo_change','list_changes','get_results','propose_results','mark_results','undo_results','list_bangers','publish_banger','update_banger'];
     const TIP_KINDS = ['tip', 'remove'];
-    const EDITOR_HOW = ' To change tips already posted: call list_pending_tips for the tip_id, then propose_tip_edit (or propose_tip_removal for a pick that should not be there), show the change, and only after a clear yes call apply_change. Never post a tip again to correct it. To add a match to a slip, post it with the same booking code. A tip locks when its match kicks off; after that only its result can change.';
+    const EDITOR_HOW = ' To change tips already posted: call list_pending_tips for the tip_id, then propose_tip_edit (or propose_tip_removal for a pick that should not be there), show the change, and only after a clear yes call apply_change. Never post a tip again to correct it. To add a match to a slip, post it with the same booking code. A tip locks when its match kicks off; after that only its result can change. Naval Banger slips are a separate paid product: use list_bangers, publish_banger and update_banger for them, never the tip tools.';
 
     public static function editorTools(object $user): array {
-        return array_values(array_filter(array_merge(TipsterResults::tools(), self::tools($user)), static fn($t) => in_array($t['name'], self::EDITOR, true)));
+        return array_values(array_filter(array_merge(TipsterResults::tools(), TipsterBanger::tools(), self::tools($user)), static fn($t) => in_array($t['name'], self::EDITOR, true)));
     }
 
     /** @return array{0:string,1:bool}|null null when the tool is not one of these */
@@ -43,7 +43,7 @@ class TipsterMcpTools {
             $rows = array_filter(self::recent(), static fn($r) => in_array($r->kind, self::TIP_KINDS, true));
             return [$rows ? implode("\n", array_map(static fn($r) => "change {$r->id} | {$r->status} | {$r->summary}", $rows)) : 'No changes yet.', false];
         }
-        return TipsterResults::call($name, $a, $user) ?? self::call($name, $a, $user);
+        return TipsterBanger::call($name, $a, $user) ?? TipsterResults::call($name, $a, $user) ?? self::call($name, $a, $user);
     }
 
     /** Permission each tool needs, matching the admin page that does the same thing. */

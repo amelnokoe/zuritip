@@ -3,7 +3,7 @@ if (!defined('TIPSTER_ROOT')) exit;
 
 /** Built-in CMS: pages, blog posts, revisions, media. Content is Markdown rendered through TipsterMarkdown (escape-first). */
 class TipsterCms {
-    const RESERVED = ['tips','vip-tips','pricing','topup','account','auth','admin','api','install','canvas','offline','sw.js','manifest.webmanifest','robots.txt','sitemap.xml',
+    const RESERVED = ['tips','vip-tips','naval-banger','pricing','topup','account','auth','admin','api','install','canvas','offline','sw.js','manifest.webmanifest','robots.txt','sitemap.xml',
                       'blog','health-ping','lang','language','m','module-assets','cron','payment','webhook','uploads','public','config','storage','includes','core','templates','installer','modules','vendor','ai','index','index.php','login','logout','register'];
     const MAX_REVISIONS = 15, MAX_IMG = 5000000;
 

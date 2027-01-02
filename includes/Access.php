@@ -86,15 +86,19 @@ class TipsterAccess {
         if (!$user) tp_json(['success'=>false,'message'=>'Please login to subscribe.']);
         $pid = tp_post('plan_id');
         $plans = self::plans();
+        if ($pid === 'banger') {
+            if (($why = TipsterBanger::canJoin((int)$user->id)) !== '') tp_json(['success'=>false,'message'=>$why]);
+            $plans['banger'] = TipsterBanger::plan();
+        }
         if (!isset($plans[$pid])) tp_json(['success'=>false,'message'=>'Invalid plan.']);
         $plan = $plans[$pid];
         if (TipsterPinGate::actionRequired((int)$user->id) && !TipsterPinGate::consume('wallet_purchase',(int)$user->id)) {
             tp_json(['success'=>false,'need_pin'=>true,'message'=>'Enter your Security PIN to authorize this wallet purchase.'], 403);
         }
-        if (!self::purchasePlan((int)$user->id, $plan)) {
+        if (!($pid === 'banger' ? TipsterBanger::purchase((int)$user->id) : self::purchasePlan((int)$user->id, $plan))) {
             tp_json(['success'=>false,'message'=>'Insufficient wallet balance. Please top up first.','need_topup'=>true]);
         }
-        tp_json(['success'=>true,'message'=>$plan['name'].' activated!','expiry'=>self::getExpiry((int)$user->id)]);
+        tp_json(['success'=>true,'message'=>$plan['name'].' activated!','expiry'=>$pid === 'banger' ? TipsterBanger::expiry((int)$user->id) : self::getExpiry((int)$user->id)]);
     }
 
     public static function uid(): int { $u = TipsterAuth::currentUser(); return $u ? (int)$u->id : 0; }

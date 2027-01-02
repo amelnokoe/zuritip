@@ -101,7 +101,7 @@ JS;
         if (TipsterDB::getSetting('seo_noindex','0') === '1') { echo "User-agent: *\nDisallow: /\n"; exit; }
         $b = TIPSTER_BASE;
         echo "User-agent: *\n";
-        foreach (['admin','canvas','api','install','account','topup','vip-tips','auth','payment','webhook','cron','offline'] as $d) echo "Disallow: {$b}/{$d}\n";
+        foreach (['admin','canvas','api','install','account','topup','vip-tips','naval-banger','auth','payment','webhook','cron','offline'] as $d) echo "Disallow: {$b}/{$d}\n";
         echo "Allow: {$b}/public/\n";
         if ($extra !== '') echo $extra."\n";
         echo "\nSitemap: ".tp_url('sitemap.xml')."\n";

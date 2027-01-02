@@ -1,11 +1,21 @@
-/* VIP win banner: close button, and one burst of confetti per page load */
+/* VIP win banner: close button, and one burst of confetti each time it shows */
 (function () {
   'use strict';
-  var box = document.querySelector('.ns-win');
-  if (!box) return;
-  var seen = 'ns_win_closed';
-  try { if (sessionStorage.getItem(seen) === box.dataset.win) { box.hidden = true; return; } } catch (e) {}
-  box.querySelector('.ns-win-x').addEventListener('click', function () { box.hidden = true; try { sessionStorage.setItem(seen, box.dataset.win); } catch (e) {} });
+  var boxes = document.querySelectorAll('.ns-win');
+  if (!boxes.length) return;
+  // Closing hides it while you move around the site. A reload, a fresh visit or half an hour away brings it back.
+  var nav = (performance.getEntriesByType('navigation')[0] || {}).type,
+      inside = document.referrer.indexOf(location.origin + '/') === 0, showing = 0;
+  Array.prototype.forEach.call(boxes, function (box) {
+    var seen = 'ns_win_closed:' + box.dataset.win, closed = null;
+    try { closed = JSON.parse(sessionStorage.getItem(seen)); } catch (e) {}
+    function keep() { try { sessionStorage.setItem(seen, JSON.stringify({at: Date.now()})); } catch (e) {} }
+    box.querySelector('.ns-win-x').addEventListener('click', function () { box.hidden = true; keep(); });
+    if (closed && Date.now() - closed.at < 18e5 && nav !== 'reload' && (inside || nav === 'back_forward')) { keep(); box.hidden = true; return; }
+    try { sessionStorage.removeItem(seen); } catch (e) {}
+    showing++;
+  });
+  if (!showing) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var c = document.createElement('canvas'), g = c.getContext('2d');

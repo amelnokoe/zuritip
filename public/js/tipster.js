@@ -206,6 +206,7 @@ document.querySelectorAll('.tp-subscribe').forEach(btn => {
         post(TP.apiBase + '/subscribe', { plan_id: pid }, r => {
             loading(btn, false);
             if (r.success) {
+                if (pid === 'banger') { location.reload(); return; }
                 if (msgEl) msg('#tp-price-msg', 'success', r.message);
                 btn.innerHTML = tpI(tpTick) + 'Active';
                 btn.classList.add('active');
@@ -217,7 +218,8 @@ document.querySelectorAll('.tp-subscribe').forEach(btn => {
                         loading(btn,true);
                         post(TP.apiBase + '/subscribe', {plan_id:pid}, done => {
                             loading(btn,false);
-                            if (done.success) { if (msgEl) msg('#tp-price-msg','success',done.message); btn.innerHTML=tpI(tpTick)+'Active'; btn.classList.add('active'); btn.disabled=true; }
+                            if (done.success && pid === 'banger') location.reload();
+                            else if (done.success) { if (msgEl) msg('#tp-price-msg','success',done.message); btn.innerHTML=tpI(tpTick)+'Active'; btn.classList.add('active'); btn.disabled=true; }
                             else { if (msgEl) msg('#tp-price-msg','error',done.message); if(done.need_topup)setTimeout(()=>location.href=TP.topupUrl,2000); }
                         });
                     });

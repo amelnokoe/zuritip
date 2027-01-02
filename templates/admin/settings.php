@@ -44,8 +44,10 @@
       <div class="adm-field"><label class="adm-label">Admin Email</label><input class="adm-input" name="admin_email" type="email" value="<?php tp_e($cfg['admin_email']??''); ?>"></div>
       <div class="adm-field"><label class="adm-label">Win Rate Display (%)</label><input class="adm-input" name="win_rate" type="number" min="0" max="100" value="<?php tp_e($cfg['win_rate']??'78'); ?>"></div>
       <div class="adm-field"><label class="adm-label">Win Streak Counter</label><input class="adm-input" name="hot_streak" type="number" min="0" value="<?php tp_e($cfg['hot_streak']??'7'); ?>"></div>
+      <div class="adm-field" style="grid-column:1/-1"><label class="adm-label">VIP Telegram invite link</label><input class="adm-input" name="vip_telegram_url" type="url" autocomplete="off" placeholder="https://t.me/+…" value="<?php tp_e($cfg['vip_telegram_url']??''); ?>">
+        <div style="font-size:12px;color:var(--white5);margin-top:6px">Only active VIP members see the Join button. In Telegram, turn on “Request admin approval” for this link so you decide who gets in. Leave empty to hide the button.</div></div>
     </div>
-    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['site_name','currency','logo_url','admin_email','win_rate','hot_streak'])">Save Brand Settings</button>
+    <button type="button" class="adm-btn adm-btn-gold" onclick="saveSettings(['site_name','currency','logo_url','admin_email','win_rate','hot_streak','vip_telegram_url'])">Save Brand Settings</button>
   </div>
 
   <!-- PRICING -->

@@ -54,6 +54,7 @@ class TipsterAdmin {
             case 'cms-edit':     TipsterCms::adminEdit();  break;
             case 'media':        TipsterCms::adminMedia(); break;
             case 'tips':         self::manageTips();   break;
+            case 'banger':       TipsterBanger::admin(); break;
             default: self::dashboard(); break;
         }
     }
@@ -249,7 +250,7 @@ class TipsterAdmin {
         TipsterCSRF::verify();
         TipsterAuth::requirePerm('settings');
         $allowed = [
-            'site_name','logo_url','currency','win_rate','hot_streak',
+            'site_name','logo_url','currency','win_rate','hot_streak','vip_telegram_url',
             'price_daily','price_weekly','price_monthly',
             'pay_mode','paystack_public_key','paystack_secret_key',
             'pm_flutter_enabled','flutter_public_key','flutter_secret_key','flutter_webhook_secret',
@@ -265,6 +266,8 @@ class TipsterAdmin {
             'free_tips_limit','site_tagline','cron_secret_key','seo_title','seo_description','seo_keywords','seo_og_image','seo_robots_extra','ga_measurement_id','gsc_verification','pwa_theme_color','pwa_short_name',
         ];
         if (isset($_POST['pay_mode']) && !in_array($_POST['pay_mode'], ['manual','paystack','both'], true)) tp_json(['success'=>false,'message'=>'Choose how members pay.']);
+        $tg = trim((string)($_POST['vip_telegram_url'] ?? ''));
+        if ($tg !== '' && !TipsterTelegram::valid($tg)) tp_json(['success'=>false,'message'=>'The Telegram link must start with https://t.me/']);
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
                 if (in_array($key, ['google_client_secret','turnstile_secret_key'], true) && trim((string)$_POST[$key]) === '') continue;   // write-only: blank keeps the saved secret
@@ -287,8 +290,9 @@ class TipsterAdmin {
         if (isset($_POST['plan_id']) && $tx->type === 'topup') {
             $pid = tp_post('plan_id');
             if ($pid !== '') {
-                $plan = TipsterAccess::plans()[$pid] ?? null;
+                $plan = $pid === 'banger' ? TipsterBanger::plan() : (TipsterAccess::plans()[$pid] ?? null);
                 if (!$plan) tp_json(['success'=>false,'message'=>'Unknown plan.']);
+                if ($pid === 'banger' && ($why = TipsterBanger::canJoin((int)$tx->user_id)) !== '') tp_json(['success'=>false,'message'=>$why]);
                 if ($plan['price'] > (float)$tx->amount + 0.001) tp_json(['success'=>false,'message'=>'The payment is less than the price of '.$plan['name'].'.']);
             }
             TipsterDB::update("{$p}transactions", ['plan_id'=>$pid ?: null], ['id'=>$tid, 'status'=>'pending']);
